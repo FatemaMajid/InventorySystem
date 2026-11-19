@@ -1,3 +1,5 @@
+using Microsoft.Extensions.DependencyInjection;
+using InventorySystem.Application.Common.Transactions;
 using InventorySystem.Application.Common.Interfaces;
 using InventorySystem.Application.Common.Localization;
 using InventorySystem.Application.Features.FinancialAnalysis.FinancialPeriods.Queries.GetMissingFinancialFiles;
@@ -12,17 +14,20 @@ public class ApproveFinancialPeriodCommandHandler : IRequestHandler<ApproveFinan
     private readonly IApplicationDbContext _context;
     private readonly ICurrentUserService _currentUser;
     private readonly IAuditLogService _auditLogService;
+    private readonly IServiceScopeFactory? _scopeFactory;
     private readonly IMediator _mediator;
 
     public ApproveFinancialPeriodCommandHandler(
         IApplicationDbContext context,
         ICurrentUserService currentUser,
         IAuditLogService auditLogService,
-        IMediator mediator)
+        IMediator mediator,
+        IServiceScopeFactory? scopeFactory = null)
     {
         _context = context;
         _currentUser = currentUser;
         _auditLogService = auditLogService;
+        _scopeFactory = scopeFactory;
         _mediator = mediator;
     }
 
@@ -93,6 +98,9 @@ public class ApproveFinancialPeriodCommandHandler : IRequestHandler<ApproveFinan
 
         await using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
 
+        var commitMarker = Guid.NewGuid().ToString("N");
+        bool commitAttempted = false;
+
         try
         {
             await _context.SaveChangesAsync(cancellationToken);
@@ -101,15 +109,28 @@ public class ApproveFinancialPeriodCommandHandler : IRequestHandler<ApproveFinan
                 action: "Approve",
                 entity: "FinancialPeriod",
                 entityId: period.Id.ToString(),
-                details: $"StartDate: {period.StartDate:yyyy-MM-dd}, EndDate: {period.EndDate:yyyy-MM-dd}, Files: {validUploads}/{expectedFiles}",
+                details: $"StartDate: {period.StartDate:yyyy-MM-dd}, EndDate: {period.EndDate:yyyy-MM-dd}, Files: {validUploads}/{expectedFiles} | CommitMarker={commitMarker}",
                 cancellationToken: cancellationToken);
 
+            commitAttempted = true;
             await transaction.CommitAsync(cancellationToken);
             return true;
         }
         catch
         {
-            await transaction.RollbackAsync(CancellationToken.None);
+            if (!commitAttempted){
+                try {
+                    await transaction.RollbackAsync(CancellationToken.None);
+                }
+                catch {
+                    // Preserve original pre-commit failure.
+                }
+            }
+            if (commitAttempted && _scopeFactory is not null){
+                var committed = await FinancialCommitOutcomeVerifier.WasCommittedAsync(
+                    _scopeFactory, "Approve", period.Id.ToString(), commitMarker);
+                if (committed) return true;
+            }
             throw;
         }
     }

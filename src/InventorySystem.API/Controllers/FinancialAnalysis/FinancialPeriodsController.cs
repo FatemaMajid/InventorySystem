@@ -1,4 +1,4 @@
-﻿using InventorySystem.Application.DTOs.FinancialAnalysis.FinancialPeriod;
+using InventorySystem.Application.DTOs.FinancialAnalysis.FinancialPeriod;
 using InventorySystem.Application.Features.FinancialAnalysis.FinancialPeriods.Commands.ApproveFinancialPeriod;
 using InventorySystem.Application.Features.FinancialAnalysis.FinancialPeriods.Commands.CreateFinancialPeriod;
 using InventorySystem.Application.Features.FinancialAnalysis.FinancialPeriods.Commands.DeleteFinancialPeriod;
@@ -13,6 +13,7 @@ using InventorySystem.Application.Features.FinancialAnalysis.Interfaces;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using InventorySystem.Application.Common.Transactions;
 
 namespace InventorySystem.API.Controllers.FinancialAnalysis;
 
@@ -144,18 +145,24 @@ public class FinancialPeriodsController : ControllerBase
             "Permission:FinancialPeriod.Create")]
     public async Task<IActionResult> Create(
         [FromBody]
-        CreateFinancialPeriodDto dto)
+        CreateFinancialPeriodDto dto,
+        [FromHeader(Name = "Idempotency-Key")] string? idempotencyKey)
     {
+        if (!Guid.TryParse(idempotencyKey, out var parsedKey) || parsedKey == Guid.Empty)
+            return BadRequest();
+        try {
         var id =
             await _mediator.Send(
                 new CreateFinancialPeriodCommand
                 {
-                    FinancialPeriod = dto
+                    FinancialPeriod = dto,
+                    IdempotencyKey = parsedKey.ToString("N")
                 });
 
-        return Created(
-            $"api/financial-analysis/periods/{id}",
-            id);
+        return Created($"api/financial-analysis/periods/{id}", id);
+        }
+        catch (FinancialIdempotencyConflictException){ return Conflict(); }
+        catch (FinancialCommitIndeterminateException){ return StatusCode(503); }
     }
 
     [HttpPut("{id:int}")]

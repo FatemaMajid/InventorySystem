@@ -1,4 +1,4 @@
-﻿using InventorySystem.Application.DTOs.FinancialAnalysis.FinancialPeriod;
+using InventorySystem.Application.DTOs.FinancialAnalysis.FinancialPeriod;
 using MediatR;
 
 namespace InventorySystem.Application.Features.FinancialAnalysis.FinancialPeriods.Commands.CreateFinancialPeriod;
@@ -6,4 +6,5 @@ namespace InventorySystem.Application.Features.FinancialAnalysis.FinancialPeriod
 public class CreateFinancialPeriodCommand : IRequest<int>
 {
     public CreateFinancialPeriodDto FinancialPeriod { get; set; } = default!;
+    public string? IdempotencyKey { get; set; }
 }

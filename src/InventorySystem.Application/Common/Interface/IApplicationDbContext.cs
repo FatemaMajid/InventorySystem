@@ -1,4 +1,4 @@
-﻿using InventorySystem.Domain.Entities;
+using InventorySystem.Domain.Entities;
 using InventorySystem.Domain.Entities.Authorization;
 using InventorySystem.Domain.FinancialAnalysis.Entities;
 using Microsoft.EntityFrameworkCore;
@@ -43,6 +43,8 @@ public interface IApplicationDbContext
     DbSet<AuditLog> AuditLogs { get; }
 
     DbSet<FinancialPeriod> FinancialPeriods { get; }
+
+    DbSet<FinancialPeriodRequest> FinancialPeriodRequests { get; }
 
     DbSet<FinancialUpload> FinancialUploads { get; }
 

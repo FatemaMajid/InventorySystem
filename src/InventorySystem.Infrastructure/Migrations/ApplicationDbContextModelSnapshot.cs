@@ -881,6 +881,45 @@ namespace InventorySystem.Infrastructure.Migrations
                     b.ToTable("FinancialPeriods", (string)null);
                 });
 
+            modelBuilder.Entity("InventorySystem.Domain.FinancialAnalysis.Entities.FinancialPeriodRequest", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("FinancialPeriodId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Owner")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("PayloadHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("RequestKey")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FinancialPeriodId");
+
+                    b.HasIndex("Owner", "RequestKey")
+                        .IsUnique();
+
+                    b.ToTable("FinancialPeriodRequests", (string)null);
+                });
+
             modelBuilder.Entity("InventorySystem.Domain.FinancialAnalysis.Entities.FinancialUpload", b =>
                 {
                     b.Property<int>("Id")
@@ -1298,6 +1337,14 @@ namespace InventorySystem.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("FinancialUpload");
+                });
+
+            modelBuilder.Entity("InventorySystem.Domain.FinancialAnalysis.Entities.FinancialPeriodRequest", b =>
+                {
+                    b.HasOne("InventorySystem.Domain.FinancialAnalysis.Entities.FinancialPeriod", null)
+                        .WithMany()
+                        .HasForeignKey("FinancialPeriodId")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("InventorySystem.Domain.FinancialAnalysis.Entities.FinancialUpload", b =>

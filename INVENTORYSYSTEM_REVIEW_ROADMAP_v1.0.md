@@ -201,3 +201,177 @@ Open deferred work: Financial date encoding (Stage 07), broader E2E regression (
 Database changes: None performed for this closure.
 Git: No commit or push performed.
 Next: Stage 05 - Database Integrity & Financial Business Rules.
+
+---
+
+## Stage 05 - Database Integrity & Financial Business Rules
+<!-- STAGE05_PROGRESS_20261111 -->
+
+Status: IN PROGRESS
+Review date: 2026-11-11
+Baseline commit: bf1bdc6
+Branch: feature/financial-analysis
+
+Verified:
+- Batch 01: .NET 10 test project build passed; 23/23 selected financial tests passed.
+- Batch 02: SQL integration tests and database source dependencies inventoried.
+- Batch 03: Isolated SQL LocalDB verified; three financial migrations and nine financial indexes observed.
+- Batch 04: Financial SQL integration tests passed, 9/9.
+- Batch 05: Test database contained zero financial periods, zero uploads and zero active branches.
+- Batch 06: Index definitions and existing test coverage inspected.
+- Batch 07: Overlapping periods accepted by SQL; transaction rollback verified with BeforeCount=0 and AfterCount=0.
+- No production database modifications or migrations performed.
+
+Approved financial business rule:
+- Overlapping financial periods ARE ALLOWED.
+- Every financial period is independent with its own uploads and analysis.
+- Do NOT add overlap-prevention validators or database constraints.
+- Approved by user on 2026-11-11.
+
+Open verification:
+- Active upload uniqueness uses IsActive=1; version uniqueness uses IsDeleted=0.
+- Validate soft-delete and active-upload consistency through isolated regression tests.
+- Validate period approval when active branch membership changes.
+- Verify branch mapping and exclusion rules.
+- Evaluate transaction commit ambiguity and remaining failure-path tests.
+- Do not change existing financial calculations or branch rules without evidence.
+
+Deferred:
+- Localization of financial period messages: Stage 07.
+- Wider end-to-end regression: Stage 08.
+
+Status remains IN PROGRESS until all Stage 05 acceptance criteria are verified.
+No commit or push performed for Stage 05 at this point.
+
+<!-- STAGE05_BATCH18_20261112 -->
+### Stage 05 - Evidence and Risk Review (2026-11-12)
+
+Status: IN PROGRESS. Stage not approved for closure.
+
+Verified evidence:
+- Batch 17: 41/41 backend tests passed, 0 failures, 0 warnings, 0 build errors.
+- Isolated SQL LocalDB: FinancialPeriods=0 and FinancialUploads=0 after the suite.
+- Batch 15: Test parallelization disabled to prevent shared-LocalDB deadlocks.
+- Batch 16: Successful financial-period approval and Audit failure rollback both passed.
+- No production migration, commit, or push performed in these batches.
+- Overlapping financial periods are permitted. Each period has independent files and analysis. Do not add overlap prevention.
+
+Open findings:
+- F05-01 [MEDIUM / UNRESOLVED]: Active-slot unique index filters IsActive=1 without IsDeleted=0. A deleted-but-active upload can block replacement. Verify reachable application paths before deciding remediation.
+- F05-02 [LOCALIZATION / DEFERRED TO STAGE 07]: DeleteFinancialPeriodCommandHandler has a hardcoded English exception. Replace using the existing localization mechanism; do not introduce a new mechanism.
+- F05-03 [TRANSACTION / UNVERIFIED]: Commit failure or ambiguous commit outcome is not covered by a dedicated test. Assess retry and transaction semantics before Stage 05 closure.
+- F05-04 [DATA MAPPING / UNVERIFIED]: Complete Branch Mapping verification against authoritative branch data and parser behavior.
+
+Acceptance for Stage 05 closure:
+- Resolve or formally accept documented Stage 05 risks with rationale and evidence.
+- Confirm no unauthorized business rule, production database, or security changes.
+- Record final tests and explicit approval before marking DONE.
+
+<!-- STAGE05_BATCH20_20261112 -->
+### Stage 05 - Consolidated Risk Disposition (2026-11-12)
+
+Status: IN PROGRESS - pending final business/data verification and acceptance.
+
+Evidence: Batch 17 full suite 41/41 passed; Batch 19 source review.
+
+F05-01 - RETAIN CURRENT INDEX / MONITOR
+No FinancialUpload soft-delete write was identified by the Batch 19 search.
+The SQL deleted-active collision was reproduced previously.
+Absence of a search match does not prove all application paths are safe.
+Do not modify the unique index without a verified workflow and migration plan.
+
+F05-02 - DEFERRED TO STAGE 07
+DeleteFinancialPeriodCommandHandler uses a hardcoded English message.
+Fix using the existing AR/EN localization mechanism.
+
+F05-03 - RESIDUAL TRANSACTION RISK
+Financial upload flow tracks commitAttempted and rollbackSucceeded.
+Financial period create/update/delete/approve handlers use simpler transaction handling.
+A thrown CommitAsync exception does not necessarily prove a rollback occurred.
+Do not introduce automatic retry or unsafe compensating writes.
+Record ambiguous commit outcome for targeted security/reliability review.
+
+F05-04 - PENDING AUTHORITATIVE BRANCH VALIDATION
+Financial branch filters consistently exclude 0, 001, and 002 in reviewed paths.
+Parser normalization and branch mappings still require comparison against
+authoritative branch master data, including old 015 and active 024.
+
+Stage 05 closure gates:
+- Verify financial branch mapping against approved master data.
+- Resolve or explicitly accept F05-01 and F05-03 with owner/rationale.
+- Preserve overlap-allowed business rule.
+- Final acceptance and evidence-based status update required.
+
+No application logic, schema, production data, or deployment changes authorized.
+
+<!-- STAGE05_BATCH22_DECISIONS -->
+### Stage 05 - Consolidated Decisions
+
+Status: FINAL ACCEPTANCE PENDING.
+
+Verified:
+- Full backend regression: 41/41 PASSED.
+- Build: zero errors and warnings.
+- Isolated LocalDB clean after regression.
+- Financial period overlap remains permitted.
+- Financial periods remain independent.
+
+F05-04 - BUSINESS CONFIRMED:
+The business owner confirmed the existing Branch Mapping is correct.
+The approved existing mapping is retained, including old 015 inactive
+and new 024 active. No further branch master comparison requested.
+This is business confirmation, not an independent production DB audit.
+
+F05-01 - DOCUMENTED RESIDUAL RISK:
+The deleted-active upload/index collision was reproduced in SQL.
+No reachable FinancialUpload soft-delete writer was identified in
+the reviewed source. The current index remains unchanged.
+Do not treat absence of a writer as proof that the issue is impossible.
+Review if an upload deletion workflow is introduced or identified.
+
+F05-03 - SECURITY FOLLOW-UP REQUIRED:
+Financial period handlers require further assessment of ambiguous
+CommitAsync outcomes, potential retry behavior, and consistency.
+A successful Rollback test does not prove safety after an uncertain commit.
+No automatic transaction retry or schema modification is authorized.
+Carry the finding into Stage 06 security and reliability review.
+
+F05-02 - STAGE 07:
+Replace the identified hardcoded exception with the existing AR/EN
+localization mechanism.
+
+Closure prerequisites:
+- Explicitly accept or resolve residual F05-01 and F05-03 risks.
+- Keep F05-03 visible as an open Stage 06 finding.
+- Record evidence-based Stage 05 acceptance before marking DONE.
+- Do not alter the fixed ten-stage roadmap order or names.
+
+Application source changes: NONE.
+Database migrations or production data modifications: NONE.
+Commit/Push: NONE.
+
+### Stage 05 - Official Closure
+<!-- STAGE05_OFFICIAL_CLOSURE_20261119 -->
+Closure decision: COMPLETED WITH DOCUMENTED LIMITATIONS (2026-11-19).
+Branch: feature/financial-analysis. Commit/Push: NONE.
+
+Accepted evidence:
+- F05-01: soft-delete / active-upload unique-slot regression checks passed in the isolated test environment.
+- F05-03: commit-outcome verification and request-key idempotency implemented; backend Batch 29: 46/46 tests passed; targeted concurrency tests: 2/2; API build: 0 warnings and 0 errors.
+- Isolated LocalDB migration 20261119110333_Stage05FinancialRequestIdempotency20261119-140248 applied successfully; FinancialPeriodRequests and indexes created.
+- Swagger HTTP: create 201 with period ID 317; identical-key replay 201 with same ID; changed payload with same key 409.
+- Controlled isolated ASP.NET HTTP probe: missing key 400; simulated FinancialCommitIndeterminateException 503 with no exception details in response. Probe did not use a database or production authentication.
+- Git branch confirmed and previous diff --check succeeded; snapshot semantic diff ignoring whitespace contained 47 added lines for the new entity.
+
+Documented limitations / deferred work:
+- No live SQL Server lost-commit-acknowledgement fault injection was performed; the isolated HTTP 503 test proves HTTP exception mapping, not real SQL fault recovery.
+- Batch 32 Git whitespace gate produced trailing-whitespace warnings in Roadmap/Snapshot; cleanup/reverification is separate and not represented as passed.
+- Snapshot semantic additions were checked by diff summary, not line-by-line formally signed off in this closure.
+- F05-02 financial exception localization deferred to Stage 07; broader end-to-end/operational regression coverage deferred to Stage 08.
+- Legacy backup files and other untracked worktree files retained; no deletion, commit, push, or production deployment authorized.
+- Overlapping financial periods remain allowed and independent. Approved branch mapping is unchanged.
+
+Deployment: NOT APPROVED by this closure. Production migration and release require a separate deployment review and authorization.
+Next: Stage 06 according to the existing fixed roadmap, without renumbering or bypassing any stage.
+
+---

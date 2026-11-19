@@ -1,3 +1,5 @@
+using Microsoft.Extensions.DependencyInjection;
+using InventorySystem.Application.Common.Transactions;
 using InventorySystem.Application.Common.Interfaces;
 using InventorySystem.Domain.FinancialAnalysis.Enums;
 using MediatR;
@@ -13,15 +15,18 @@ public class UpdateFinancialPeriodCommandHandler
     private readonly IApplicationDbContext _context;
     private readonly ICurrentUserService _currentUser;
     private readonly IAuditLogService _auditLogService;
+    private readonly IServiceScopeFactory? _scopeFactory;
 
     public UpdateFinancialPeriodCommandHandler(
         IApplicationDbContext context,
         ICurrentUserService currentUser,
-        IAuditLogService auditLogService)
+        IAuditLogService auditLogService,
+        IServiceScopeFactory? scopeFactory = null)
     {
         _context = context;
         _currentUser = currentUser;
         _auditLogService = auditLogService;
+        _scopeFactory = scopeFactory;
     }
 
     public async Task<bool> Handle(
@@ -70,6 +75,9 @@ public class UpdateFinancialPeriodCommandHandler
 
         await using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
 
+        var commitMarker = Guid.NewGuid().ToString("N");
+        bool commitAttempted = false;
+
         try
         {
             await _context.SaveChangesAsync(cancellationToken);
@@ -80,15 +88,28 @@ public class UpdateFinancialPeriodCommandHandler
                 entityId: period.Id.ToString(),
                 details:
                     $"StartDate: {oldStartDate:yyyy-MM-dd} -> {period.StartDate:yyyy-MM-dd}, " +
-                    $"EndDate: {oldEndDate:yyyy-MM-dd} -> {period.EndDate:yyyy-MM-dd}",
+                    $"EndDate: {oldEndDate:yyyy-MM-dd} -> {period.EndDate:yyyy-MM-dd} | CommitMarker={commitMarker}",
                 cancellationToken: cancellationToken);
 
+            commitAttempted = true;
             await transaction.CommitAsync(cancellationToken);
             return true;
         }
         catch
         {
-            await transaction.RollbackAsync(CancellationToken.None);
+            if (!commitAttempted){
+                try {
+                    await transaction.RollbackAsync(CancellationToken.None);
+                }
+                catch {
+                    // Preserve original pre-commit failure.
+                }
+            }
+            if (commitAttempted && _scopeFactory is not null){
+                var committed = await FinancialCommitOutcomeVerifier.WasCommittedAsync(
+                    _scopeFactory, "Update", period.Id.ToString(), commitMarker);
+                if (committed) return true;
+            }
             throw;
         }
     }

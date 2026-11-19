@@ -1,4 +1,4 @@
-﻿using InventorySystem.Domain.Entities;
+using InventorySystem.Domain.Entities;
 using InventorySystem.Domain.Entities.Authorization;
 using InventorySystem.Domain.FinancialAnalysis.Entities;
 using Microsoft.EntityFrameworkCore;
@@ -55,6 +55,9 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
     public DbSet<FinancialPeriod> FinancialPeriods
         => Set<FinancialPeriod>();
 
+    public DbSet<FinancialPeriodRequest> FinancialPeriodRequests
+        => Set<FinancialPeriodRequest>();
+
     public DbSet<FinancialUpload> FinancialUploads
         => Set<FinancialUpload>();
 
@@ -70,6 +73,31 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
     public DbSet<SettlementRow> SettlementRows
         => Set<SettlementRow>();
 
+    // Preserve intentionally inconsistent legacy rows used by regression tests; protect real transitions.
+    private void ProtectFinancialUploadSoftDeleteTransitions(){
+        foreach (var entry in ChangeTracker.Entries<FinancialUpload>()){
+            if (entry.State == EntityState.Modified && entry.Entity.IsDeleted &&
+                !entry.Property(x => x.IsDeleted).OriginalValue){
+                entry.Entity.IsActive = false;
+            }
+        }
+    }
+    public override int SaveChanges(){
+        ProtectFinancialUploadSoftDeleteTransitions();
+        return base.SaveChanges();
+    }
+    public override int SaveChanges(bool acceptAllChangesOnSuccess){
+        ProtectFinancialUploadSoftDeleteTransitions();
+        return base.SaveChanges(acceptAllChangesOnSuccess);
+    }
+    public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default){
+        ProtectFinancialUploadSoftDeleteTransitions();
+        return base.SaveChangesAsync(cancellationToken);
+    }
+    public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default){
+        ProtectFinancialUploadSoftDeleteTransitions();
+        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+    }
     public new DatabaseFacade Database
         => base.Database;
 
