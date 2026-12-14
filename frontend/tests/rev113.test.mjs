@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const s=readFileSync(new URL('../../src/InventorySystem.Infrastructure/Reports/DashboardExecutiveReport.cs',import.meta.url),'utf8');
+let n=0;const check=(v)=>{assert.ok(v);n++;};
+check(s.includes('Width(555).Height(48)'));
+check(s.includes('ConstantItem(645).Height(37)'));
+check(s.includes('const int svgHeight=36;'));
+check(s.includes('Width(615).Height(35)'));
+check(s.includes('+year).FontSize(29).Bold()'));
+check(s.includes('var fill=heading?InventoryPdfLayout.SectionColor:total?"#E4EBDD":Colors.White;'));
+check(s.includes('if(netColumn && !heading && !total && NetComparisonHighlight(netValue) is string highlight)span.BackgroundColor(highlight)'));
+check(s.includes('FontSize(heading?13:total&&netColumn?19:15).Bold().FontColor(Colors.Black)'));
+check(s.includes('t.Span(visible).FontSize(15).Bold()'));
+check(s.includes('t.Span(L("ملاحظات الجرد: ","Inventory notes: ")).FontSize(16).Bold()'));
+check(s.includes('return Render(SelectScale(2));'));
+console.log(`Rev11.4 executive balance source checks: ${n}/${n} PASS`);

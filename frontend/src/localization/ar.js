@@ -1,5 +1,10 @@
 const ar = {
+  inventoryRecommendations: {"chartHint": "مرّري على جزء من المخطط أو القيمة لإظهار تفاصيل الموقع. النسب من إجمالي الفروقات المطلقة.", "location": "الفرع / المستودع", "analysisScope": "نطاق التحليل", "actions": "التوصيات والإجراءات المقترحة", "priority": "الأولوية", "finding": "الملاحظة من نتائج الجرد", "proposedAction": "الإجراء المقترح", "all": "الكل", "noFiltered": "لا توجد توصيات بهذه الأولوية.", "exportReport": "تصدير تقرير التوصيات", "title": "تحليل نتائج الجرد والتوصيات", "note": "قواعد تدقيق أولية للنطاق المحتسب؛ التوصيات ليست إثباتاً لسبب الفرق أو خسارة. تتغير تلقائياً حسب الاختيار.", "overall": "التحليل العام وأهم التوصيات", "locations": "التوصيات حسب الفرع والمستودع", "gross": "إجمالي الفروقات المطلقة", "high": "أولوية عالية", "medium": "أولوية متوسطة", "low": "أولوية منخفضة", "none": "لا توجد مؤشرات تستدعي توصية وفق القواعد الحالية؛ لا يغني ذلك عن التدقيق.", "unavailable": "بيانات التوصيات غير متاحة", "expand": "عرض المستودعات", "collapse": "إخفاء المستودعات", "zero": "صافي الفرق", "subtitle": "قراءة تنفيذية للنتائج وخطة معالجة حسب الأولوية", "overviewLabel": "الملخص العام", "locationAnalysis": "حسب الفرع والمستودع", "branchLabel": "الفرع", "storeLabel": "المستودع", "allStoresLabel": "جميع مستودعات الفرع", "executiveFinding": "خلاصة الجرد", "netShortage": "صافي نقص بالقيمة المالية", "netSurplus": "صافي زيادة بالقيمة المالية", "netBalanced": "صافي الفرق المالي صفر", "grossSentence": "إجمالي الفروقات المالية المطلقة", "ofBefore": "من قيمة المخزون قبل الجرد", "separateReview": "تُراجع فروقات الزيادة والنقص كلٌ على حدة، ولا يكفي الاعتماد على الصافي.", "focusLabel": "أكبر أثر مالي ضمن النطاق", "focusLocations": "المواقع الأولى بالمراجعة المالية", "rankNote": "حسب إجمالي الفروقات المطلقة، وليس تقييماً لأداء الفرع", "grossRate": "نسبة الفروقات المطلقة:", "actionPlan": "خطة التدقيق والمعالجة", "showAll": "عرض جميع التوصيات", "showLess": "عرض التوصيات ذات الأولوية", "shortNote": "التوصيات مؤشرات للمراجعة، وليست إثباتاً لخسارة أو سبب الفرق.", "topics": {"incomplete": "التحقق من اكتمال بيانات الجرد", "missingValues": "استكمال البيانات المالية", "financial": "مراجعة الفروقات المالية", "matching": "تحسين دقة الأرصدة والجرد", "quantityDecrease": "معالجة فروقات النقص بالكميات", "quantityIncrease": "معالجة فروقات الزيادة بالكميات", "price": "تدقيق أسعار المستهلك", "doubled": "مراجعة الأصناف المضاعفة", "offsetting": "تدقيق الأصناف المتقابلة", "units": "استكمال تعريف وحدات الأصناف", "new": "مراجعة الأصناف الجديدة", "depleted": "التحقق من الأرصدة الصفرية", "focusLocation": "تحديد نطاق التدقيق الأول"}, "valueUp": "إجمالي الزيادة المالية", "valueDown": "إجمالي النقص المالي", "itemCount": "عدد الأصناف", "quantityUp": "الكمية الزائدة", "quantityDown": "الكمية الناقصة", "priceUp": "أصناف زاد سعرها", "priceDown": "أصناف نقص سعرها"},
+  pdfExportMenu: {"recommendations": "تقرير التحليل والتوصيات", "full": "التقرير الكامل", "executive": "التقرير الإداري المختصر", "scope": "ملخص نطاق الجرد بالكامل"},
+  inventoryDataState: {"title": "ملاحظة", "scopeTitle": "ملاحظات الجرد", "BeforeEmpty": "لا توجد أصناف قبل الجرد، وتوجد أصناف بعده.", "AfterEmpty": "توجد أصناف قبل الجرد، ولا توجد أصناف بعده.", "BothEmpty": "لا توجد أصناف قبل الجرد وبعده. المستودع محتسب بإجماليات صفر.", "BothPresent": "توجد أصناف قبل الجرد وبعده.", "shortBeforeEmpty": "لا أصناف قبل الجرد", "shortAfterEmpty": "لا أصناف بعد الجرد", "shortBothEmpty": "لا أصناف قبل الجرد وبعده", "shortBothPresent": "توجد أصناف قبل الجرد وبعده", "scopeNote": "الحالات حسب بيانات كل جلسة محتسبة، ولا تتغير عند فلترة الأصناف. المستودعات الفارغة محسوبة ضمن الجرد.", "details": "تفاصيل حالات المستودعات", "before": "قبل الجرد", "after": "بعد الجرد", "empty": "لا توجد أصناف", "present": "توجد أصناف"},
+  consolidatedDashboard: {"selectedBranches": "الفروع المحددة", "quantityTotal": "مجموع الكميات", "quantityMovement": "توزيع فروقات الكميات", "valueMovement": "توزيع الفروقات المالية", "movementTotal": "إجمالي الفروقات", "details": "تفاصيل إجماليات التصنيفات", "filteredDetails": "إجماليات النتائج المفلترة", "financialComparison": "مقارنة القيم المالية", "differenceComparison": "صافي الفروقات المالية", "included": "نطاق الجرد", "quantityComparison": "مقارنة الكميات", "financialUnit": "دينار عراقي", "retry": "إعادة المحاولة", "individual": "جلسة جرد واحدة", "consolidated": "النتائج التجميعية", "year": "السنة", "type": "نوع الجرد", "annual": "سنوي", "semi": "نصف سنوي", "half": "الفترة", "first": "النصف الأول", "second": "النصف الثاني", "branch": "الفرع", "store": "المستودع", "allBranches": "جميع الفروع", "allStores": "جميع المستودعات", "showroom": "المعرض", "main": "المخزن", "winter": "الشتوي", "summer": "الصيفي", "school": "المدرسي", "furniture": "المفروشات", "other": "أخرى", "loading": "جاري التحميل", "empty": "لا توجد جلسات مكتملة ضمن الاختيار", "error": "تعذر تحميل النتائج", "sessions": "الجلسات المحتسبة", "older": "جلسات أقدم مستبعدة", "count": "مجموع الأصناف", "qb": "الكمية قبل", "qa": "الكمية بعد", "qi": "الكمية الزائدة", "qd": "الكمية الناقصة", "vb": "القيمة قبل", "va": "القيمة بعد", "vd": "صافي الفرق المالي", "pb": "مجموع أسعار المستهلك قبل", "pa": "مجموع أسعار المستهلك بعد", "missing": "سجلات بلا قيمة مالية", "comparison": "المقارنة", "total": "الإجمالي", "increase": "أصناف زادت كمياتها", "decrease": "أصناف نقصت كمياتها", "match": "الأصناف المتطابقة", "newlyCounted": "أصناف جديدة بعد الجرد", "fullyDepleted": "أصناف ذات رصيد صفر بعد الجرد", "priceChanged": "تغير سعر المستهلك", "unitNotDefined": "وحدة غير محددة", "mixed": "الكميات الإجمالية قد تشمل وحدات مختلفة", "additionalIndicators": "مؤشرات إضافية", "doubled": "الأصناف المضاعفة", "offsetting": "الأصناف المتقابلة", "pairCount": "عدد الترشيحات", "offsetNote": "إجماليات الأصناف غير المكررة ضمن الجلسة؛ ليست تسوية مؤكدة.", "vi": "إجمالي الزيادة بالقيمة", "vl": "إجمالي النقص بالقيمة", "excel": "تصدير Excel", "pdf": "تصدير PDF", "exportError": "تعذر تصدير التقرير"},
   common: {
+    itemName2: "اسم الصنف الثاني",
     systemName: 'نظام إدارة المخزون',
     user: 'المستخدم',
     inventoryUser: 'مستخدم الجرد',
@@ -18,13 +23,12 @@ const ar = {
   },
 
   navigation: {
-    systemHome: 'الرئيسية',
     home: 'الصفحة الرئيسية',
     dashboard: 'لوحة التحكم',
     inventorySessions: 'جلسات الجرد',
     newInventorySession: 'جلسة جرد جديدة',
     comparisonResults: 'نتائج المقارنة',
-    attentionItems: 'العناصر التي تحتاج انتباه',
+    attentionItems: 'الأصناف التي تحتاج انتباه',
     reports: 'التقارير',
     branches: 'الفروع',
     stores: 'المخازن',
@@ -76,6 +80,8 @@ const ar = {
     fileValidated:
       'تم التحقق من الملف بنجاح',
 
+    emptyWarehouseValidated: "تم التحقق من الملف — مستودع بدون أصناف (صفر بضاعة)",
+
     totalRows: 'إجمالي الصفوف',
 
     validRows: 'الصفوف الصحيحة',
@@ -117,7 +123,7 @@ const ar = {
     },
 
     selectBranch: 'اختر الفرع',
-    selectStore: 'اختر المخزن',
+    selectStore: 'اختر المستودع',
 
     inventoryDate: 'تاريخ الجرد',
 
@@ -178,7 +184,7 @@ const ar = {
 
     activeSessions: 'الجلسات النشطة',
     branches: 'الفروع',
-    attentionItems: 'العناصر التي تحتاج انتباه',
+    attentionItems: 'الأصناف التي تحتاج انتباه',
     activeSessionsDescription: 'قيد التنفيذ حالياً',
 
     totalSessionsDescription: 'جميع جلسات الجرد',
@@ -195,7 +201,7 @@ const ar = {
       branch: "الفرع",
       store: "المستودع",
       status: "الحالة",
-      items: "العناصر",
+      items: "الأصناف",
       actions: "الإجراءات",
       view: "عرض",
       noSessions: "لا توجد جلسات جرد",
@@ -244,17 +250,18 @@ const ar = {
     },
 
     kpiCards: {
-      totalItems: 'إجمالي العناصر',
-      increase: 'الزيادة بالكمية بعد الجرد',
-      decrease: 'نقص بالكمية بعد الجرد',
-      match: 'الأصناف المطابقة',
+      offsetting: 'الأصناف المتقابلة',
+      totalItems: 'إجمالي الأصناف',
+      increase: 'أصناف زادت كمياتها بعد الجرد',
+      decrease: 'أصناف نقصت كمياتها بعد الجرد',
+      match: 'الأصناف المتطابقة',
       newlyCounted: 'أصناف جديدة بعد الجرد',
-      fullyDepleted: 'أصناف ذات الرصيد 0 بعد الجرد',
+      fullyDepleted: 'أصناف ذات رصيد صفر بعد الجرد',
       priceChanged: 'تغيير في سعر المستهلك',
       unitNotDefined: 'الوحدة الأولى غير معرفة',
       totalQuantityBefore: 'إجمالي الكميات قبل الجرد',
       totalQuantityAfter: 'إجمالي الكميات بعد الجرد',
-      title: 'حالة العناصر',
+      title: 'حالة الأصناف',
       total: 'المجموع',
 
       topDifferences: {
@@ -306,7 +313,7 @@ const ar = {
       viewAll: 'عرض الكل',
       view: 'عرض',
       newlyCounted: 'أصناف جديدة بعد الجرد',
-      fullyDepleted: 'أصناف ذات الرصيد 0 بعد الجرد',
+      fullyDepleted: 'أصناف ذات رصيد صفر بعد الجرد',
       unitNotDefined: 'الوحدة الأولى غير معرفة',
       priceChanged: 'تغيير في سعر المستهلك',
       total: "إجمالي حالات الانتباه",
@@ -315,9 +322,35 @@ const ar = {
       attentionType: "نوع الحالة",
     },
 
+    potentialMatches: {
+      title: "الأصناف المتقابلة",
+      tabsLabel: "عرض نتائج المقارنة",
+      loading: "جارٍ تحميل المطابقات...",
+      error: "تعذر تحميل الأصناف المتقابلة",
+      empty: "لا توجد أصناف مطابقة",
+      total: "إجمالي المطابقات",
+      surplusCode: "رقم الصنف (زيادة)",
+      surplusName: "اسم الصنف (زيادة)",
+      surplusQuantity: "كمية الزيادة",
+      deficitCode: "رقم الصنف (نقص)",
+      deficitName: "اسم الصنف (نقص)",
+      deficitQuantity: "كمية النقص",
+      unit: "الوحدة",
+      gap: "فرق الكمية",
+      percent: "نسبة الاختلاف",
+      previous: "السابق",
+      next: "التالي",
+      viewAll: "عرض جميع الاحتمالات",
+      close: "إغلاق",
+      moreCandidates: "عرض {count} احتمالات إضافية لهذا الصنف",
+      collapseCandidates: "إخفاء الاحتمالات الإضافية",
+      sortedHint: "الأقرب تطابقاً أولاً",
+      pageSize: "عدد النتائج بالصفحة",
+    },
+
     comparisonResults: {
       description: "مقارنة بين الجرد السابق والجرد الحالي",
-      totalItems: "إجمالي العناصر",
+      totalItems: "إجمالي الأصناف",
       branch: "الفرع",
       store: "المستودع",
       inventoryType: "نوع الجرد",
@@ -328,10 +361,18 @@ const ar = {
       filters: "الفلاتر",
       clear: "مسح",
       status: "الحالة",
-      search: "البحث (رقم الصنف )",
+      search: "البحث برقم الصنف أو اسمه الأول أو الثاني",
+      quantitySort: "فرق الكمية",
+      sortDecrease: "مقدار النقص بالكمية",
+      sortPriceChange: "مقدار تغير سعر المستهلك",
+      sortDefault: "الترتيب الافتراضي",
+      sortAscending: "تصاعدي",
+      sortDescending: "تنازلي",
+
       searchPlaceholder: "بحث...",
       category: "التصنيف",
       unit: "الوحدة",
+      withoutUnit: 'بدون وحدة',
       all: "الكل",
       applyFilters: "تطبيق الفلاتر",
       itemCode: "رقم الصنف",
@@ -354,9 +395,10 @@ const ar = {
       statuses: {
         increase: "زيادة",
         decrease: "نقص",
-        noDifference: "لا يوجد فرق",
-        afterOnly: "موجود بعد الجرد فقط",
-        beforeOnly: "موجود قبل الجرد فقط",
+        noDifference: "الأصناف المتطابقة",
+        priceChanged: "تغيير في سعر المستهلك",
+        afterOnly: "صنف جديد بعد الجرد",
+        beforeOnly: "أصناف ذات رصيد صفر بعد الجرد",
       },
     },
   },
@@ -364,7 +406,7 @@ const ar = {
     systemName: 'نظام إدارة المخزون',
     systemDescription: 'ذكي • موثوق • فعّال',
     copyright: 'Fatema Majid 2026',
-    version: 'الإصدار 1.0.0',
+    version: 'الإصدار 1.41.3',
     allRightsReserved: 'جميع الحقوق محفوظة',
   },
   inventorySessions: {
@@ -384,6 +426,7 @@ const ar = {
     allStatuses: "كل الحالات",
     allBranches: "كل الفروع",
     allStores: "كل المستودعات",
+    allInventoryTypes: "كل أنواع الجرد",
 
     active: "نشطة",
     completed: "مكتملة",
@@ -400,6 +443,19 @@ const ar = {
     items: "الأصناف",
     actions: "الإجراءات",
 
+    editSession: "تعديل الجلسة",
+    deleteSession: "حذف الجلسة",
+    replaceExcel: "استبدال ملفَي Excel",
+    inventoryType: "نوع الجرد",
+    semiAnnual: "نصف سنوي",
+    annual: "سنوي",
+    beforeFile: "ملف قبل الجرد",
+    afterFile: "ملف بعد الجرد",
+    saveChanges: "حفظ التعديلات",
+    confirmDeleteSession: "هل تريد حذف جلسة الجرد؟",
+    sessionActionFailed: "فشلت العملية. حاول مرة أخرى.",
+    sessionActionSuccess: "تم حفظ التغييرات.",
+    cancelAction: "إلغاء",
     view: "عرض",
     loading: "جاري التحميل...",
     noSessions: "لا توجد جلسات جرد.",
@@ -494,6 +550,8 @@ const ar = {
     },
 
     statusOverview: {
+      percentage: "النسبة",
+      unclassified: "أصناف غير مصنفة",
       title: "حالة الجرد",
       description: "توزيع نتائج الأصناف التي تم جردها.",
     },
@@ -503,7 +561,7 @@ const ar = {
       Decrease: "نقصان",
       Match: "متطابق",
       NewlyCounted: "تم عدّه حديثًا",
-      FullyDepleted: "نفد بالكامل",
+      FullyDepleted: "أصناف ذات رصيد صفر بعد الجرد",
     },
 
     topDifferences: {
@@ -514,24 +572,26 @@ const ar = {
   },
 
   attentionItems: {
-    title: "عناصر الانتباه",
-    description: "العناصر التي تحتاج إلى مراجعة أو متابعة.",
+    title: "الأصناف التي تحتاج انتباه",
+    description: "الأصناف التي تحتاج إلى مراجعة أو متابعة.",
+    uniqueNote: "الإجمالي يحسب كل صنف مرة واحدة؛ قد ينتمي الصنف إلى أكثر من مؤشر.",
+    sessionNotFound: "جلسة الجرد المطلوبة غير موجودة أو غير متاحة. اختاري جلسة من القائمة.",
     session: "جلسة الجرد",
     sessionDate: "تاريخ الجرد",
     branch: "الفرع",
-    store: "المتجر",
+    store: "المستودع",
     inventoryType: "نوع الجرد",
 
     summary: {
-      total: "إجمالي عناصر الانتباه",
-      newlyCounted: "تم عدّها حديثًا",
-      fullyDepleted: "نفدت بالكامل",
-      unitNotDefined: "الوحدة غير محددة",
-      priceChanged: "تغيّر السعر",
+      total: "إجمالي الأصناف التي تحتاج انتباه",
+      newlyCounted: "أصناف جديدة بعد الجرد",
+      fullyDepleted: "أصناف ذات رصيد صفر بعد الجرد",
+      unitNotDefined: "الوحدة الأولى غير معرفة",
+      priceChanged: "تغيير في سعر المستهلك",
     },
 
     filters: {
-      search: "بحث بكود الصنف",
+      search: "البحث برقم الصنف أو اسمه الأول أو الثاني",
       attentionType: "نوع الانتباه",
       category: "التصنيف",
       unit: "الوحدة",
@@ -540,10 +600,10 @@ const ar = {
     },
 
     types: {
-      newlyCounted: "تم عدّها حديثًا",
-      fullyDepleted: "نفدت بالكامل",
-      unitNotDefined: "الوحدة غير محددة",
-      priceChanged: "تغيّر السعر",
+      newlyCounted: "أصناف جديدة بعد الجرد",
+      fullyDepleted: "أصناف ذات رصيد صفر بعد الجرد",
+      unitNotDefined: "الوحدة الأولى غير معرفة",
+      priceChanged: "تغيير في سعر المستهلك",
     },
 
     table: {
@@ -551,8 +611,8 @@ const ar = {
       itemName: "اسم الصنف",
       category: "التصنيف",
       unit: "الوحدة",
-      quantityBefore: "الكمية السابقة",
-      quantityAfter: "الكمية الحالية",
+      quantityBefore: "الكمية قبل الجرد",
+      quantityAfter: "الكمية بعد الجرد",
       difference: "الفرق",
       consumerPriceBefore: "سعر المستهلك السابق",
       consumerPriceAfter: "سعر المستهلك الحالي",
@@ -564,7 +624,7 @@ const ar = {
 
     empty: "لا توجد عناصر تحتاج إلى انتباه.",
     loading: "جاري تحميل البيانات...",
-    error: "حدث خطأ أثناء تحميل عناصر الانتباه.",
+    error: "حدث خطأ أثناء تحميل الأصناف التي تحتاج انتباه.",
   },
 
   branches: {
@@ -604,7 +664,7 @@ const ar = {
     saving: "جاري الحفظ...",
   },
   users: {
-    title: "المستخدمون",
+        title: "المستخدمون",
     description: "إدارة المستخدمين والصلاحيات",
     addUser: "إضافة مستخدم",
     editUser: "تعديل المستخدم",
@@ -699,7 +759,7 @@ const ar = {
     permissionGroups: {
       Dashboard: "لوحة التحكم",
       InventorySession: "جلسات الجرد",
-      Attention: "العناصر التي تحتاج انتباه",
+      Attention: "الأصناف التي تحتاج انتباه",
       Comparison: "المقارنة",
       Report: "التقارير",
       Branch: "الفروع",

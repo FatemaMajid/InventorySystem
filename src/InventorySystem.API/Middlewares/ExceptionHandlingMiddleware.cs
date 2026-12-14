@@ -1,3 +1,4 @@
+using InventorySystem.Application.Common.Excel;
 using FluentValidation;
 using InventorySystem.Application.Common.Localization;
 using Microsoft.AspNetCore.Localization;
@@ -9,10 +10,12 @@ namespace InventorySystem.API.Middleware;
 public class ExceptionHandlingMiddleware
 {
     private readonly RequestDelegate _next;
+    private readonly ILogger<ExceptionHandlingMiddleware> _logger;
 
-    public ExceptionHandlingMiddleware(RequestDelegate next)
+    public ExceptionHandlingMiddleware(RequestDelegate next, ILogger<ExceptionHandlingMiddleware> logger)
     {
         _next = next;
+        _logger = logger;
     }
 
     public async Task InvokeAsync(HttpContext context)
@@ -20,6 +23,12 @@ public class ExceptionHandlingMiddleware
         try
         {
             await _next(context);
+        }
+        catch (ExcelHeaderException ex){
+            var language = GetLanguage(context);
+            var message = ex.Missing.Length == 0 ? LocalizationService.Get(ex.Message, language) : string.Format(LocalizationService.Get(LocalizationKeys.Excel.MissingColumns, language), string.Join(", ", ex.Missing.Select(c => LocalizationService.Get("Excel." + c, language))));
+            if (ex.FileRole != null) message = LocalizationService.Get(ex.FileRole, language) + ": " + message;
+            await WriteResponse(context, HttpStatusCode.BadRequest, message);
         }
         catch (ValidationException ex)
         {
@@ -39,8 +48,13 @@ public class ExceptionHandlingMiddleware
                 context,
                 ex);
         }
+        catch (InvalidOperationException ex) when (ArabicResources.Values.ContainsKey(ex.Message) && EnglishResources.Values.ContainsKey(ex.Message))
+        {
+            await WriteResponse(context, HttpStatusCode.BadRequest, LocalizationService.Get(ex.Message, GetLanguage(context)), errorCode: ex.Message);
+        }
         catch (Exception ex)
         {
+            _logger.LogError(ex, "Unhandled exception. Path: {Path}; TraceId: {TraceId}", context.Request.Path, context.TraceIdentifier);
             await HandleException(
                 context,
                 ex);
@@ -56,7 +70,7 @@ public class ExceptionHandlingMiddleware
         var errors = ex.Errors
             .GroupBy(e => e.PropertyName)
             .ToDictionary(
-                g => g.Key,
+                g => LocalizationService.Get(g.Key, language),
                 g => g.Select(e =>
                     LocalizationService.Get(
                         e.ErrorMessage,
@@ -126,7 +140,7 @@ public class ExceptionHandlingMiddleware
         HttpContext context,
         HttpStatusCode statusCode,
         string message,
-        object? errors = null)
+        object? errors = null, string? errorCode = null)
     {
         context.Response.StatusCode =
             (int)statusCode;
@@ -138,7 +152,9 @@ public class ExceptionHandlingMiddleware
         {
             statusCode = (int)statusCode,
             message,
-            errors
+            errors,
+            errorCode = errorCode ?? statusCode.ToString(),
+            traceId = context.TraceIdentifier
         };
 
         await context.Response.WriteAsync(

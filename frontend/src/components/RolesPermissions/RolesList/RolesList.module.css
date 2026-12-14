@@ -41,7 +41,7 @@
     padding: 0 9px;
     border-radius: var(--radius-full);
     background: var(--color-primary);
-    color: var(--color-text-white);
+    color: var(--color-on-accent);
     font-size: 12px;
     font-weight: 700;
     box-shadow: 0 3px 8px color-mix(in srgb, var(--color-primary) 25%, transparent);
@@ -135,7 +135,7 @@
 
 .selected .roleIcon {
     background: var(--color-primary);
-    color: var(--color-text-white);
+    color: var(--color-on-accent);
 }
 
 .roleInfo {
@@ -252,7 +252,7 @@
 .retryButton:hover {
     border-color: var(--color-primary);
     background: var(--color-primary);
-    color: var(--color-text-white);
+    color: var(--color-on-accent);
 }
 
 @keyframes spin {

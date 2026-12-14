@@ -1,5 +1,10 @@
 const en = {
+  inventoryRecommendations: {"chartHint": "Hover over a segment or value to highlight the location. Percentages use total absolute variance.", "location": "Branch / warehouse", "analysisScope": "Analysis scope", "actions": "Recommendations and proposed actions", "priority": "Priority", "finding": "Inventory finding", "proposedAction": "Proposed action", "all": "All", "noFiltered": "No recommendations at this priority.", "exportReport": "Export recommendations", "title": "Inventory analysis and recommendations", "note": "Provisional audit rules for the included scope. Recommendations do not establish causes or losses and update with the selection.", "overall": "Overall analysis and recommendations", "locations": "Recommendations by branch and warehouse", "gross": "Gross absolute variance", "high": "High priority", "medium": "Medium priority", "low": "Low priority", "none": "No current rules triggered; this does not replace an audit.", "unavailable": "Recommendation data unavailable", "expand": "Show warehouses", "collapse": "Hide warehouses", "zero": "Net difference", "subtitle": "Executive assessment and prioritized action plan", "overviewLabel": "Overall summary", "locationAnalysis": "By branch and warehouse", "branchLabel": "Branch", "storeLabel": "Warehouse", "allStoresLabel": "All branch warehouses", "executiveFinding": "Inventory assessment", "netShortage": "Net financial decrease", "netSurplus": "Net financial increase", "netBalanced": "Zero net financial variance", "grossSentence": "Gross absolute financial variance:", "ofBefore": "of pre-count inventory value", "separateReview": "Review increases and decreases separately; the net alone is insufficient.", "focusLabel": "Largest financial impact in scope", "focusLocations": "Priority locations for financial review", "rankNote": "Ranked by gross absolute variance, not by branch performance", "grossRate": "Gross variance rate:", "actionPlan": "Audit and remediation plan", "showAll": "Show all recommendations", "showLess": "Show priority recommendations", "shortNote": "Recommendations are review indicators, not proof of loss or the cause of a variance.", "topics": {"incomplete": "Verify inventory data completeness", "missingValues": "Complete financial data", "financial": "Review financial variances", "matching": "Improve inventory count accuracy", "quantityDecrease": "Investigate quantity decreases", "quantityIncrease": "Investigate quantity increases", "price": "Audit consumer prices", "doubled": "Review doubled items", "offsetting": "Verify potential offsetting items", "units": "Complete item unit definitions", "new": "Review newly counted items", "depleted": "Verify zero balances", "focusLocation": "Identify the initial audit scope"}, "valueUp": "Financial increases", "valueDown": "Financial decreases", "itemCount": "Item count", "quantityUp": "Increased quantity", "quantityDown": "Decreased quantity", "priceUp": "Items with higher prices", "priceDown": "Items with lower prices"},
+  pdfExportMenu: {"recommendations": "Analysis and recommendations", "full": "Full report", "executive": "Executive summary", "scope": "Summary of the entire selected inventory scope"},
+  inventoryDataState: {"title": "Note", "scopeTitle": "Inventory notes", "BeforeEmpty": "No items before inventory; items are present after inventory.", "AfterEmpty": "Items are present before inventory; no items after inventory.", "BothEmpty": "No items before or after inventory. The warehouse is included with zero totals.", "BothPresent": "Items are present before and after inventory.", "shortBeforeEmpty": "No items before inventory", "shortAfterEmpty": "No items after inventory", "shortBothEmpty": "No items before or after inventory", "shortBothPresent": "Items before and after inventory", "scopeNote": "Statuses reflect each included session before item filtering. Empty warehouses are included in the inventory.", "details": "Warehouse status details", "before": "Before inventory", "after": "After inventory", "empty": "No items", "present": "Has items"},
+  consolidatedDashboard: {"selectedBranches": "Selected branches", "quantityTotal": "Total quantity", "quantityMovement": "Quantity variance distribution", "valueMovement": "Financial variance distribution", "movementTotal": "Total variance", "details": "Category totals details", "filteredDetails": "Filtered results totals", "financialComparison": "Financial value comparison", "differenceComparison": "Net financial differences", "included": "Inventory scope", "quantityComparison": "Quantity comparison", "financialUnit": "IQD", "retry": "Retry", "individual": "Single session", "consolidated": "Consolidated results", "year": "Year", "type": "Inventory type", "annual": "Annual", "semi": "Semiannual", "half": "Period", "first": "First half", "second": "Second half", "branch": "Branch", "store": "Store", "allBranches": "All branches", "allStores": "All stores", "showroom": "Showroom", "main": "Main store", "winter": "Winter", "summer": "Summer", "school": "School", "furniture": "Furniture", "other": "Other", "loading": "Loading", "empty": "No completed sessions for this selection", "error": "Could not load results", "sessions": "Included sessions", "older": "Older sessions excluded", "count": "Total items", "qb": "Quantity before", "qa": "Quantity after", "qi": "Quantity increase", "qd": "Quantity decrease", "vb": "Value before", "va": "Value after", "vd": "Net value difference", "pb": "Sum of consumer prices before", "pa": "Sum of consumer prices after", "missing": "Records missing financial value", "comparison": "Comparison", "total": "Total", "increase": "Increased quantities", "decrease": "Decreased quantities", "match": "Matching items", "newlyCounted": "Newly counted items", "fullyDepleted": "Items with zero balance after inventory", "priceChanged": "Consumer price changed", "unitNotDefined": "Undefined unit", "mixed": "Total quantities may include different units", "additionalIndicators": "Additional indicators", "doubled": "Doubled items", "offsetting": "Offsetting items", "pairCount": "Suggested pairs", "offsetNote": "Unique detail records per session; not a confirmed settlement.", "vi": "Total value increase", "vl": "Total value decrease", "excel": "Export Excel", "pdf": "Export PDF", "exportError": "Could not export report"},
   common: {
+    itemName2: "Item Name 2",
     systemName: 'Inventory Management System',
     user: 'User',
     inventoryUser: 'Inventory User',
@@ -18,7 +23,6 @@ const en = {
   },
 
   navigation: {
-    systemHome: 'Main Home',
     home: 'Home',
     dashboard: 'Dashboard',
     inventorySessions: 'Inventory Sessions',
@@ -75,6 +79,8 @@ const en = {
 
     fileValidated:
       'File validated successfully',
+
+    emptyWarehouseValidated: "File validated — warehouse has no items (zero stock)",
 
     totalRows: 'Total Rows',
 
@@ -245,12 +251,13 @@ const en = {
     },
 
     kpiCards: {
+      offsetting: 'Offsetting items',
       totalItems: 'Total Items',
-      increase: 'Quantity Increase After Inventory',
-      decrease: 'Quantity Decrease After Inventory',
+      increase: 'Items with Increased Quantity After Inventory',
+      decrease: 'Items with Decreased Quantity After Inventory',
       match: 'Matching Items',
       newlyCounted: 'New Items After Inventory',
-      fullyDepleted: 'Items with 0 Balance After Inventory',
+      fullyDepleted: 'Items with zero balance after inventory',
       priceChanged: 'Consumer Price Changed',
       unitNotDefined: 'First Unit Not Defined',
       totalQuantityBefore: 'Total Quantity Before Inventory',
@@ -307,13 +314,39 @@ const en = {
       viewAll: 'View All',
       view: 'View',
       newlyCounted: 'New Items After Inventory',
-      fullyDepleted: 'Items with 0 Balance After Inventory',
+      fullyDepleted: 'Items with zero balance after inventory',
       unitNotDefined: 'First Unit Not Defined',
       priceChanged: 'Consumer Price Changed',
       total: "Total Attention",
       session: "Inventory Session",
       selectSession: "Select Session",
       attentionType: "Attention Type",
+    },
+
+    potentialMatches: {
+      title: "Offsetting Items",
+      tabsLabel: "Comparison views",
+      loading: "Loading offsetting items...",
+      error: "Unable to load offsetting items",
+      empty: "No matching items found",
+      total: "Total Matches",
+      surplusCode: "Item Code (Surplus)",
+      surplusName: "Item Name (Surplus)",
+      surplusQuantity: "Surplus Quantity",
+      deficitCode: "Item Code (Shortage)",
+      deficitName: "Item Name (Shortage)",
+      deficitQuantity: "Shortage Quantity",
+      unit: "Unit",
+      gap: "Quantity gap",
+      percent: "Difference %",
+      previous: "Previous",
+      next: "Next",
+      viewAll: "View all matches",
+      close: "Close",
+      moreCandidates: "Show {count} more candidates for this item",
+      collapseCandidates: "Hide additional candidates",
+      sortedHint: "Closest matches first",
+      pageSize: "Rows per page",
     },
 
     comparisonResults: {
@@ -329,10 +362,19 @@ const en = {
       filters: "Filters",
       clear: "Clear",
       status: "Status",
-      search: "Search (Item Code)",
+      search: "Search by item code or either name",
+      holder: "search...",
+      quantitySort: "Quantity difference",
+      sortDecrease: "Quantity decrease magnitude",
+      sortPriceChange: "Consumer price change magnitude",
+      sortDefault: "Default order",
+      sortAscending: "Ascending",
+      sortDescending: "Descending",
+
       searchPlaceholder: "Search...",
       category: "Category",
       unit: "Unit",
+      withoutUnit: 'Without Unit',
       all: "All",
       applyFilters: "Apply Filters",
       itemCode: "Item Code",
@@ -355,9 +397,10 @@ const en = {
       statuses: {
         increase: "Increase",
         decrease: "Decrease",
-        noDifference: "No Difference",
-        afterOnly: "After Inventory Only",
-        beforeOnly: "Before Inventory Only",
+        noDifference: "Matching Items",
+        priceChanged: "Consumer Price Changed",
+        afterOnly: "New Item After Inventory",
+        beforeOnly: "Items with zero balance after inventory",
       },
     },
   },
@@ -365,7 +408,7 @@ const en = {
     systemName: 'Inventory Management System',
     systemDescription: 'Smart • Reliable • Efficient',
     copyright: 'Fatema Majid 2026',
-    version: 'v1.0.0',
+    version: 'v1.41.3',
     allRightsReserved: 'All rights reserved',
   },
 
@@ -386,6 +429,7 @@ const en = {
     allStatuses: "All Statuses",
     allBranches: "All Branches",
     allStores: "All Stores",
+    allInventoryTypes: "All Inventory Types",
 
     active: "Active",
     completed: "Completed",
@@ -402,6 +446,19 @@ const en = {
     items: "Items",
     actions: "Actions",
 
+    editSession: "Edit session",
+    deleteSession: "Delete session",
+    replaceExcel: "Replace Excel files",
+    inventoryType: "Inventory type",
+    semiAnnual: "Semiannual",
+    annual: "Annual",
+    beforeFile: "Before inventory file",
+    afterFile: "After inventory file",
+    saveChanges: "Save changes",
+    confirmDeleteSession: "Delete this inventory session?",
+    sessionActionFailed: "Operation failed. Please try again.",
+    sessionActionSuccess: "Changes saved.",
+    cancelAction: "Cancel",
     view: "View",
     loading: "Loading...",
     noSessions: "No inventory sessions.",
@@ -495,6 +552,8 @@ const en = {
     },
 
     statusOverview: {
+      percentage: "Percentage",
+      unclassified: "Unclassified items",
       title: "Inventory Status",
       description: "Distribution of counted inventory results.",
     },
@@ -504,7 +563,7 @@ const en = {
       Decrease: "Decrease",
       Match: "Matched",
       NewlyCounted: "Newly Counted",
-      FullyDepleted: "Fully Depleted",
+      FullyDepleted: "Items with zero balance after inventory",
     },
 
     topDifferences: {
@@ -517,6 +576,8 @@ const en = {
   attentionItems: {
     title: "Attention Items",
     description: "Items that require review or follow-up.",
+    uniqueNote: "Each item is counted once in the total; items may belong to multiple indicators.",
+    sessionNotFound: "The requested inventory session is unavailable. Select a session from the list.",
     session: "Inventory Session",
     sessionDate: "Inventory Date",
     branch: "Branch",
@@ -526,13 +587,13 @@ const en = {
     summary: {
       total: "Total Attention Items",
       newlyCounted: "Newly Counted",
-      fullyDepleted: "Fully Depleted",
-      unitNotDefined: "Unit Not Defined",
+      fullyDepleted: "Items with zero balance after inventory",
+      unitNotDefined: "First Unit Not Defined",
       priceChanged: "Price Changed",
     },
 
     filters: {
-      search: "Search by item code",
+      search: "Search by item code, first or second name",
       attentionType: "Attention Type",
       category: "Category",
       unit: "Unit",
@@ -542,8 +603,8 @@ const en = {
 
     types: {
       newlyCounted: "Newly Counted",
-      fullyDepleted: "Fully Depleted",
-      unitNotDefined: "Unit Not Defined",
+      fullyDepleted: "Items with zero balance after inventory",
+      unitNotDefined: "First Unit Not Defined",
       priceChanged: "Price Changed",
     },
 
@@ -606,7 +667,7 @@ const en = {
   },
 
   users: {
-    title: "Users",
+        title: "Users",
     description: "Manage users and permissions",
     addUser: "Add User",
     editUser: "Edit User",

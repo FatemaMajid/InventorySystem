@@ -1,7 +1,12 @@
+using InventorySystem.Application.Features.InventorySessions.Queries.GetInventoryDashboard;
+using InventorySystem.Application.Features.InventorySessions.Queries.GetPotentialMatches;
+
 namespace InventorySystem.Application.Features.InventorySessions.Queries.GetAttentionItems;
 
 public class GetAttentionItemsResponse
 {
+    public AttentionSummary Summary { get; init; } = new();
+    public IReadOnlyList<PotentialMatchPair> Pairs { get; init; } = Array.Empty<PotentialMatchPair>();
     public IReadOnlyList<AttentionItem> Items { get; init; } =
         Array.Empty<AttentionItem>();
 
@@ -54,5 +59,6 @@ public class AttentionItem
 
     public decimal? ValueDifference { get; init; }
 
-    public string AttentionType { get; init; } = string.Empty;
+    public string AttentionType { get; set; } = string.Empty;
+    public IReadOnlyList<string> AttentionTypes { get; set; } = Array.Empty<string>();
 }

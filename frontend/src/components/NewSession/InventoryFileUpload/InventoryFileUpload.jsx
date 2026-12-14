@@ -12,11 +12,17 @@ function InventoryFileUpload({
   onFileChange,
   preview,
   previewing,
+  previewError = false,
 }) {
   const { translations } = useLanguage();
   const t = translations.inventory;
   const inputRef = useRef(null);
   const [error, setError] = useState("");
+  const details = preview?.preview ?? preview;
+  const rows = Array.isArray(details?.rows) ? details.rows : [];
+  const invalidRows = rows.filter((row) => row.isValid === false);
+  const hasValidationError = previewError || preview?.isValid === false || (details?.errorRows ?? 0) > 0;
+  const visibleErrors = invalidRows.filter((row) => Array.isArray(row.errors) && row.errors.length > 0).slice(0, 20);
 
   const handleFile = (selectedFile) => {
     if (!selectedFile) return;
@@ -124,27 +130,42 @@ function InventoryFileUpload({
 
         {!previewing && preview && (
           <div className={styles.preview}>
-            <div className={styles.previewHeader}>
-              <span className={styles.successIcon}>
-                <Icon name="tick" size={13} />
+            <div className={`${styles.previewHeader} ${hasValidationError ? styles.invalidHeader : ""}`}>
+              <span className={`${styles.successIcon} ${hasValidationError ? styles.invalidIcon : ""}`}>
+                <Icon name={hasValidationError ? "close" : "tick"} size={13} />
               </span>
-              <strong>{t.fileValidated}</strong>
+              <strong>{hasValidationError ? t.previewError : details?.totalRows === 0 ? t.emptyWarehouseValidated : t.fileValidated}</strong>
             </div>
 
             <div className={styles.stats}>
               <div>
                 <span>{t.totalRows}</span>
-                <strong>{preview.totalRows ?? 0}</strong>
+                <strong>{details?.totalRows ?? "—"}</strong>
               </div>
               <div>
                 <span>{t.validRows}</span>
-                <strong>{preview.validRows ?? 0}</strong>
+                <strong>{details?.validRows ?? "—"}</strong>
               </div>
               <div>
                 <span>{t.errorRows}</span>
-                <strong>{preview.errorRows ?? 0}</strong>
+                <strong>{details?.errorRows ?? "—"}</strong>
               </div>
             </div>
+            {hasValidationError && (
+              <div className={styles.validationErrors} role="alert">
+                {visibleErrors.length > 0 ? (
+                  <ul>
+                    {visibleErrors.map((row, index) => (
+                      <li key={`${row.rowNumber}-${index}`}>
+                        <strong>#{row.rowNumber}</strong>: {row.errors.join("، ")}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p>{t.previewError}</p>
+                )}
+              </div>
+            )}
           </div>
         )}
 

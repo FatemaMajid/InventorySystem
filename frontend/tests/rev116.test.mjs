@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read=p=>readFileSync(new URL(p,import.meta.url),'utf8');
+const dir='../../src/InventorySystem.Infrastructure/Reports/';
+const c=read(dir+'DashboardExecutiveVarianceChart.cs'),r=read(dir+'DashboardExecutiveReport.cs'),l=read(dir+'InventoryPdfLayout.cs');
+const stack='FontFamily(InventoryPdfLayout.Font,"DejaVu Sans")';
+assert.ok(l.includes('Font = "Cairo"'));
+assert.ok(r.includes(stack));
+assert.equal(c.split(stack).length-1,2);
+assert.ok(!c.includes('FontFamily("DejaVu Sans",InventoryPdfLayout.Font)'));
+assert.ok(c.includes('.FontSize(nameFont).Bold().FontColor(Colors.Black)'));
+assert.ok(c.includes('.FontSize(font).Bold().FontColor(Colors.Black)'));
+assert.ok(c.includes('var nameFont=source.Length<=8?12f:10f;'));
+assert.ok(c.includes('var amountFont=source.Length<=8?17f:15f;'));
+assert.ok(c.includes('var percentFont=source.Length<=8?16f:14f;'));
+assert.ok(c.includes('var numberHeight=Math.Min(textHeight,27f);'));
+console.log('Rev11.6 Cairo-first Bold callouts: 10/10 PASS');

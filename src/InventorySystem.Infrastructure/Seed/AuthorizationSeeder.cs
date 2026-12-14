@@ -47,6 +47,16 @@ public static class AuthorizationSeeder
                 Code = PermissionCodes.InventorySessionCreate,
                 Name = "Inventory Session Create"
             },
+            new Permission
+            {
+                Code = PermissionCodes.InventorySessionEdit,
+                Name = "Inventory Session Edit"
+            },
+            new Permission
+            {
+                Code = PermissionCodes.InventorySessionDelete,
+                Name = "Inventory Session Delete"
+            },
 
             // Comparison
             new Permission

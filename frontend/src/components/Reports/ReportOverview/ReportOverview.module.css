@@ -138,3 +138,16 @@
     grid-template-columns: 1fr;
   }
 }
+.grid { grid-template-columns: minmax(0,1fr); }
+.scroller { overflow-x:auto; margin-top:var(--space-3); }
+.metrics { width:100%; min-width:1050px; border-collapse:collapse; font-size:var(--font-size-xs); }
+.metrics th,.metrics td { border-bottom:1px solid var(--color-border-light); padding:12px 8px; text-align:center; white-space:nowrap; }
+.metrics thead th,.metrics tfoot { background:var(--color-surface-secondary); font-weight:600; }
+.metrics tbody th { text-align:start; white-space:normal; min-width:165px; }
+.metrics tbody tr:hover { background:var(--color-surface-secondary); }
+.metrics td { font-variant-numeric:tabular-nums; }
+.statusButton { border:0; background:none; color:var(--color-primary); font:inherit; text-align:start; cursor:pointer; padding:0; }
+.statusButton:hover { text-decoration:underline; }
+.note { font-size:var(--font-size-xs); color:var(--color-text-secondary); margin:10px 0 0; }
+.differenceList { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 20px; }
+@media(max-width:750px){ .differenceList { grid-template-columns:1fr; } }

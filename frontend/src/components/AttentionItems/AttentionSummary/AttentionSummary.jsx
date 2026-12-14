@@ -12,8 +12,8 @@ const DEFAULT_DATA = {
   priceChanged: 0,
 };
 
-function AttentionSummary({ data, loading = false }) {
-  const { translations, language, direction } = useLanguage();
+function AttentionSummary({ data, loading = false, selectedType="All", onSelect }) {
+  const { translations, direction } = useLanguage();
 
   const t = translations.attentionItems;
   const summary = data ?? DEFAULT_DATA;
@@ -54,45 +54,41 @@ function AttentionSummary({ data, loading = false }) {
       icon: "priceChange",
       type: "price",
     },
+    {id:"doubled",key:"doubled",value:summary.doubled,icon:"increase",type:"new"},
+    {id:"offsetting",key:"offsetting",value:summary.offsetting,icon:"comparison",type:"price"},
   ];
 
-  const formatNumber = (value) =>
-    Number(value || 0).toLocaleString(
-      language === "en-US"
-    );
+  const formatNumber = value => Number(value ?? 0).toLocaleString("en-US");
+  const filterType = id => id === "total" ? "All" : id.charAt(0).toUpperCase()+id.slice(1);
 
-  return (
-    <section className={styles.wrapper} dir={direction}>
-      <div className={styles.header}>
-        <div>
-          <h2>{t.title}</h2>
-          <p>{t.description}</p>
-        </div>
-      </div>
-
-      <div className={styles.items}>
-        {items.map((item) => (
-          <div
+  const renderItem = (item) => (
+          <button type="button" aria-pressed={selectedType===filterType(item.id)} onClick={()=>onSelect?.(filterType(item.id))}
             key={item.id}
             className={`${styles.item} ${styles[item.type]}`}
           >
-            <div className={styles.iconBox}>
-              <Icon name={item.icon} size={18} />
-            </div>
+            <span className={styles.labelRow}>
+              <span className={styles.iconBox}><Icon name={item.icon} size={16} /></span>
+              <span className={styles.label}>{t.summary[item.key] || translations.consolidatedDashboard[item.key]}</span>
+            </span>
+            <span className={styles.metricRow}>
+              <strong>{loading ? <Skeleton width="42px" height="18px" borderRadius="4px" /> : data ? formatNumber(item.value) : "—"}</strong>
+              {item.id === "offsetting" && data && !loading && <span className={styles.pairCount}>{translations.consolidatedDashboard.pairCount}: {formatNumber(summary.offsettingPairCount)}</span>}
+            </span>
+          </button>
+  );
 
-            <div className={styles.content}>
-              <span>{t.summary[item.key]}</span>
+  return (
+    <section className={styles.wrapper} dir={direction} data-attention-layout="13.30">
+      <div className={styles.header}>
+        <div>
+          <h2>{t.title}</h2>
+          <p>{t.uniqueNote}</p>
+        </div>
+        <div className={styles.totalSlot}>{renderItem(items[0])}</div>
+      </div>
 
-              <strong>
-                {loading ? (
-                  <Skeleton width="55px" height="24px" borderRadius="6px" />
-                ) : (
-                  formatNumber(item.value)
-                )}
-              </strong>
-            </div>
-          </div>
-        ))}
+      <div className={styles.items}>
+        {items.slice(1).map(renderItem)}
       </div>
     </section>
   );

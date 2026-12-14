@@ -133,3 +133,7 @@
   padding: var(--space-6);
 }
 
+
+.badges { display:flex; flex-wrap:wrap; gap:4px; max-width:330px; }
+.Doubled { color:var(--color-success-dark); background:var(--color-success-light); }
+.Offsetting { color:var(--color-purple); background:var(--color-purple-light); }

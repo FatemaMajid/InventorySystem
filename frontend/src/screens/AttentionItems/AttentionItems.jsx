@@ -1,8 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useLanguage } from "../../context/LanguageContext";
 import { useInventorySession } from "../../context/InventorySessionContext";
-import { getInventoryDashboard } from "../../services/dashboardService";
 import { getAttentionItems } from "../../services/attentionService";
 import { getInventorySessions } from "../../services/inventorySessionService";
 import AttentionHeader from "../../components/AttentionItems/AttentionHeader/AttentionHeader";
@@ -10,20 +9,18 @@ import AttentionSession from "../../components/AttentionItems/AttentionSession/A
 import AttentionSummary from "../../components/AttentionItems/AttentionSummary/AttentionSummary";
 import AttentionFilters from "../../components/AttentionItems/AttentionFilters/AttentionFilters";
 import AttentionTable from "../../components/AttentionItems/AttentionTable/AttentionTable";
-import Pagination from "../../components/UI/Pagination/Pagination";
+import Pagination from "../../components/Dashboard/ComparisonResults/Pagination";
+import { ReportPotentialMatches } from "../../components/Dashboard/PotentialMatches/PotentialMatches";
 import ErrorState from "../../components/UI/ErrorState/ErrorState";
 import styles from "./AttentionItems.module.css";
-
-const EMPTY_FILTERS = {
-    itemCode: "",
-    attentionType: "All",
-};
 
 const ATTENTION_TYPES = [
     "NewlyCounted",
     "FullyDepleted",
     "UnitNotDefined",
     "PriceChanged",
+    "Doubled",
+    "Offsetting",
 ];
 
 function AttentionItems() {
@@ -35,46 +32,35 @@ function AttentionItems() {
 
     const t = translations.attentionItems;
 
-    const attentionTypeParam = searchParams.get("attentionType");
-
-    const selectedAttentionType = ATTENTION_TYPES.includes(
-        attentionTypeParam
-    )
-        ? attentionTypeParam
-        : "All";
-
+    const rawType = searchParams.get("attentionType") || "";
+    const selectedAttentionType = ATTENTION_TYPES.find(type => type.toLowerCase() === rawType.toLowerCase()) || "All";
+    const rawSessionId = searchParams.get("sessionId");
+    const requestedSessionId = Number(rawSessionId);
+    const requestedSessionNumber = searchParams.get("sessionNumber") || "";
+    const hasRequestedSession = rawSessionId !== null;
     const [sessions, setSessions] = useState([]);
-    const [selectedSessionId, setSelectedSessionId] = useState(
-        activeSession?.id ?? ""
-    );
-
-    const [filters, setFilters] = useState({
-        ...EMPTY_FILTERS,
-        attentionType: selectedAttentionType,
-    });
-
-    const [appliedFilters, setAppliedFilters] = useState({
-        ...EMPTY_FILTERS,
-        attentionType: selectedAttentionType,
-    });
+    const [fallbackSessionId, setFallbackSessionId] = useState(activeSession?.id ?? "");
+    const [itemCode, setItemCode] = useState("");
+    const selectedSessionId = hasRequestedSession ? requestedSessionId : fallbackSessionId;
+    const appliedFilters = useMemo(() => ({ itemCode, attentionType: selectedAttentionType }), [itemCode, selectedAttentionType]);
+    const filters = appliedFilters;
+    const sessionsRequestRef = useRef(0);
 
     const [summary, setSummary] = useState(null);
     const [items, setItems] = useState([]);
+    const [pairs,setPairs] = useState([]);
+    const requestRef = useRef(0);
     const [totalItems, setTotalItems] = useState(0);
     const [page, setPage] = useState(1);
 
     const [loadingSessions, setLoadingSessions] = useState(true);
-    const [loadingSummary, setLoadingSummary] = useState(false);
     const [loadingItems, setLoadingItems] = useState(false);
     const [sessionsError, setSessionsError] = useState("");
     const [itemsError, setItemsError] = useState("");
 
     const selectedSession = useMemo(
-        () =>
-            sessions.find(
-                (session) => session.id === Number(selectedSessionId)
-            ) || activeSession,
-        [sessions, selectedSessionId, activeSession]
+        () => sessions.find(session => Number(session.id) === Number(selectedSessionId)) || null,
+        [sessions, selectedSessionId]
     );
 
     const totalPages = Math.max(
@@ -83,72 +69,52 @@ function AttentionItems() {
     );
 
     const loadSessions = useCallback(async () => {
+        const requestId = ++sessionsRequestRef.current;
         setLoadingSessions(true);
-
+        setSessionsError("");
         try {
-            setSessionsError("");
-
             const response = await getInventorySessions({
-                pageNumber: 1,
-                pageSize: 300,
-                sortBy: "InventoryDate",
-                descending: true,
+                pageNumber: 1, pageSize: 300, sortBy: "InventoryDate", descending: true,
             });
-
-            const list = response?.items ?? [];
-            setSessions(list);
-
-            const activeId = activeSession?.id;
-
-            const preferredId = list.some(
-                (session) => session.id === activeId
-            )
-                ? activeId
-                : list[0]?.id ?? "";
-
-            setSelectedSessionId(preferredId);
-
-            if (preferredId) {
-                const preferredSession = list.find(
-                    (session) => session.id === Number(preferredId)
-                );
-
-                if (preferredSession) {
-                    setActiveSession(preferredSession);
-                }
+            let list = (response?.data ?? response)?.items ?? [];
+            if (requestId !== sessionsRequestRef.current) return;
+            const wantedId = hasRequestedSession ? requestedSessionId : Number(activeSession?.id);
+            const wantedNumber = hasRequestedSession ? requestedSessionNumber : activeSession?.sessionNumber;
+            let preferred = list.find(session => Number(session.id) === wantedId);
+            // Older sessions may not be in the most recent 300. Search by session number, then verify ID.
+            if (!preferred && Number.isSafeInteger(wantedId) && wantedId > 0 && wantedNumber) {
+                const lookup = await getInventorySessions({ pageNumber: 1, pageSize: 300, sessionNumber: wantedNumber });
+                if (requestId !== sessionsRequestRef.current) return;
+                preferred = ((lookup?.data ?? lookup)?.items ?? []).find(session => Number(session.id) === wantedId);
+                if (preferred) list = [preferred, ...list];
             }
+            setSessions(list);
+            if (hasRequestedSession && !preferred) {
+                setSessionsError(t.sessionNotFound);
+                return;
+            }
+            preferred ||= list[0];
+            setFallbackSessionId(preferred?.id ?? "");
+            if (preferred && Number(activeSession?.id) !== Number(preferred.id)) setActiveSession(preferred);
         } catch {
+            if (requestId !== sessionsRequestRef.current) return;
             setSessions([]);
-            setSelectedSessionId("");
+            setFallbackSessionId("");
             setSessionsError(t.error);
         } finally {
-            setLoadingSessions(false);
+            if (requestId === sessionsRequestRef.current) setLoadingSessions(false);
         }
-    }, [activeSession?.id, setActiveSession, t.error]);
-
-    const loadSummary = useCallback(async (sessionId) => {
-        if (!sessionId) {
-            setSummary(null);
-            return;
-        }
-
-        setLoadingSummary(true);
-
-        try {
-            const response = await getInventoryDashboard(sessionId);
-            setSummary(response?.attention ?? null);
-        } catch {
-            setSummary(null);
-        } finally {
-            setLoadingSummary(false);
-        }
-    }, []);
+    }, [hasRequestedSession, requestedSessionId, requestedSessionNumber, activeSession?.id, activeSession?.sessionNumber, setActiveSession, t.error, t.sessionNotFound]);
 
     const loadItems = useCallback(
         async (sessionId, currentPage, currentFilters) => {
+            const requestId=++requestRef.current;
             if (!sessionId) {
                 setItems([]);
+                setPairs([]);
+                setSummary(null);
                 setTotalItems(0);
+                setLoadingItems(false);
                 return;
             }
 
@@ -164,14 +130,21 @@ function AttentionItems() {
                     attentionType: currentFilters.attentionType,
                 });
 
-                setItems(response?.items ?? []);
-                setTotalItems(response?.totalCount ?? 0);
+                if(requestId!==requestRef.current)return;
+                const data=response?.data ?? response;
+                setItems(data?.items ?? []);
+                setPairs(data?.pairs ?? []);
+                setSummary(data?.summary ?? null);
+                setTotalItems(data?.totalCount ?? 0);
             } catch {
+                if(requestId!==requestRef.current)return;
+                setSummary(null);
+                setPairs([]);
                 setItems([]);
                 setTotalItems(0);
                 setItemsError(t.error);
             } finally {
-                setLoadingItems(false);
+                if(requestId===requestRef.current)setLoadingItems(false);
             }
         },
         [pageSize, t.error]
@@ -179,106 +152,50 @@ function AttentionItems() {
 
     useEffect(() => {
         loadSessions();
+        return () => { sessionsRequestRef.current++; };
     }, [loadSessions]);
 
     useEffect(() => {
-        setFilters((current) => ({
-            ...current,
-            attentionType: selectedAttentionType,
-        }));
-
-        setAppliedFilters((current) => ({
-            ...current,
-            attentionType: selectedAttentionType,
-        }));
-
         setPage(1);
-    }, [selectedAttentionType]);
+        setItemCode("");
+        setSummary(null);
+    }, [selectedSessionId]);
+
+    useEffect(() => { setPage(1); }, [selectedAttentionType]);
 
     useEffect(() => {
-        if (!selectedSessionId) return;
-
-        loadSummary(Number(selectedSessionId));
-
-        loadItems(
-            Number(selectedSessionId),
-            page,
-            appliedFilters
-        );
-    }, [
-        selectedSessionId,
-        page,
-        appliedFilters,
-        loadSummary,
-        loadItems,
-    ]);
+        if (loadingSessions) return;
+        loadItems(selectedSession ? Number(selectedSession.id) : 0, page, appliedFilters);
+        return () => { requestRef.current++; };
+    }, [loadingSessions, selectedSession, page, appliedFilters, loadItems]);
 
     const handleSessionChange = (sessionId) => {
-        const id = Number(sessionId);
-
-        setSelectedSessionId(id || "");
+        const session = sessions.find(item => Number(item.id) === Number(sessionId));
+        if (!session) return;
+        const params = new URLSearchParams(searchParams);
+        params.set("sessionId", String(session.id));
+        params.set("sessionNumber", session.sessionNumber);
         setPage(1);
-
-        setFilters((current) => ({
-            ...current,
-            itemCode: "",
-        }));
-
-        setAppliedFilters((current) => ({
-            ...current,
-            itemCode: "",
-        }));
-
-        const session = sessions.find(
-            (item) => item.id === id
-        );
-
-        if (session) {
-            setActiveSession(session);
-        }
+        setItemCode("");
+        setSummary(null);
+        setSearchParams(params);
     };
 
     const handleFilterChange = (key, value) => {
-        setFilters((current) => ({
-            ...current,
-            [key]: value,
-        }));
-
+        setPage(1);
         if (key === "attentionType") {
-            setPage(1);
-
-            setAppliedFilters((current) => ({
-                ...current,
-                attentionType: value,
-            }));
-
-            if (value === "All") {
-                searchParams.delete("attentionType");
-            } else {
-                searchParams.set("attentionType", value);
-            }
-
-            setSearchParams(searchParams);
-        }
-
-        if (key === "itemCode") {
-            setPage(1);
-
-            setAppliedFilters((current) => ({
-                ...current,
-                itemCode: value,
-            }));
+            const params = new URLSearchParams(searchParams);
+            params.set("attentionType", value);
+            setSearchParams(params);
+        } else if (key === "itemCode") {
+            setItemCode(value);
         }
     };
 
     const handleClear = () => {
-        setFilters(EMPTY_FILTERS);
-        setAppliedFilters(EMPTY_FILTERS);
+        setItemCode("");
         setItemsError("");
-        setPage(1);
-
-        searchParams.delete("attentionType");
-        setSearchParams(searchParams);
+        handleFilterChange("attentionType", "All");
     };
 
     return (
@@ -287,7 +204,7 @@ function AttentionItems() {
 
             <AttentionSession
                 sessions={sessions}
-                selectedSessionId={selectedSessionId}
+                selectedSessionId={selectedSession?.id ?? ""}
                 onChange={handleSessionChange}
                 loading={loadingSessions}
                 session={selectedSession}
@@ -295,7 +212,9 @@ function AttentionItems() {
 
             <AttentionSummary
                 data={summary}
-                loading={loadingSummary}
+                loading={loadingSessions || (loadingItems && !summary)}
+                selectedType={appliedFilters.attentionType}
+                onSelect={value=>handleFilterChange("attentionType",value)}
             />
 
             <AttentionFilters
@@ -313,25 +232,29 @@ function AttentionItems() {
                 </div>
             )}
 
-            <AttentionTable
+            {appliedFilters.attentionType === "Offsetting" ? <ReportPotentialMatches rows={pairs} total={totalItems} loading={loadingSessions || loadingItems} error={itemsError}/> : <AttentionTable
                 items={items}
-                loading={loadingItems}
+                total={totalItems}
+                selectedType={appliedFilters.attentionType}
+                loading={loadingSessions || loadingItems}
                 error={itemsError}
                 onRetry={() =>
-                    selectedSessionId &&
+                    selectedSession &&
                     loadItems(
                         Number(selectedSessionId),
                         page,
                         appliedFilters
                     )
                 }
-            />
+            />}
 
-            {!loadingItems &&
+            {!loadingSessions && !loadingItems &&
                 !itemsError &&
-                items.length > 0 && (
+                totalItems > 0 && (
                     <Pagination
-                        currentPage={page}
+                        page={page}
+                        pageSizeOptions={[10,20,50,100]}
+                        pageSizeLabel={translations.pagination.rowsPerPage}
                         totalPages={totalPages}
                         pageSize={pageSize}
                         totalItems={totalItems}

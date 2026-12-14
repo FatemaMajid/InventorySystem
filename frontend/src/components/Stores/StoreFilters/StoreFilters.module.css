@@ -106,3 +106,4 @@
         width: 100%
     }
 }
+.card summary{height:44px;background:var(--color-surface-secondary);font-size:13px}

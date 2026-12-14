@@ -23,7 +23,7 @@ export async function getAttentionItems({
   params.set("descending", descending);
 
   if (itemCode?.trim()) {
-    params.set("itemCode", itemCode.trim());
+    params.set("search", itemCode.trim());
   }
 
   if (attentionType && attentionType !== "All") {

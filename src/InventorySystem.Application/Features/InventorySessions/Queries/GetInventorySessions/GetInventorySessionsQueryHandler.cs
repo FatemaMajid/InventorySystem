@@ -46,11 +46,13 @@ public class GetInventorySessionsQueryHandler
                     ? x.Branch.BranchNameArabic
                     : string.Empty,
 
+                BranchNameEnglish = x.Branch != null ? x.Branch.BranchNameEnglish : null,
                 StoreId = x.StoreId,
                 StoreName = x.Store != null
                     ? x.Store.StoreNameArabic
                     : string.Empty,
 
+                StoreNameEnglish = x.Store != null ? x.Store.StoreNameEnglish : null,
                 Status = x.Status,
 
                 TotalItems = x.Details.Count(),
@@ -74,6 +76,8 @@ public class GetInventorySessionsQueryHandler
         IQueryable<Domain.Entities.InventorySession> query,
         GetInventorySessionsQuery request)
     {
+        if (request.BranchIds is { Length: > 0 }) query = query.Where(x => request.BranchIds.Contains(x.BranchId));
+        if (request.StoreIds is { Length: > 0 }) query = query.Where(x => request.StoreIds.Contains(x.StoreId));
         if (request.BranchId.HasValue)
             query = query.Where(x =>
                 x.BranchId == request.BranchId.Value);

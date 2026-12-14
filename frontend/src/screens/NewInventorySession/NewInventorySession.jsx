@@ -138,7 +138,7 @@ function NewInventorySession() {
     } catch (err) {
       console.error("Before file preview failed:", err);
       setBeforeFile(null);
-      setError(err?.message || t.previewError);
+      setError(`${t.beforeFile}: ${err?.message || t.previewError}`);
     } finally {
       setPreviewingBefore(false);
     }
@@ -159,7 +159,7 @@ function NewInventorySession() {
     } catch (err) {
       console.error("After file preview failed:", err);
       setAfterFile(null);
-      setError(err?.message || t.previewError);
+      setError(`${t.afterFile}: ${err?.message || t.previewError}`);
     } finally {
       setPreviewingAfter(false);
     }
@@ -172,8 +172,8 @@ function NewInventorySession() {
     storeId !== "" &&
     beforeFile !== null &&
     afterFile !== null &&
-    beforePreview !== null &&
-    afterPreview !== null &&
+    beforePreview?.isValid === true &&
+    afterPreview?.isValid === true &&
     !previewingBefore &&
     !previewingAfter &&
     !isSubmitting;
@@ -189,6 +189,8 @@ function NewInventorySession() {
         inventoryType,
         beforeFile,
         afterFile,
+        branchId,
+        storeId,
       });
 
       const session = response?.data ?? response;
@@ -207,7 +209,7 @@ function NewInventorySession() {
       navigate("/dashboard");
     } catch (err) {
       console.error("Failed to create inventory session:", err);
-      setError(err?.message || t.createSessionError);
+      setError(t.createSessionError);
     } finally {
       setIsSubmitting(false);
     }
@@ -249,6 +251,7 @@ function NewInventorySession() {
             onFileChange={handleBeforeFileChange}
             preview={beforePreview}
             previewing={previewingBefore}
+            previewError={beforePreview?.isValid === false}
           />
           <InventoryFileUpload
             title={t.afterInventory}
@@ -257,6 +260,7 @@ function NewInventorySession() {
             onFileChange={handleAfterFileChange}
             preview={afterPreview}
             previewing={previewingAfter}
+            previewError={afterPreview?.isValid === false}
           />
         </div>
       </section>

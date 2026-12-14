@@ -5,6 +5,7 @@ import { useLanguage } from "../../../context/LanguageContext";
 import Filters from "./Filters";
 import Pagination from "./Pagination";
 
+import { TotalsCard } from "../ConsolidatedDashboard/ConsolidatedDashboard";
 import { getInventoryComparison } from "../../../services/dashboardService";
 
 import styles from "./ComparisonResults.module.css";
@@ -40,14 +41,15 @@ const getDifferenceClass = (value) => {
   return "";
 };
 
-function ComparisonResults({ sessionId }) {
-  const { translations } = useLanguage();
+function ComparisonResults({ sessionId, fixedStatus }) {
+  const { translations, language } = useLanguage();
 
   const t = translations.dashboard.comparisonResults;
 
   const [data, setData] = useState([]);
+  const [filteredTotals,setFilteredTotals]=useState(null);
 
-  const [filters, setFilters] = useState(EMPTY_FILTERS);
+  const [filters, setFilters] = useState(() => ({...EMPTY_FILTERS, status: fixedStatus || "All"}));
 
   const [currentPage, setCurrentPage] = useState(1);
 
@@ -87,29 +89,14 @@ function ComparisonResults({ sessionId }) {
     );
   }, [data]);
 
-  const units = useMemo(() => {
-    const map = new Map();
-
-    data.forEach((item) => {
-      if (
-        item.unitId !== null &&
-        item.unitId !== undefined &&
-        item.unitName
-      ) {
-        map.set(
-          String(item.unitId),
-          item.unitName
-        );
-      }
-    });
-
-    return Array.from(map.entries()).map(
-      ([id, name]) => ({
-        id,
-        name,
-      })
-    );
-  }, [data]);
+  const [availableUnits, setAvailableUnits] = useState([]);
+  const [hasItemsWithoutUnit, setHasItemsWithoutUnit] = useState(false);
+  const units = useMemo(() => availableUnits.map((unit) => ({
+    id: String(unit.unitId),
+    name: language === "en"
+      ? (unit.unitNameEnglish || unit.unitNameArabic)
+      : unit.unitNameArabic,
+  })), [availableUnits, language]);
 
   /*
    * LOAD DATA
@@ -118,6 +105,8 @@ function ComparisonResults({ sessionId }) {
     if (!sessionId) {
       setData([]);
       setTotalItems(0);
+      setAvailableUnits([]);
+      setHasItemsWithoutUnit(false);
       return;
     }
 
@@ -143,16 +132,17 @@ function ComparisonResults({ sessionId }) {
                 : filters.category,
 
             unitId:
-              filters.unit === "All"
+              filters.unit === "All" || filters.unit === "WithoutUnit"
                 ? null
                 : filters.unit,
+            withoutUnit: filters.unit === "WithoutUnit",
 
             status:
               filters.status === "All"
                 ? ""
                 : filters.status,
 
-            sortBy: "ItemCode",
+            sortBy: filters.status === "Increase" || filters.status === "Decrease" ? "DifferenceMagnitude" : "ItemCode",
             descending: false,
           });
 
@@ -160,10 +150,14 @@ function ComparisonResults({ sessionId }) {
           return;
         }
 
-        setData(response?.items || []);
+        const result = response?.data ?? response;
+        setData(result?.items || []);
+        setFilteredTotals(result?.filteredTotals??null);
+        setAvailableUnits(result?.availableUnits || []);
+        setHasItemsWithoutUnit(Boolean(result?.hasItemsWithoutUnit));
 
         setTotalItems(
-          Number(response?.totalCount || 0)
+          Number(result?.totalCount || 0)
         );
       } catch (err) {
         if (cancelled) {
@@ -233,7 +227,7 @@ function ComparisonResults({ sessionId }) {
   };
 
   const handleClearFilters = () => {
-    setFilters(EMPTY_FILTERS);
+    setFilters({...EMPTY_FILTERS, status: fixedStatus || "All"});
     setCurrentPage(1);
   };
 
@@ -280,8 +274,10 @@ function ComparisonResults({ sessionId }) {
         <div className={styles.filtersPanel}>
           <Filters
             filters={filters}
+            fixedStatus={fixedStatus}
             categories={categories}
             units={units}
+            hasItemsWithoutUnit={hasItemsWithoutUnit}
             onChange={handleFilterChange}
             onApply={handleApplyFilters}
             onClear={handleClearFilters}
@@ -291,6 +287,7 @@ function ComparisonResults({ sessionId }) {
         {/* RESULTS */}
         <div className={styles.resultsPanel}>
 
+          {!loading && !error && filteredTotals && <TotalsCard title={translations.consolidatedDashboard.total} data={filteredTotals} t={translations.consolidatedDashboard} status={filters.status}/>}
           {/* TABLE */}
           <div className={styles.tableWrapper}>
             <table className={styles.table}>
@@ -306,6 +303,7 @@ function ComparisonResults({ sessionId }) {
                   <th>
                     {t.itemName}
                   </th>
+                  <th>{translations.common.itemName2}</th>
 
                   <th>
                     {t.category}
@@ -363,7 +361,7 @@ function ComparisonResults({ sessionId }) {
                 {!loading && error && (
                   <tr>
                     <td
-                      colSpan="15"
+                      colSpan="16"
                       className={styles.empty}
                     >
                       {error}
@@ -375,7 +373,7 @@ function ComparisonResults({ sessionId }) {
                 {loading && (
                   <tr>
                     <td
-                      colSpan="15"
+                      colSpan="16"
                       className={styles.empty}
                     >
                       {t.loading}
@@ -389,7 +387,7 @@ function ComparisonResults({ sessionId }) {
                   data.length === 0 && (
                     <tr>
                       <td
-                        colSpan="15"
+                        colSpan="16"
                         className={styles.empty}
                       >
                         {t.noResults}
@@ -414,6 +412,7 @@ function ComparisonResults({ sessionId }) {
                         NoDifference: "noDifference",
                         AfterOnly: "afterOnly",
                         BeforeOnly: "beforeOnly",
+                        FullyDepleted: "beforeOnly",
                       };
 
                       return (
@@ -436,6 +435,7 @@ function ComparisonResults({ sessionId }) {
                           <td>
                             {item.itemName1 || "—"}
                           </td>
+                          <td>{item.itemName2 ?? ""}</td>
 
                           <td>
                             {item.categoryName || "—"}

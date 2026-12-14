@@ -10,5 +10,7 @@ public record GetInventoryComparisonExportQuery(
     int? UnitId = null,
     string? Status = null,
     string SortBy = "ItemCode",
-    bool Descending = false
+    bool Descending = false,
+    bool WithoutUnit = false,
+    string Language = "ar"
 ) : IRequest<IReadOnlyList<InventoryComparisonExportItem>>;

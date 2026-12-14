@@ -8,6 +8,9 @@ function Pagination({
     totalItems,
     pageSize,
     onPageChange,
+    pageSizeOptions,
+    pageSizeLabel,
+    onPageSizeChange,
 }) {
     const { translations, isArabic, direction } = useLanguage();
 
@@ -69,6 +72,7 @@ function Pagination({
     return (
         <div
             className={styles.pagination}
+            style={pageSizeOptions ? {marginTop:6,flexWrap:"wrap"} : undefined}
             dir={direction}
         >
             {/* RANGE */}
@@ -76,7 +80,14 @@ function Pagination({
                 {start}-{end} {t.of} {totalItems}
             </span>
 
-            <div className={styles.paginationControls}>
+            <div className={styles.paginationControls} style={pageSizeOptions ? {display:"flex",alignItems:"center",flexDirection:"row",flexWrap:"wrap",gap:8} : undefined}>
+
+                {pageSizeOptions && <div style={{display:"inline-flex",alignItems:"center",gap:6,marginInlineEnd:8,flexShrink:0,whiteSpace:"nowrap",fontSize:12,color:"var(--color-text-secondary)"}}>
+                    <span style={{display:"inline",whiteSpace:"nowrap",margin:0,fontSize:12,lineHeight:"normal"}}>{pageSizeLabel}</span>
+                    <select aria-label={pageSizeLabel} value={pageSize} onChange={event => onPageSizeChange(Number(event.target.value))} style={{height:35,width:65,minWidth:65,maxWidth:65,margin:0,boxSizing:"border-box",border:"1px solid var(--color-border)",borderRadius:5,background:"var(--color-surface)",color:"var(--color-text-primary)",fontFamily:"var(--font-family)",fontSize:12,paddingInline:6}}>
+                        {pageSizeOptions.map(size => <option key={size} value={size}>{size}</option>)}
+                    </select>
+                </div>}
 
                 {/* PREVIOUS */}
                 <button
@@ -140,6 +151,7 @@ function Pagination({
                         size={14}
                     />
                 </button>
+
             </div>
         </div>
     );

@@ -2,6 +2,11 @@ namespace InventorySystem.Application.Features.InventorySessions.Queries.GetInve
 
 public class GetInventoryDashboardResponse
 {
+    public InventorySystem.Application.Features.InventorySessions.Queries.GetConsolidatedDashboard.InventoryRecommendation[] Recommendations { get; init; } = [];
+    public InventorySystem.Application.Features.InventorySessions.Queries.GetConsolidatedDashboard.AnalysisDocuments? Analysis { get; init; }
+    public object? RecommendationTotals { get; init; }
+    public object? CategoryTotals { get; init; }
+    public long OffsettingPairCount { get; init; }
     public SessionInfo Session { get; init; } = new();
     public DashboardSummary Summary { get; init; } = new();
     public InventoryQuantitySummary InventoryQuantity { get; init; } = new();
@@ -15,6 +20,7 @@ public class GetInventoryDashboardResponse
 
 public class SessionInfo
 {
+    public string? DataState { get; init; }
     public int SessionId { get; init; }
     public string SessionNumber { get; init; } = string.Empty;
     public string Status { get; init; } = string.Empty;
@@ -73,6 +79,9 @@ public class ValueDifferenceItem
 
 public class AttentionSummary
 {
+    public int Doubled { get; init; }
+    public int Offsetting { get; init; }
+    public long OffsettingPairCount { get; init; }
     public int Total { get; init; }
     public int NewlyCounted { get; init; }
     public int FullyDepleted { get; init; }

@@ -25,6 +25,7 @@ const DEFAULT_PAGE_SIZE = 20;
 const EMPTY_FILTERS = {
     search: "",
     status: "All",
+    unit: "All",
 };
 
 function ComparisonResults() {
@@ -38,6 +39,8 @@ function ComparisonResults() {
         translations.dashboard.comparisonResults;
 
     const [items, setItems] = useState([]);
+    const [availableUnits, setAvailableUnits] = useState([]);
+    const [hasItemsWithoutUnit, setHasItemsWithoutUnit] = useState(false);
 
     const [filters, setFilters] =
         useState(EMPTY_FILTERS);
@@ -64,6 +67,8 @@ function ComparisonResults() {
         useCallback(async () => {
             if (!sessionId) {
                 setItems([]);
+                setAvailableUnits([]);
+                setHasItemsWithoutUnit(false);
                 setTotalItems(0);
                 setError("");
                 setLoading(false);
@@ -84,14 +89,18 @@ function ComparisonResults() {
                         itemCode:
                             filters.search,
 
-                        itemName: "",
+                        itemName: filters.search,
+                        unitId: filters.unit === "All" || filters.unit === "WithoutUnit" ? null : filters.unit,
+                        withoutUnit: filters.unit === "WithoutUnit",
 
                         status:
                             filters.status === "All"
                                 ? ""
                                 : filters.status,
 
-                        sortBy: "ItemCode",
+                        sortBy: filters.status === "Increase" || filters.status === "Decrease"
+                            ? "DifferenceMagnitude"
+                            : "ItemCode",
                         descending: false,
                     });
 
@@ -102,6 +111,8 @@ function ComparisonResults() {
                 setItems(
                     data?.items ?? []
                 );
+                setAvailableUnits(data?.availableUnits ?? []);
+                setHasItemsWithoutUnit(Boolean(data?.hasItemsWithoutUnit));
 
                 setTotalItems(
                     Number(
@@ -131,6 +142,7 @@ function ComparisonResults() {
             pageSize,
             filters.search,
             filters.status,
+            filters.unit,
             t.loadError,
         ]);
 
@@ -223,6 +235,8 @@ function ComparisonResults() {
 
             <ComparisonFilters
                 filters={filters}
+                units={availableUnits}
+                hasItemsWithoutUnit={hasItemsWithoutUnit}
                 onChange={
                     handleFilterChange
                 }

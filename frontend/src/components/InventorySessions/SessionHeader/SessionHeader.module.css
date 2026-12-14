@@ -70,7 +70,7 @@
 
   background: var(--color-primary);
 
-  color: var(--color-text-white);
+  color: var(--color-on-accent);
 
   font-family: inherit;
   font-size: var(--font-size-sm);

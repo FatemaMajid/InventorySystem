@@ -44,16 +44,17 @@ function AttentionFilters({
             <option value="FullyDepleted">{t.types.fullyDepleted}</option>
             <option value="UnitNotDefined">{t.types.unitNotDefined}</option>
             <option value="PriceChanged">{t.types.priceChanged}</option>
+            <option value="Doubled">{translations.consolidatedDashboard.doubled}</option>
+            <option value="Offsetting">{translations.consolidatedDashboard.offsetting}</option>
           </select>
         </label>
 
 
-      </div>
-
-      <div className={styles.actions}>
+        <div className={styles.actions}>
         <button type="button" className={styles.clear} onClick={onClear}>
           {t.filters.clear}
         </button>
+        </div>
       </div>
     </section>
   );

@@ -1,3 +1,4 @@
+import { realBranches } from "../../../services/locationOptions";
 import { useEffect, useState } from "react";
 import { useLanguage } from "../../../context/LanguageContext";
 import Icon from "../../UI/Icon/Icon";
@@ -111,7 +112,7 @@ function StoreForm({
                 required
               >
                 <option value="">{t.selectBranch}</option>
-                {branches.map((branch) => (
+                {realBranches(branches).map((branch) => (
                   <option key={branch.id ?? branch.branchCode} value={branch.branchCode}>
                     {branch.branchNameArabic || branch.branchNameEnglish || branch.branchCode}
                   </option>

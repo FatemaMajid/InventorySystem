@@ -83,7 +83,12 @@ function KpiCard({
                         } ${
                             onCardClick ? styles.clickable : ""
                         }`}
-                        onClick={() => onCardClick?.(card)}
+                        role={onCardClick && !loading ? "button" : undefined}
+                        tabIndex={onCardClick && !loading ? 0 : undefined}
+                        onClick={onCardClick && !loading ? () => onCardClick(card) : undefined}
+                        onKeyDown={onCardClick && !loading ? event => {
+                            if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onCardClick(card); }
+                        } : undefined}
                     >
                         <div className={styles.cardTop}>
                             <div className={styles.iconBox}>
@@ -110,7 +115,7 @@ function KpiCard({
 
                         <div className={styles.content}>
                             <span className={styles.title}>
-                                {t[card.key]}
+                                {t[card.key] ?? card.label ?? card.key}
                             </span>
 
                             {loading ? (
@@ -127,6 +132,7 @@ function KpiCard({
                                 </strong>
                             )}
                         </div>
+                        {!loading&&card.breakdown&&<div className={styles.typeBreakdown}>{card.breakdown.map((part,i)=><div key={i}><span>{part.label}</span><b dir="ltr">{part.value==null?'—':Number(part.value).toLocaleString('en-US')}</b></div>)}</div>}
                     </article>
                 ))}
             </div>

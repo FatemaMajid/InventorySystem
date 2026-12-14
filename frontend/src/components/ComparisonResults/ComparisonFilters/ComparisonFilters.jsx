@@ -5,6 +5,9 @@ import styles from "./ComparisonFilters.module.css";
 
 function ComparisonFilters({
   filters = {},
+  showQuantitySort = false,
+  units = [],
+  hasItemsWithoutUnit = false,
   onChange,
   onClear,
 }) {
@@ -19,7 +22,9 @@ function ComparisonFilters({
       className={styles.wrapper}
       dir={direction}
     >
-      <div className={styles.search}>
+      <label className={styles.field}>
+        <span className={styles.fieldLabel}>{t.search}</span>
+        <div className={styles.search}>
         <Icon
           name="search"
           size={18}
@@ -34,10 +39,13 @@ function ComparisonFilters({
               event.target.value
             )
           }
-          placeholder={t.search}
+          placeholder={t.holder || t.searchPlaceholder}
         />
-      </div>
+        </div>
+      </label>
 
+      <label className={styles.field}>
+        <span className={styles.fieldLabel}>{t.status}</span>
       <select
         value={filters.status || "All"}
         onChange={(event) =>
@@ -64,15 +72,46 @@ function ComparisonFilters({
           {t.statuses?.noDifference}
         </option>
 
+        <option value="PriceChanged">
+          {t.statuses?.priceChanged}
+        </option>
+
+        <option value="Offsetting">{translations.consolidatedDashboard.offsetting}</option>
+        <option value="Doubled">{translations.consolidatedDashboard.doubled}</option>
         <option value="AfterOnly">
           {t.statuses?.afterOnly}
         </option>
 
-        <option value="BeforeOnly">
-          {t.statuses?.beforeOnly}
-        </option>
-      </select>
+        <option value="FullyDepleted">{translations.consolidatedDashboard.fullyDepleted}</option>
 
+      </select>
+      </label>
+
+      <label className={styles.field}>
+        <span className={styles.fieldLabel}>{t.unit}</span>
+      <select
+        value={filters.unit || "All"}
+        onChange={(event) => onChange?.("unit", event.target.value)}
+        aria-label={t.unit}
+      >
+        <option value="All">{t.all}</option>
+        {hasItemsWithoutUnit && <option value="WithoutUnit">{t.withoutUnit}</option>}
+        {units.map((unit) => (
+          <option key={unit.unitId} value={String(unit.unitId)}>
+            {direction === "ltr" ? (unit.unitNameEnglish || unit.unitNameArabic) : unit.unitNameArabic}
+          </option>
+        ))}
+      </select>
+      </label>
+
+      {showQuantitySort && <label className={styles.field}>
+        <span className={styles.fieldLabel}>{({ Decrease: t.sortDecrease, PriceChanged: t.sortPriceChange, AfterOnly: t.quantityAfter, BeforeOnly: t.quantityBefore, FullyDepleted: t.quantityBefore })[filters.status] || t.quantitySort}</span>
+        <select value={filters.quantitySort || "default"} onChange={(event) => onChange?.("quantitySort", event.target.value)}>
+          <option value="default">{t.sortDefault}</option>
+          <option value="asc">{t.sortAscending}</option>
+          <option value="desc">{t.sortDescending}</option>
+        </select>
+      </label>}
       <button
         type="button"
         className={styles.clear}

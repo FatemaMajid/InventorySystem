@@ -1,3 +1,4 @@
+using InventorySystem.Application.Features.InventorySessions.Queries;
 using InventorySystem.Application.Common.Interfaces;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -28,6 +29,10 @@ public class GetInventoryComparisonExportQueryHandler
                 !x.InventorySession!.IsDeleted &&
                 !x.Item!.IsDeleted);
 
+        if (!string.IsNullOrWhiteSpace(request.ItemCode) && string.Equals(request.ItemCode.Trim(), request.ItemName?.Trim(), StringComparison.OrdinalIgnoreCase)){
+            var value = request.ItemCode.Trim();
+            query = query.Where(x => x.Item!.ItemCode.Contains(value) || x.Item.ItemName1.Contains(value) || x.Item.ItemName2.Contains(value));
+        } else {
         if (!string.IsNullOrWhiteSpace(request.ItemCode))
         {
             var value = request.ItemCode.Trim();
@@ -45,24 +50,35 @@ public class GetInventoryComparisonExportQueryHandler
                 x.Item.ItemName2.Contains(value));
         }
 
+        }
         if (request.CategoryId.HasValue)
         {
             query = query.Where(x =>
                 x.Item!.CategoryId == request.CategoryId.Value);
         }
 
-        if (request.UnitId.HasValue)
+        if (request.WithoutUnit) {
+            query = query.Where(x => !x.Item!.UnitId.HasValue);
+        } else if (request.UnitId.HasValue)
         {
             query = query.Where(x =>
                 x.Item!.UnitId == request.UnitId.Value);
         }
 
-        if (!string.IsNullOrWhiteSpace(request.Status))
+        query = await InventoryIndicators.FilterAsync(_context, query, new[] { request.SessionId }, request.Status, cancellationToken);
+        if (!string.IsNullOrWhiteSpace(request.Status) && !InventoryIndicators.IsIndicator(request.Status))
         {
             var value = request.Status.Trim();
 
-            query = query.Where(x =>
-                x.Status == value);
+            if (string.Equals(value, "PriceChanged", StringComparison.OrdinalIgnoreCase)) {
+                query = query.Where(x => x.ConsumerPriceBefore.HasValue && x.ConsumerPriceAfter.HasValue && Math.Abs(x.ConsumerPriceBefore.Value - x.ConsumerPriceAfter.Value) >= 500m);
+            } else if (string.Equals(value, "FullyDepleted", StringComparison.OrdinalIgnoreCase) || string.Equals(value, "BeforeOnly", StringComparison.OrdinalIgnoreCase)) {
+                query = query.Where(x => x.QuantityBefore.HasValue && (!x.QuantityAfter.HasValue || (x.QuantityBefore != 0m && x.QuantityAfter == 0m)));
+            } else if (value is "Increase" or "Decrease" or "NoDifference") {
+                query = query.Where(x => x.Status == value && !(x.QuantityBefore.HasValue && (!x.QuantityAfter.HasValue || (x.QuantityBefore != 0m && x.QuantityAfter == 0m))));
+            } else {
+                query = query.Where(x => x.Status == value);
+            }
         }
 
         query = ApplySorting(
@@ -70,8 +86,7 @@ public class GetInventoryComparisonExportQueryHandler
             request.SortBy,
             request.Descending);
 
-        var sql = query.ToQueryString();
-        Console.WriteLine(sql);
+        
 
         return await query
             .Select(x => new InventoryComparisonExportItem
@@ -83,11 +98,11 @@ public class GetInventoryComparisonExportQueryHandler
                 ItemName2 = x.Item.ItemName2,
                 CategoryId = x.Item.CategoryId,
                 CategoryName = x.Item.Category != null
-                    ? x.Item.Category.CategoryNameArabic
+                    ? (request.Language == "en" ? x.Item.Category.CategoryNameEnglish : x.Item.Category.CategoryNameArabic)
                     : string.Empty,
                 UnitId = x.Item.UnitId,
                 UnitName = x.Item.Unit != null
-                    ? x.Item.Unit.UnitNameArabic
+                    ? (request.Language == "en" ? x.Item.Unit.UnitNameEnglish : x.Item.Unit.UnitNameArabic)
                     : string.Empty,
                 QuantityBefore = x.QuantityBefore,
                 QuantityAfter = x.QuantityAfter,
@@ -105,7 +120,7 @@ public class GetInventoryComparisonExportQueryHandler
                 AfterValue = x.AfterValue,
                 ValueDifference = x.ValueDifference,
                 UnitNotDefined = !x.Item!.UnitId.HasValue,
-                Status = x.Status,
+                Status = x.QuantityBefore.HasValue && (!x.QuantityAfter.HasValue || (x.QuantityBefore != 0m && x.QuantityAfter == 0m)) ? "FullyDepleted" : x.Status,
                 Description = x.Description
             })
             .ToListAsync(cancellationToken);
@@ -116,8 +131,26 @@ public class GetInventoryComparisonExportQueryHandler
         string sortBy,
         bool descending)
     {
+        if (sortBy.Equals("DifferenceMagnitude", StringComparison.OrdinalIgnoreCase))
+            return query.OrderByDescending(x => x.QuantityDifference < 0 ? -x.QuantityDifference : x.QuantityDifference).ThenBy(x => x.Item!.ItemCode);
         return sortBy.Trim().ToLowerInvariant() switch
         {
+            "decreasemagnitude" => descending
+                ? query.OrderByDescending(x => Math.Abs((x.QuantityAfter ?? 0m) - (x.QuantityBefore ?? 0m))).ThenBy(x => x.Id)
+                : query.OrderBy(x => Math.Abs((x.QuantityAfter ?? 0m) - (x.QuantityBefore ?? 0m))).ThenBy(x => x.Id),
+
+            "pricechangemagnitude" => descending
+                ? query.OrderByDescending(x => Math.Abs((x.ConsumerPriceAfter ?? 0m) - (x.ConsumerPriceBefore ?? 0m))).ThenBy(x => x.Id)
+                : query.OrderBy(x => Math.Abs((x.ConsumerPriceAfter ?? 0m) - (x.ConsumerPriceBefore ?? 0m))).ThenBy(x => x.Id),
+
+            "afterquantity" => descending
+                ? query.OrderByDescending(x => (x.QuantityAfter ?? 0m)).ThenBy(x => x.Id)
+                : query.OrderBy(x => (x.QuantityAfter ?? 0m)).ThenBy(x => x.Id),
+
+            "beforequantity" => descending
+                ? query.OrderByDescending(x => (x.QuantityBefore ?? 0m)).ThenBy(x => x.Id)
+                : query.OrderBy(x => (x.QuantityBefore ?? 0m)).ThenBy(x => x.Id),
+
             "itemname" => descending
                 ? query.OrderByDescending(x => x.Item!.ItemName1)
                 : query.OrderBy(x => x.Item!.ItemName1),
@@ -131,8 +164,8 @@ public class GetInventoryComparisonExportQueryHandler
                 : query.OrderBy(x => x.QuantityAfter),
 
             "difference" => descending
-                ? query.OrderByDescending(x => x.QuantityDifference)
-                : query.OrderBy(x => x.QuantityDifference),
+                ? query.OrderByDescending(x => (x.QuantityAfter ?? 0m) - (x.QuantityBefore ?? 0m)).ThenBy(x => x.Id)
+                : query.OrderBy(x => (x.QuantityAfter ?? 0m) - (x.QuantityBefore ?? 0m)).ThenBy(x => x.Id),
 
             "beforevalue" => descending
                 ? query.OrderByDescending(x => x.BeforeValue)

@@ -169,3 +169,4 @@
     min-height: 100px;
   }
 }
+.consolidated .value{font-variant-numeric:tabular-nums;overflow-wrap:anywhere;text-align:start}.consolidated .before .value,.consolidated .after .value,.consolidated .neutral{color:var(--color-text-primary)}.consolidated .positive{color:var(--color-success)}

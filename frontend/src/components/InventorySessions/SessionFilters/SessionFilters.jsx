@@ -1,3 +1,5 @@
+import BranchMultiSelect from "../../UI/BranchMultiSelect/BranchMultiSelect";
+import { realBranches, realStores } from "../../../services/locationOptions";
 import { useState } from "react";
 import { useLanguage } from "../../../context/LanguageContext";
 import Icon from "../../UI/Icon/Icon";
@@ -82,7 +84,7 @@ function SessionFilters({
               store?.storeCode ??
               store?.StoreCode;
 
-    const activeBranches = branches
+    const activeBranches = realBranches(branches)
         .filter(isActive)
         .sort((a, b) =>
             String(getBranchCode(a) ?? "").localeCompare(
@@ -95,47 +97,10 @@ function SessionFilters({
             )
         );
 
-    const activeStores = stores.filter(isActive);
+    const activeStores = realStores(stores).filter(isActive);
 
-    const selectedBranch = activeBranches.find(
-        (branch) =>
-            String(getId(branch)) ===
-            String(filters.branchId)
-    );
-
-    const selectedStore = activeStores.find(
-        (store) =>
-            String(getId(store)) ===
-            String(filters.storeId)
-    );
-
-    const visibleStores = filters.branchId
-        ? activeStores.filter((store) => {
-              const branch = selectedBranch;
-
-              if (!branch) return false;
-
-              const storeBranchId =
-                  getStoreBranchId(store);
-
-              const storeBranchCode =
-                  getStoreBranchCode(store);
-
-              const branchId = getId(branch);
-              const branchCode =
-                  getBranchCode(branch);
-
-              return (
-                  (storeBranchId != null &&
-                      String(storeBranchId) ===
-                          String(branchId)) ||
-                  (storeBranchCode != null &&
-                      branchCode != null &&
-                      String(storeBranchCode) ===
-                          String(branchCode))
-              );
-          })
-        : activeStores;
+    const selectedBranches = activeBranches.filter(b=>String(filters.branchId??"").split(",").includes(String(getId(b))));
+    const visibleStores = filters.branchId ? activeStores.filter(store=>selectedBranches.some(branch=>String(getStoreBranchId(store)??"!")===String(getId(branch)) || (getStoreBranchCode(store)!=null && String(getStoreBranchCode(store))===String(getBranchCode(branch))))) : activeStores;
 
     const change = (field, value) => {
         if (field === "branchId") {
@@ -158,6 +123,7 @@ function SessionFilters({
             storeId: "",
             status: "",
             sessionNumber: "",
+            inventoryType: "",
         });
 
         setOpen(null);
@@ -264,46 +230,18 @@ function SessionFilters({
                         change("status", value)
                 )}
 
-                {dropdown(
-                    "branch",
-                    selectedBranch
-                        ? getBranchName(selectedBranch)
-                        : t.allBranches,
-                    [
-                        {
-                            value: "",
-                            label: t.allBranches,
-                        },
-                        ...activeBranches.map(
-                            (branch) => ({
-                                value: getId(branch),
-                                label: getBranchName(branch),
-                            })
-                        ),
-                    ],
-                    (value) =>
-                        change("branchId", value)
-                )}
+                <BranchMultiSelect hideLabel value={filters.branchId} onChange={v=>change("branchId",v)} options={activeBranches.map(b=>[String(getId(b)),getBranchName(b)])}/>
+                <BranchMultiSelect hideLabel label={translations.consolidatedDashboard.store} allLabel={t.allStores} value={filters.storeId} onChange={v=>change("storeId",v)} options={visibleStores.map(s=>[String(getId(s)),getStoreName(s)])}/>
 
                 {dropdown(
-                    "store",
-                    selectedStore
-                        ? getStoreName(selectedStore)
-                        : t.allStores,
+                    "inventoryType",
+                    ({ "1": t.semiAnnual, "2": t.annual })[filters.inventoryType] || t.allInventoryTypes,
                     [
-                        {
-                            value: "",
-                            label: t.allStores,
-                        },
-                        ...visibleStores.map(
-                            (store) => ({
-                                value: getId(store),
-                                label: getStoreName(store),
-                            })
-                        ),
+                        { value: "", label: t.allInventoryTypes },
+                        { value: "1", label: t.semiAnnual },
+                        { value: "2", label: t.annual },
                     ],
-                    (value) =>
-                        change("storeId", value)
+                    (value) => change("inventoryType", value)
                 )}
 
                 <button

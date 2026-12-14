@@ -4,7 +4,7 @@ import { useLanguage } from "../../context/LanguageContext";
 import { navigationGroups } from "../Navigation/navigationItems";
 import { hasPermission } from "../../services/permissionService";
 import Icon from "../UI/Icon/Icon";
-import logo from "../../assets/logo/logo2.png";
+import logo from "../../assets/Logo/logo2.png";
 import styles from "./Sidebar.module.css";
 
 function Sidebar({ isOpen = false, onClose }) {
@@ -16,7 +16,6 @@ function Sidebar({ isOpen = false, onClose }) {
             ...group,
             items: group.items.filter(
                 (item) =>
-                    item.permission == null ||
                     item.key === "home" ||
                     hasPermission(item.permission)
             ),

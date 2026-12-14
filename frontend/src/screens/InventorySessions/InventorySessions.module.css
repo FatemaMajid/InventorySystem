@@ -152,3 +152,32 @@
 :global([dir="ltr"]) .pageDescription {
   text-align: left;
 }
+
+/* REQ-003: constrain page children to the layout content area. */
+.page { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.sessionsSection { min-width: 0; max-width: 100%; }
+
+.editPanel { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; padding: 18px; border: 1px solid var(--color-border); border-radius: 12px; margin: 12px 0; }
+.editPanel h3, .editPanel h4 { flex-basis: 100%; margin: 0; }
+.editPanel label { display: flex; flex-direction: column; gap: 6px; min-width: 170px; flex: 1; }
+.editPanel input, .editPanel select { padding: 9px; max-width: 100%; }
+.editPanel button { padding: 10px 14px; cursor: pointer; }
+
+/* Batch 02B: centered, responsive session edit dialog. */
+.modalOverlay { position: fixed; inset: 0; z-index: 1100; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(16, 28, 24, .58); }
+.modalDialog { width: min(100%, 720px); max-height: min(90vh, 850px); overflow-y: auto; border: 1px solid var(--color-border); border-radius: 18px; background: var(--color-surface); box-shadow: 0 24px 70px rgba(0,0,0,.25); }
+.modalDialog .editPanel { display: flex; flex-direction: column; align-items: stretch; gap: 20px; margin: 0; padding: 26px; border: 0; border-radius: 0; }
+.modalHeader { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.modalHeader h3 { margin: 0; font-size: 1.15rem; overflow-wrap: anywhere; }
+.modalClose { width: 36px; height: 36px; flex: 0 0 auto; border: 1px solid var(--color-border); border-radius: 9px; background: var(--color-surface); color: var(--color-text-primary); font-size: 26px; line-height: 1; cursor: pointer; }
+.modalFields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; width: 100%; }
+.modalFields label { display: flex; flex-direction: column; min-width: 0; gap: 8px; }
+.modalFields input, .modalFields select { width: 100%; min-width: 0; box-sizing: border-box; padding: 11px 12px; border: 1px solid var(--color-border); border-radius: 9px; background: var(--color-surface); color: var(--color-text-primary); }
+.modalDialog h4 { margin: 0; }
+.modalActions { display: flex; justify-content: flex-end; gap: 12px; width: 100%; padding-top: 12px; border-top: 1px solid var(--color-border); }
+.modalActions button { padding: 11px 18px; border-radius: 9px; cursor: pointer; }
+.cancelButton { background: transparent; border: 1px solid var(--color-border); color: var(--color-text-primary); }
+.saveButton { background: var(--color-primary); border: 1px solid var(--color-primary); color: var(--color-on-accent); }
+.modalActions button:disabled { opacity: .55; cursor: not-allowed; }
+.modalError { color: var(--color-danger-dark); margin: 0; }
+@media (max-width: 600px) { .modalOverlay { padding: 10px; } .modalDialog .editPanel { padding: 18px; } .modalFields { grid-template-columns: 1fr; } }

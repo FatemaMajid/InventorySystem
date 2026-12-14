@@ -1,5 +1,7 @@
 using InventorySystem.Application.Common.Interfaces;
+using InventorySystem.Application.Features.InventorySessions.Queries;
 using MediatR;
+using InventorySystem.Application.Features.InventorySessions.Queries.GetConsolidatedDashboard;
 using Microsoft.EntityFrameworkCore;
 
 namespace InventorySystem.Application.Features.InventorySessions.Queries.GetInventoryDashboard;
@@ -46,12 +48,12 @@ public class GetInventoryDashboardQueryHandler
                 Increase = g.Count(x =>
                     x.QuantityBefore.HasValue &&
                     x.QuantityAfter.HasValue &&
-                    x.QuantityAfter > x.QuantityBefore),
+                    x.QuantityAfter > x.QuantityBefore && !(x.QuantityBefore.HasValue && (!x.QuantityAfter.HasValue || (x.QuantityBefore != 0m && x.QuantityAfter == 0m)))),
 
                 Decrease = g.Count(x =>
                     x.QuantityBefore.HasValue &&
                     x.QuantityAfter.HasValue &&
-                    x.QuantityAfter < x.QuantityBefore),
+                    x.QuantityAfter < x.QuantityBefore && !(x.QuantityBefore.HasValue && (!x.QuantityAfter.HasValue || (x.QuantityBefore != 0m && x.QuantityAfter == 0m)))),
 
                 Match = g.Count(x =>
                     x.QuantityBefore.HasValue &&
@@ -63,13 +65,12 @@ public class GetInventoryDashboardQueryHandler
                     x.QuantityAfter.HasValue),
 
                 FullyDepleted = g.Count(x =>
-                    x.QuantityBefore.HasValue &&
-                    !x.QuantityAfter.HasValue),
+                    x.QuantityBefore.HasValue && (!x.QuantityAfter.HasValue || (x.QuantityBefore != 0m && x.QuantityAfter == 0m))),
 
                 PriceChanged = g.Count(x =>
                     x.ConsumerPriceBefore.HasValue &&
                     x.ConsumerPriceAfter.HasValue &&
-                    x.ConsumerPriceBefore != x.ConsumerPriceAfter),
+                    x.ConsumerPriceBefore.HasValue && x.ConsumerPriceAfter.HasValue && Math.Abs(x.ConsumerPriceBefore.Value - x.ConsumerPriceAfter.Value) >= 500m),
 
                 UnitNotDefined = g.Count(x =>
                     !x.Item!.UnitId.HasValue),
@@ -116,29 +117,13 @@ public class GetInventoryDashboardQueryHandler
         var quantityDifference =
             totalQuantityAfter - totalQuantityBefore;
 
-        var quantityIncrease =
-            increase > 0
-                ? await details
-                    .Where(x =>
-                        x.QuantityBefore.HasValue &&
-                        x.QuantityAfter.HasValue &&
-                        x.QuantityAfter > x.QuantityBefore)
-                    .SumAsync(
-                        x => x.QuantityAfter!.Value - x.QuantityBefore!.Value,
-                        cancellationToken)
-                : 0m;
+        var quantityIncrease = await details
+            .Where(x => (x.QuantityAfter ?? 0m) > (x.QuantityBefore ?? 0m))
+            .SumAsync(x => (x.QuantityAfter ?? 0m) - (x.QuantityBefore ?? 0m), cancellationToken);
 
-        var quantityDecrease =
-            decrease > 0
-                ? await details
-                    .Where(x =>
-                        x.QuantityBefore.HasValue &&
-                        x.QuantityAfter.HasValue &&
-                        x.QuantityAfter < x.QuantityBefore)
-                    .SumAsync(
-                        x => x.QuantityBefore!.Value - x.QuantityAfter!.Value,
-                        cancellationToken)
-                : 0m;
+        var quantityDecrease = await details
+            .Where(x => (x.QuantityBefore ?? 0m) > (x.QuantityAfter ?? 0m))
+            .SumAsync(x => (x.QuantityBefore ?? 0m) - (x.QuantityAfter ?? 0m), cancellationToken);
 
         var totalDifference =
             totalValueAfter - totalValueBefore;
@@ -189,16 +174,32 @@ public class GetInventoryDashboardQueryHandler
             })
             .ToListAsync(cancellationToken);
 
-        var attentionTotal =
-            newlyCounted +
-            fullyDepleted +
-            unitNotDefined +
-            priceChanged;
-
+        var categoryRows = await details.Select(x => new GetConsolidatedDashboardQueryHandler.Row(x.Id,x.InventorySessionId,x.ItemId,x.QuantityBefore,x.QuantityAfter,x.ConsumerPriceBefore,x.ConsumerPriceAfter,x.BeforeValue,x.AfterValue,x.Item!.UnitId,x.Item.ItemCode)).ToListAsync(cancellationToken);
+        var categoryData = await GetConsolidatedDashboardQueryHandler.CategoriesAsync(_context,categoryRows,new[]{request.SessionId},cancellationToken);
+        var recommendationTotals=GetConsolidatedDashboardQueryHandler.Totals(categoryRows);
+        var recommendations=InventoryRecommendations.Evaluate(new InventoryRecommendationMetrics(totalItems, match, totalValueBefore, totalDifference,
+                categoryRows.Sum(x => Math.Max(0m,(x.ValueAfter??0m)-(x.ValueBefore??0m))),
+                categoryRows.Sum(x => Math.Max(0m,(x.ValueBefore??0m)-(x.ValueAfter??0m))),
+                quantityIncrease,quantityDecrease,categoryData.Attention.PriceChanged,categoryData.Attention.Doubled,categoryData.Attention.Offsetting,
+                categoryData.Attention.UnitNotDefined,categoryData.Attention.NewlyCounted,categoryData.Attention.FullyDepleted,
+                categoryRows.Count(x=>(x.Before.HasValue&&!x.ValueBefore.HasValue)||(x.After.HasValue&&!x.ValueAfter.HasValue)),
+                !categoryRows.Any(x=>x.Before.HasValue)||!categoryRows.Any(x=>x.After.HasValue)?1:0));
+        var analysis=InventoryAnalysisReport.BuildBoth(InventoryAnalysisReport.Json(new {
+            totals=recommendationTotals,categories=categoryData.Categories,recommendations,
+            branches=new[]{new {branchId=session.BranchId,branchName=session.Branch?.BranchNameArabic,branchNameEnglish=session.Branch?.BranchNameEnglish,totals=recommendationTotals,recommendations}},
+            sessions=new[]{new {id=session.Id,status=session.Status,branchId=session.BranchId,storeId=session.StoreId,branchName=session.Branch?.BranchNameArabic,branchNameEnglish=session.Branch?.BranchNameEnglish,storeName=session.Store?.StoreNameArabic,storeNameEnglish=session.Store?.StoreNameEnglish,inventoryDate=session.InventoryDate,inventoryType=session.InventoryType.ToString(),dataState=InventoryDataState.Classify(categoryRows.Any(x=>x.Before.HasValue),categoryRows.Any(x=>x.After.HasValue)),totals=recommendationTotals,recommendations}},
+            auditExamples=GetConsolidatedDashboardQueryHandler.AuditExamples(categoryRows,new[]{session},categoryData.Matched),doubledDistribution=GetConsolidatedDashboardQueryHandler.DoubledDistribution(categoryRows,new[]{session})
+        }));
         return new GetInventoryDashboardResponse
         {
+            Analysis=analysis,
+            RecommendationTotals=recommendationTotals,
+            Recommendations=recommendations,
+            CategoryTotals = categoryData.Categories,
+            OffsettingPairCount = categoryData.PairCount,
             Session = new SessionInfo
             {
+                DataState = session.Status == "Completed" ? InventoryDataState.Classify(categoryRows.Any(x => x.Before.HasValue),categoryRows.Any(x => x.After.HasValue)) : null,
                 SessionId = session.Id,
                 SessionNumber = session.SessionNumber,
                 Status = session.Status,
@@ -245,14 +246,7 @@ public class GetInventoryDashboardQueryHandler
 
             TopValueDifferences = topValueDifferences,
 
-            Attention = new AttentionSummary
-            {
-                Total = attentionTotal,
-                NewlyCounted = newlyCounted,
-                FullyDepleted = fullyDepleted,
-                UnitNotDefined = unitNotDefined,
-                PriceChanged = priceChanged
-            }
+            Attention = categoryData.Attention
         };
     }
 

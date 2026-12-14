@@ -212,7 +212,7 @@
   background: var(--color-teal-light);
 }
 
-.BeforeOnly {
+.BeforeOnly, .FullyDepleted {
   color: var(--color-warning-dark);
   background: var(--color-warning-light);
 }
@@ -257,3 +257,14 @@
     width: 100%;
   }
 }
+
+/* REQ-005-VISIBLE-SCROLLBARS-V2 */
+.tableWrapper {
+  overflow-x: scroll;
+  scrollbar-width: auto;
+  scrollbar-color: var(--color-scroll-thumb) var(--color-scroll-track);
+  -ms-overflow-style: scrollbar;
+}
+.tableWrapper::-webkit-scrollbar { display: block; height: 12px; }
+.tableWrapper::-webkit-scrollbar-track { background: var(--color-scroll-track); }
+.tableWrapper::-webkit-scrollbar-thumb { background: var(--color-scroll-thumb); border: 2px solid var(--color-scroll-track); border-radius: 8px; }

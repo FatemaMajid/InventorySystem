@@ -1,0 +1,48 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InventorySystem.API", "src\InventorySystem.API\InventorySystem.API.csproj", "{019728AA-8705-58F3-9EEF-DE2A4D5943A3}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InventorySystem.Application", "src\InventorySystem.Application\InventorySystem.Application.csproj", "{1FB805C3-3210-5659-9653-1EE23DC5043F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InventorySystem.Domain", "src\InventorySystem.Domain\InventorySystem.Domain.csproj", "{22A82BB0-302C-5DC7-9909-037BEAE7927C}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InventorySystem.Infrastructure", "src\InventorySystem.Infrastructure\InventorySystem.Infrastructure.csproj", "{B48CCCCB-1E39-5A26-828A-7154744D2100}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InventorySystem.Shared", "src\InventorySystem.Shared\InventorySystem.Shared.csproj", "{092F32EF-A159-5E42-9165-CCCC34A28837}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ExecutivePdfSmoke", "tools\ExecutivePdfSmoke\ExecutivePdfSmoke.csproj", "{965DDF9B-6ADD-505D-97BE-51EF6D9DDF29}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{019728AA-8705-58F3-9EEF-DE2A4D5943A3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{019728AA-8705-58F3-9EEF-DE2A4D5943A3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{019728AA-8705-58F3-9EEF-DE2A4D5943A3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{019728AA-8705-58F3-9EEF-DE2A4D5943A3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1FB805C3-3210-5659-9653-1EE23DC5043F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1FB805C3-3210-5659-9653-1EE23DC5043F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1FB805C3-3210-5659-9653-1EE23DC5043F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1FB805C3-3210-5659-9653-1EE23DC5043F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{22A82BB0-302C-5DC7-9909-037BEAE7927C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{22A82BB0-302C-5DC7-9909-037BEAE7927C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{22A82BB0-302C-5DC7-9909-037BEAE7927C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{22A82BB0-302C-5DC7-9909-037BEAE7927C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B48CCCCB-1E39-5A26-828A-7154744D2100}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B48CCCCB-1E39-5A26-828A-7154744D2100}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B48CCCCB-1E39-5A26-828A-7154744D2100}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B48CCCCB-1E39-5A26-828A-7154744D2100}.Release|Any CPU.Build.0 = Release|Any CPU
+		{092F32EF-A159-5E42-9165-CCCC34A28837}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{092F32EF-A159-5E42-9165-CCCC34A28837}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{092F32EF-A159-5E42-9165-CCCC34A28837}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{092F32EF-A159-5E42-9165-CCCC34A28837}.Release|Any CPU.Build.0 = Release|Any CPU
+		{965DDF9B-6ADD-505D-97BE-51EF6D9DDF29}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{965DDF9B-6ADD-505D-97BE-51EF6D9DDF29}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{965DDF9B-6ADD-505D-97BE-51EF6D9DDF29}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{965DDF9B-6ADD-505D-97BE-51EF6D9DDF29}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

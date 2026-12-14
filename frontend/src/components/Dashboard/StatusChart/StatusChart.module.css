@@ -52,7 +52,7 @@
 
   gap: var(--space-4);
 
-  min-height: 170px;
+  min-height: 230px;
 }
 
 /* =========================
@@ -60,9 +60,9 @@
 ========================= */
 
 .chartContainer {
-  flex: 0 0 145px;
+  flex: 0 0 165px;
 
-  width: 145px;
+  width: 165px;
 
   display: flex;
   align-items: center;
@@ -70,8 +70,8 @@
 }
 
 .donut {
-  width: 130px;
-  height: 130px;
+  width: 150px;
+  height: 150px;
 
   flex-shrink: 0;
 

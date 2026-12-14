@@ -180,7 +180,7 @@
     flex-shrink: 0;
     border-radius: 50%;
     background: var(--color-primary);
-    color: var(--color-text-white);
+    color: var(--color-on-accent);
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-semibold);
     line-height: 1;

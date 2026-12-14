@@ -42,6 +42,7 @@ const statusTranslationKey = {
     NoDifference: "noDifference",
     AfterOnly: "afterOnly",
     BeforeOnly: "beforeOnly",
+    FullyDepleted: "beforeOnly",
 };
 
 function ComparisonTable({
@@ -51,6 +52,7 @@ function ComparisonTable({
     onRetry,
     page = 1,
     pageSize = 20,
+    showLocation = false,
 }) {
     const {
         translations,
@@ -146,6 +148,7 @@ function ComparisonTable({
                     <thead>
                         <tr>
                             <th>#</th>
+                            {showLocation && <><th>{translations.consolidatedDashboard.branch}</th><th>{translations.consolidatedDashboard.store}</th></>}
 
                             <th>
                                 {t.itemCode}
@@ -154,6 +157,7 @@ function ComparisonTable({
                             <th>
                                 {t.itemName}
                             </th>
+                  <th>{translations.common.itemName2}</th>
 
                             <th>
                                 {t.category}
@@ -255,6 +259,7 @@ function ComparisonTable({
                                                 rowNumber
                                             }
                                         </td>
+                                        {showLocation && <><td>{direction === "ltr" ? item.branchNameEnglish || item.branchName : item.branchName}</td><td>{direction === "ltr" ? item.storeNameEnglish || item.storeName : item.storeName}</td></>}
 
                                         <td>
                                             {
@@ -269,6 +274,7 @@ function ComparisonTable({
                                                 "—"
                                             }
                                         </td>
+                          <td>{item.itemName2 ?? ""}</td>
 
                                         <td>
                                             {

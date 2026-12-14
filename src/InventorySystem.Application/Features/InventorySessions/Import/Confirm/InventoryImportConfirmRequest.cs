@@ -11,4 +11,6 @@ public class InventoryImportConfirmRequest
     public string? AfterFileName { get; set; }
 
     public InventoryType InventoryType { get; set; }
+    public int BranchId { get; set; }
+    public int StoreId { get; set; }
 }

@@ -20,7 +20,7 @@ function ValueChart({
   const difference = after - before;
 
   const differencePercentage =
-    before > 0 ? (difference / before) * 100 : 0;
+    before !== 0 ? (difference / before) * 100 : null;
 
   const isIncrease = difference >= 0;
 
@@ -52,8 +52,7 @@ function ValueChart({
           </span>
 
           <span className={styles.differencePercentage}>
-            {isIncrease ? "+" : ""}
-            {differencePercentage.toFixed(2)}%
+            {differencePercentage === null ? "—" : `${differencePercentage > 0 ? "+" : ""}${differencePercentage.toFixed(2)}%`}
           </span>
         </div>
       </div>

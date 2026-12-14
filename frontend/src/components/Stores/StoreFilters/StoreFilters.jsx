@@ -1,3 +1,5 @@
+import BranchMultiSelect from "../../UI/BranchMultiSelect/BranchMultiSelect";
+import { realBranches } from "../../../services/locationOptions";
 import { useLanguage } from "../../../context/LanguageContext";
 import Icon from "../../UI/Icon/Icon";
 
@@ -28,18 +30,7 @@ function StoreFilters({
         />
       </div>
 
-      <select
-        value={branchCode}
-        onChange={(event) => onBranchChange(event.target.value)}
-        aria-label={t.branch}
-      >
-        <option value="">{t.allBranches}</option>
-        {branches.map((branch) => (
-          <option key={branch.id ?? branch.branchCode} value={branch.branchCode}>
-            {branch.branchNameArabic || branch.branchNameEnglish || branch.branchCode}
-          </option>
-        ))}
-      </select>
+      <BranchMultiSelect hideLabel value={branchCode} onChange={onBranchChange} options={realBranches(branches).map(b=>[String(b.branchCode), (direction==="rtl"?b.branchNameArabic:b.branchNameEnglish)||b.branchNameArabic||b.branchCode])}/>
 
       <select
         value={status}

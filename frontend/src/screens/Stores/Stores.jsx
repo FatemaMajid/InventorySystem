@@ -73,7 +73,7 @@ function Stores() {
 
         const matchesBranch =
           !filters.branchCode ||
-          String(store.branchCode ?? "") === String(filters.branchCode);
+          String(filters.branchCode).split(",").includes(String(store.branchCode ?? ""));
 
         return matchesSearch && matchesStatus && matchesBranch;
       })

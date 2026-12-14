@@ -142,3 +142,5 @@
     border-inline-start: 0;
   }
 }
+
+.locationFilters{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:10px}

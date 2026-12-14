@@ -115,7 +115,7 @@ public sealed class GetHomeDashboardQueryHandler
                      x.QuantityAfter.HasValue ? 1 : 0)
                     +
                     (x.QuantityBefore.HasValue &&
-                     x.QuantityAfter == null ? 1 : 0)
+                     (!x.QuantityAfter.HasValue || (x.QuantityBefore != 0m && x.QuantityAfter == 0m)) ? 1 : 0)
                     +
                     (!x.Item!.UnitId.HasValue ? 1 : 0)
                     +

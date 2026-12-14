@@ -185,3 +185,11 @@
     flex-basis: 44px;
   }
 }
+
+/* REQ-003: allow long localized labels to wrap instead of being clipped. */
+.label {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+}

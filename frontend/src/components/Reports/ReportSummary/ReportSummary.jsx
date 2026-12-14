@@ -63,7 +63,7 @@ function ReportSummary({ data, loading = false }) {
         <div>
           <span>{t.financial.percentage}</span>
           <strong>
-            {loading ? <Skeleton width="65px" height="22px" /> : `${Number(data?.financial?.differencePercentage ?? 0).toFixed(2)}%`}
+            {loading ? <Skeleton width="65px" height="22px" /> : Number(data?.financial?.totalValueBefore ?? 0) === 0 ? "—" : `${Number(data?.financial?.differencePercentage ?? 0).toFixed(2)}%`}
           </strong>
         </div>
       </div>

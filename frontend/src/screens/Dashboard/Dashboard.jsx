@@ -1,4 +1,9 @@
+import InventoryRecommendations from "../../components/Dashboard/ConsolidatedDashboard/InventoryRecommendations";
+import InventoryDataNotice from "../../components/UI/InventoryDataNotice/InventoryDataNotice";
+import ConsolidatedDashboard from "../../components/Dashboard/ConsolidatedDashboard/ConsolidatedDashboard";
 import { useCallback, useEffect, useState } from "react";
+import { reportLink } from "../../services/reportNavigation";
+import { hasPermission } from "../../services/permissionService";
 import { useNavigate } from "react-router-dom";
 import { useLanguage } from "../../context/LanguageContext";
 import { useInventorySession } from "../../context/InventorySessionContext";
@@ -10,6 +15,7 @@ import ValueChart from "../../components/Dashboard/ValueChart/ValueChart";
 import TopDifferences from "../../components/Dashboard/TopDifferences/TopDifferences";
 import AttentionSummary from "../../components/Dashboard/AttentionSummary/AttentionSummary";
 import ComparisonResults from "../../components/Dashboard/ComparisonResults/ComparisonResults";
+import PotentialMatches from "../../components/Dashboard/PotentialMatches/PotentialMatches";
 import LoadingState from "../../components/UI/Loading/LoadingState/LoadingState";
 import ErrorState from "../../components/UI/ErrorState/ErrorState";
 import Icon from "../../components/UI/Icon/Icon";
@@ -19,9 +25,11 @@ import {
     exportDashboardExcel,
     exportDashboardPdf,
 } from "../../services/dashboardService";
+import { getBranches } from "../../services/branchService";
+import { getStores } from "../../services/storeService";
 import styles from "./Dashboard.module.css";
 
-function Dashboard() {
+function SingleDashboard() {
     const navigate = useNavigate();
     const { translations, language } = useLanguage();
     const { activeSession } = useInventorySession();
@@ -31,6 +39,32 @@ function Dashboard() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [exporting, setExporting] = useState("");
+    const [comparisonTab,setComparisonTab] = useState("comparison");
+    const [locations, setLocations] = useState({ branches: [], stores: [] });
+
+    useEffect(() => {
+        let cancelled = false;
+        async function loadLocations() {
+            const [branchesResult, storesResult] = await Promise.allSettled([
+                getBranches(),
+                getStores()
+            ]);
+            if (cancelled) return;
+            const branchesResponse = branchesResult.status === "fulfilled"
+                ? branchesResult.value : [];
+            const storesResponse = storesResult.status === "fulfilled"
+                ? storesResult.value : [];
+            const branches = branchesResponse?.data ?? branchesResponse;
+            const stores = storesResponse?.data ?? storesResponse;
+            setLocations({
+                branches: Array.isArray(branches) ? branches : [],
+                stores: Array.isArray(stores) ? stores : []
+            });
+        }
+        loadLocations();
+        return () => { cancelled = true; };
+    }, []);
+
 
     const loadDashboard = useCallback(async () => {
         if (!sessionId) {
@@ -62,34 +96,15 @@ function Dashboard() {
         loadDashboard();
     }, [loadDashboard]);
 
-    const downloadFile = (blob, fileName) => {
-        const url = window.URL.createObjectURL(blob);
-        const link = document.createElement("a");
-
-        link.href = url;
-        link.download = fileName;
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        window.URL.revokeObjectURL(url);
-    };
-
     const handleExportExcel = async () => {
         if (!sessionId || exporting) return;
 
         try {
             setExporting("excel");
 
-            const file = await exportDashboardExcel(
+            await exportDashboardExcel(
                 sessionId,
                 language
-            );
-
-            downloadFile(
-                file,
-                language === "ar"
-                    ? `تقرير_الجرد_${sessionId}.xlsx`
-                    : `Inventory_Report_${sessionId}.xlsx`
             );
         } catch (err) {
             console.error("Failed to export Excel:", err);
@@ -103,23 +118,13 @@ function Dashboard() {
         }
     };
 
-    const handleExportPdf = async () => {
+    const handleExportPdf = async (format = "pdf") => {
         if (!sessionId || exporting) return;
 
         try {
-            setExporting("pdf");
+            setExporting(format);
 
-            const file = await exportDashboardPdf(
-                sessionId,
-                language
-            );
-
-            downloadFile(
-                file,
-                language === "ar"
-                    ? `تقرير_الجرد_${sessionId}.pdf`
-                    : `Inventory_Report_${sessionId}.pdf`
-            );
+            await exportDashboardPdf(sessionId, language, format);
         } catch (err) {
             console.error("Failed to export PDF:", err);
             setError(
@@ -132,15 +137,15 @@ function Dashboard() {
         }
     };
 
-    const handleAttentionView = (attentionType) => {
-        if (!attentionType) {
-            navigate("/attention-items");
-            return;
-        }
-
-        navigate(
-            `/attention-items?attentionType=${encodeURIComponent(attentionType)}`
-        );
+    const handleAttentionView = (attentionType = "All") => {
+        const sourceSession = dashboardData?.session;
+        if (!sourceSession?.sessionId) return;
+        const params = new URLSearchParams({
+            sessionId: String(sourceSession.sessionId),
+            sessionNumber: sourceSession.sessionNumber,
+            attentionType,
+        });
+        navigate(`/attention-items?${params.toString()}`);
     };
 
     if (loading) {
@@ -193,6 +198,19 @@ function Dashboard() {
         topValueDifferences,
         attention,
     } = dashboardData;
+
+    const selectedBranch = locations.branches.find(
+        (branch) => String(branch.id) === String(session.branchId)
+    );
+    const selectedStore = locations.stores.find(
+        (store) => String(store.id) === String(session.storeId)
+    );
+    const branchName = (language === "en"
+        ? selectedBranch?.branchNameEnglish
+        : selectedBranch?.branchNameArabic) || session.branchName;
+    const storeName = (language === "en"
+        ? selectedStore?.storeNameEnglish
+        : selectedStore?.storeNameArabic) || session.storeName;
 
     const statusMap = Object.fromEntries(
         (statuses || []).map((item) => [
@@ -282,19 +300,23 @@ function Dashboard() {
                     status: session.status,
                     type: session.inventoryType,
                     date: session.inventoryDate,
-                    branch: session.branchName,
-                    store: session.storeName,
+                    branch: branchName,
+                    store: storeName,
                 }}
                 onExportExcel={handleExportExcel}
                 onExportPdf={handleExportPdf}
+                exporting={!!exporting}
             />
 
+            <InventoryDataNotice state={session.dataState}/>
             <section className={styles.kpiSection}>
                 <KpiCard
                     cards={cards}
                     loading={false}
+                    onCardClick={hasPermission("Report.View") && hasPermission("Comparison.View") ? card => navigate(reportLink(card, { sessionId: session.sessionId })) : undefined}
                 />
             </section>
+
 
             <section className={styles.inventoryQuantitySection}>
                 <InventoryQuantitySummary
@@ -357,12 +379,24 @@ function Dashboard() {
             </section>
 
             <section className={styles.ComparisonResults}>
-                <ComparisonResults
-                    sessionId={session.sessionId}
-                />
+                <div role="tablist" aria-label={t.potentialMatches.tabsLabel} className={styles.comparisonTabs}>
+                    <button type="button" role="tab" aria-selected={comparisonTab === "comparison"} onClick={() => setComparisonTab("comparison")}>{t.comparisonResults.title}</button>
+                    <button type="button" role="tab" aria-selected={comparisonTab === "matches"} onClick={() => setComparisonTab("matches")}>{t.potentialMatches.title}</button>
+                    <button type="button" role="tab" aria-selected={comparisonTab === "doubled"} onClick={() => setComparisonTab("doubled")}>{translations.consolidatedDashboard.doubled}</button>
+                </div>
+                {comparisonTab === "comparison" ? <ComparisonResults key={`comparison-${session.sessionId}`} sessionId={session.sessionId} /> : comparisonTab === "doubled" ? <ComparisonResults key={`doubled-${session.sessionId}`} sessionId={session.sessionId} fixedStatus="Doubled" /> : <PotentialMatches key={session.sessionId} sessionId={session.sessionId} />}
             </section>
+            <InventoryRecommendations key={session.sessionId} result={{analysis:dashboardData.analysis}}/>
         </main>
     );
 }
 
+function Dashboard() {
+    const [mode, setMode] = useState("single");
+    const { translations } = useLanguage();
+    const t = translations.consolidatedDashboard;
+    return <><div className={styles.modeSwitch} role="group" aria-label={t.consolidated}><button type="button" aria-pressed={mode === "single"} onClick={() => setMode("single")}>{t.individual}</button><button type="button" aria-pressed={mode === "combined"} onClick={() => setMode("combined")}>{t.consolidated}</button></div>{mode === "single" ? <SingleDashboard /> : <ConsolidatedDashboard />}</>;
+}
 export default Dashboard;
+
+

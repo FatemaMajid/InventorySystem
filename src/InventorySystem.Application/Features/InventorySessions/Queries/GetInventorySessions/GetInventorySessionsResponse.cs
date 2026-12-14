@@ -24,9 +24,11 @@ public class InventorySessionListItem
 
     public int BranchId { get; init; }
     public string BranchName { get; init; } = string.Empty;
+    public string? BranchNameEnglish { get; init; }
 
     public int StoreId { get; init; }
     public string StoreName { get; init; } = string.Empty;
+    public string? StoreNameEnglish { get; init; }
 
     public string Status { get; init; } = string.Empty;
 

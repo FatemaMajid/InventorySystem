@@ -1,9 +1,10 @@
 import { useLanguage } from "../../../context/LanguageContext";
+import PdfExportMenu from "../../UI/PdfExportMenu/PdfExportMenu";
 import Icon from "../../UI/Icon/Icon";
 
 import styles from "./ReportActions.module.css";
 
-function ReportActions({ loading = false, onExport }) {
+function ReportActions({ loading = false, onExport, recommendations = false }) {
   const { translations, direction } = useLanguage();
   const t = translations.reports.actions;
 
@@ -14,10 +15,7 @@ function ReportActions({ loading = false, onExport }) {
         <span>{t.excel}</span>
       </button>
 
-      <button type="button" disabled={loading} onClick={() => onExport?.("pdf")}>
-        <Icon name="clipboard" size={17} />
-        <span>{t.pdf}</span>
-      </button>
+      <PdfExportMenu label={t.pdf} disabled={loading} onExport={onExport} recommendations={recommendations}/>
 
       <button type="button" disabled={loading} onClick={() => window.print()}>
         <Icon name="eye" size={17} />

@@ -6,14 +6,15 @@ function FinancialSummary({
   totalValueAfter = 0,
   totalDifference = 0,
   differencePercentage = 0,
+  consolidated = false,
 }) {
   const { translations } = useLanguage();
 
   const formatNumber = (value) =>
-    Number(value || 0).toLocaleString("en-US");
+    Number(value || 0).toLocaleString("en-US", consolidated ? { maximumFractionDigits: 3 } : undefined);
 
   const formatPercentage = (value) =>
-    `${Number(value || 0).toFixed(2)}%`;
+    Number(totalValueBefore) === 0 ? "—" : `${Number(value || 0).toFixed(2)}%`;
 
   const items = [
     {
@@ -44,7 +45,7 @@ function FinancialSummary({
   ];
 
   return (
-    <section className={styles.wrapper}>
+    <section className={`${styles.wrapper} ${consolidated ? styles.consolidated : ""}`}>
       <h2 className={styles.title}>
         {translations.dashboard.financialSummary.title}
       </h2>
@@ -59,7 +60,7 @@ function FinancialSummary({
               {item.title}
             </span>
 
-            <strong className={styles.value}>
+            <strong dir={consolidated ? "ltr" : undefined} className={`${styles.value} ${consolidated && (item.key === "difference" || item.key === "percentage") ? (item.value > 0 ? styles.positive : item.value === 0 ? styles.neutral : "") : ""}`}>
               {item.isPercentage
                 ? formatPercentage(item.value)
                 : formatNumber(item.value)}

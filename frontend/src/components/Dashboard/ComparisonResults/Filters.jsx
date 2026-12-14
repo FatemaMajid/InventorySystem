@@ -9,6 +9,8 @@ const Filters = ({
     onClear,
     categories = [],
     units = [],
+    hasItemsWithoutUnit = false,
+    fixedStatus,
 }) => {
     const { translations, direction } = useLanguage();
 
@@ -19,8 +21,11 @@ const Filters = ({
     { value: "Increase", label: t.statuses.increase },
     { value: "Decrease", label: t.statuses.decrease },
     { value: "NoDifference", label: t.statuses.noDifference },
+    { value: "PriceChanged", label: t.statuses.priceChanged },
+    { value: "Offsetting", label: translations.consolidatedDashboard.offsetting },
+    { value: "Doubled", label: translations.consolidatedDashboard.doubled },
     { value: "AfterOnly", label: t.statuses.afterOnly },
-    { value: "BeforeOnly", label: t.statuses.beforeOnly },
+    { value: "FullyDepleted", label: translations.consolidatedDashboard.fullyDepleted },
 ];
 
     return (
@@ -49,6 +54,7 @@ const Filters = ({
 
                 <select
                     value={filters.status}
+                    disabled={!!fixedStatus}
                     onChange={(e) =>
                         onChange("status", e.target.value)
                     }
@@ -127,6 +133,9 @@ const Filters = ({
                         {t.all}
                     </option>
 
+                    {hasItemsWithoutUnit && (
+                        <option value="WithoutUnit">{t.withoutUnit}</option>
+                    )}
                     {units.map((unit) => (
                         <option
                             key={unit.id}

@@ -14,4 +14,8 @@ public record ConfirmInventoryImportCommand(
     InventoryType InventoryType,
     string BeforeFileName,
     string AfterFileName
-) : IRequest<int>;
+) : IRequest<int>
+{
+    // Only the server-side validated workbook upload may authorize an empty snapshot.
+    internal bool AllowEmptyFiles { get; init; }
+}

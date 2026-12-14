@@ -231,3 +231,23 @@
     grid-template-columns: 1fr;
   }
 }
+.invalidHeader {
+  color: var(--color-danger);
+}
+.invalidIcon {
+  background: var(--color-danger);
+}
+.validationErrors {
+  margin-top: var(--space-3);
+  color: var(--color-danger);
+  font-size: var(--font-size-xs);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.validationErrors ul {
+  margin: var(--space-2) 0 0;
+  padding-inline-start: var(--space-5);
+}
+.validationErrors p {
+  margin: 0;
+}

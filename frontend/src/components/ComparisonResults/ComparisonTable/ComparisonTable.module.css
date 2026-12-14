@@ -15,12 +15,12 @@
 
     overflow-x: auto;
 
-    scrollbar-width: none;
-    -ms-overflow-style: none;
+    scrollbar-width: auto;
+    scrollbar-color: var(--color-border) var(--color-surface);
 }
 
 .tableWrapper::-webkit-scrollbar {
-    display: none;
+    height: 12px;
 }
 
 .table {
@@ -152,4 +152,8 @@
 .beforeOnly {
     background: var(--color-warning-light);
     color: var(--color-warning-dark);
+}
+.tableWrapper::-webkit-scrollbar-thumb {
+    background: var(--color-border);
+    border-radius: 8px;
 }

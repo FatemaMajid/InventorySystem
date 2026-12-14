@@ -111,7 +111,7 @@
     border-radius: 5px;
 
     background: var(--color-primary);
-    color: var(--color-text-white);
+    color: var(--color-on-accent);
 
     font-family: var(--font-family);
     font-size: 11px;

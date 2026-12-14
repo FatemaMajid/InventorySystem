@@ -14,5 +14,7 @@ public record GetInventorySessionsQuery(
     int PageNumber = 1,
     int PageSize = 20,
     string SortBy = "InventoryDate",
-    bool Descending = true
+    bool Descending = true,
+    int[]? BranchIds = null,
+    int[]? StoreIds = null
 ) : IRequest<GetInventorySessionsResponse>;

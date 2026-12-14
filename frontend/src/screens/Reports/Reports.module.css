@@ -53,3 +53,8 @@
     display: none;
   }
 }
+
+.reportMode{display:flex;gap:10px;padding:16px 24px;flex-wrap:wrap}.reportMode button{padding:10px 16px;border:1px solid var(--color-border);background:var(--color-surface);color:var(--color-text-primary);border-radius:8px;font:inherit;cursor:pointer}.reportMode button[aria-pressed=true]{background:var(--color-primary-soft);font-weight:700}
+.scopeFilters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-md);padding:16px}.scopeFilters label{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--color-text-secondary)}.scopeFilters select{min-width:0;width:100%;font:inherit;font-size:14px;padding:10px;border:1px solid var(--color-border);border-radius:var(--radius-md);background:var(--color-surface);color:var(--color-text-primary)}
+
+.scopeFilters{align-items:start}.scopeFilters select,.scopeFilters summary{height:42px;min-height:42px;box-sizing:border-box}

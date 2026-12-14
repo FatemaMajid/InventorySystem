@@ -1,5 +1,6 @@
 import { useLanguage } from "../../../context/LanguageContext";
 import { hasPermission } from "../../../services/permissionService";
+import PdfExportMenu from "../../UI/PdfExportMenu/PdfExportMenu";
 import Icon from "../../UI/Icon/Icon";
 import styles from "./DashboardHeader.module.css";
 
@@ -7,6 +8,7 @@ function DashboardHeader({
     session,
     onExportExcel,
     onExportPdf,
+    exporting = false,
 }) {
     const { translations, isArabic } = useLanguage();
     const t = translations.dashboard.header;
@@ -79,20 +81,13 @@ function DashboardHeader({
                             type="button"
                             className={`${styles.exportButton} ${styles.excel}`}
                             onClick={onExportExcel}
+                            disabled={exporting}
                         >
                             <Icon name="reports" size={18} />
                             <span>{t.exportExcel}</span>
                             <Icon name="chevronDown" size={14} />
                         </button>
-                        <button
-                            type="button"
-                            className={`${styles.exportButton} ${styles.pdf}`}
-                            onClick={onExportPdf}
-                        >
-                            <Icon name="reports" size={18} />
-                            <span>{t.exportPdf}</span>
-                            <Icon name="chevronDown" size={14} />
-                        </button>
+                        <PdfExportMenu recommendations label={t.exportPdf} disabled={exporting} onExport={onExportPdf} className={`${styles.exportButton} ${styles.pdf}`}/>
                     </div>
                 )}
             </div>

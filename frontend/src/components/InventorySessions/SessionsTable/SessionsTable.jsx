@@ -12,6 +12,10 @@ function SessionsTable({
   loading = false,
   error = "",
   onRetry,
+  onEdit,
+  onDelete,
+  canEdit = false,
+  canDelete = false,
 }) {
   const { translations, direction } = useLanguage();
   const { setActiveSession } = useInventorySession();
@@ -119,6 +123,7 @@ function SessionsTable({
                 <th>{t.date}</th>
                 <th>{t.branch}</th>
                 <th>{t.store}</th>
+                <th>{t.inventoryType}</th>
                 <th>{t.status}</th>
                 <th>{t.items}</th>
                 <th>{t.actions}</th>
@@ -144,6 +149,10 @@ function SessionsTable({
 
                   <td>
                     {session.storeName || "—"}
+                  </td>
+
+                  <td>
+                    {({ SemiAnnual: t.semiAnnual, Annual: t.annual, 1: t.semiAnnual, 2: t.annual })[session.inventoryType] || "—"}
                   </td>
 
                   <td>
@@ -182,6 +191,8 @@ function SessionsTable({
                         size={17}
                       />
                     </button>
+                    {canEdit && <button type="button" className={styles.actionButton} onClick={() => onEdit(session)} title={t.editSession} aria-label={t.editSession}><Icon name="edit" size={17} /></button>}
+                    {canDelete && <button type="button" className={styles.actionButton} onClick={() => onDelete(session)} title={t.deleteSession} aria-label={t.deleteSession}><Icon name="deleteIcon" size={17} /></button>}
                   </td>
                 </tr>
               ))}

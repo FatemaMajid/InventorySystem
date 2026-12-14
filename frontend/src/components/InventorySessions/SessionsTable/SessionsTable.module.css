@@ -324,3 +324,18 @@
       var(--space-5);
   }
 }
+
+/* REQ-003: preserve all table columns with discoverable horizontal scrolling. */
+.card { min-width: 0; max-width: 100%; }
+.tableWrapper {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  -ms-overflow-style: auto;
+  overscroll-behavior-x: contain;
+}
+.tableWrapper::-webkit-scrollbar { display: block; height: 9px; }
+.tableWrapper::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: 999px;
+}

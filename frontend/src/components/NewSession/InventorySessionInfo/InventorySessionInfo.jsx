@@ -1,3 +1,4 @@
+import { realBranches, realStores } from "../../../services/locationOptions";
 import { useLanguage } from '../../../context/LanguageContext';
 import Icon from '../../UI/Icon/Icon';
 import styles from './InventorySessionInfo.module.css';
@@ -36,7 +37,7 @@ function InventorySessionInfo({
       ? store?.storeNameArabic ?? store?.StoreNameArabic ?? store?.nameArabic ?? store?.NameArabic ?? store?.storeName ?? store?.StoreName ?? store?.name ?? store?.Name ?? store?.storeCode ?? store?.StoreCode
       : store?.storeNameEnglish ?? store?.StoreNameEnglish ?? store?.nameEnglish ?? store?.NameEnglish ?? store?.storeName ?? store?.StoreName ?? store?.name ?? store?.Name ?? store?.storeCode ?? store?.StoreCode;
 
-  const activeBranches = branches
+  const activeBranches = realBranches(branches)
     .filter(isActive)
     .sort((a, b) =>
       String(getBranchCode(a) ?? '').localeCompare(
@@ -49,7 +50,7 @@ function InventorySessionInfo({
       )
     );
 
-  const activeStores = stores.filter(isActive);
+  const activeStores = realStores(stores).filter(isActive);
 
   const selectedBranch = activeBranches.find((branch) => String(getId(branch)) === String(branchId));
 

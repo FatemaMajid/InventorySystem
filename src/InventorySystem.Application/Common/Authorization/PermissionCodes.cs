@@ -23,6 +23,12 @@ public static class PermissionCodes
     public const string InventorySessionCreate =
         "InventorySession.Create";
 
+    public const string InventorySessionEdit =
+        "InventorySession.Edit";
+
+    public const string InventorySessionDelete =
+        "InventorySession.Delete";
+
 
     // ==========================================
     // Comparison Results

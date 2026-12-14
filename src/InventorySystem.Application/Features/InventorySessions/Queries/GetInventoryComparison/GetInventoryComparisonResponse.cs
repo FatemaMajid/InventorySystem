@@ -1,9 +1,19 @@
+using InventorySystem.Application.Features.InventorySessions.Queries;
+
 namespace InventorySystem.Application.Features.InventorySessions.Queries.GetInventoryComparison;
 
 public class GetInventoryComparisonResponse
 {
+    public int ScopeSessionCount { get; init; }
+    public IReadOnlyList<InventorySessionDataState> ScopeDataStates { get; init; } = Array.Empty<InventorySessionDataState>();
+    public object? FilteredTotals { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<InventorySystem.Application.Features.InventorySessions.Queries.GetPotentialMatches.PotentialMatchPair>? Pairs { get; init; }
     public IReadOnlyList<InventoryComparisonItem> Items { get; init; } =
         Array.Empty<InventoryComparisonItem>();
+
+    public IReadOnlyList<InventoryComparisonUnit> AvailableUnits { get; init; } = Array.Empty<InventoryComparisonUnit>();
+    public bool HasItemsWithoutUnit { get; init; }
 
     public int TotalCount { get; init; }
     public int PageNumber { get; init; }
@@ -19,8 +29,13 @@ public class GetInventoryComparisonResponse
 public class InventoryComparisonItem
 {
     public int InventoryDetailId { get; init; }
+    public int InventoryType { get; init; }
 
     public int ItemId { get; init; }
+    public string? BranchName { get; init; }
+    public string? BranchNameEnglish { get; init; }
+    public string? StoreName { get; init; }
+    public string? StoreNameEnglish { get; init; }
     public string ItemCode { get; init; } = string.Empty;
     public string ItemName1 { get; init; } = string.Empty;
     public string? ItemName2 { get; init; }
@@ -46,4 +61,10 @@ public class InventoryComparisonItem
     public bool UnitNotDefined { get; init; }
     public string Status { get; init; } = string.Empty;
     public string? Description { get; init; }
+}
+public class InventoryComparisonUnit
+{
+    public int UnitId { get; init; }
+    public string UnitNameArabic { get; init; } = string.Empty;
+    public string? UnitNameEnglish { get; init; }
 }

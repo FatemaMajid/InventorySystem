@@ -103,11 +103,7 @@ public class ConfirmInventoryImportCommandHandler
         ConfirmInventoryImportCommand request,
         CancellationToken ct)
     {
-        if (request.BeforeRows.Count == 0)
-            throw new InvalidOperationException(
-                LocalizationKeys.Inventory.NoData);
-
-        if (request.AfterRows.Count == 0)
+        if (!request.AllowEmptyFiles && (request.BeforeRows.Count == 0 || request.AfterRows.Count == 0))
             throw new InvalidOperationException(
                 LocalizationKeys.Inventory.NoData);
 
@@ -198,6 +194,7 @@ public class ConfirmInventoryImportCommandHandler
                 throw new InvalidOperationException(
                     LocalizationKeys.ItemNameRequired);
 
+
             // if (string.IsNullOrWhiteSpace(row.Category))
             //     throw new InvalidOperationException(
             //         LocalizationKeys.Category.Required);
@@ -287,7 +284,8 @@ public class ConfirmInventoryImportCommandHandler
                 quantityAfter,
                 priceBefore,
                 priceAfter,
-                description));
+                description,
+                request.AllowEmptyFiles && (request.BeforeRows.Count == 0 || request.AfterRows.Count == 0)));
     }
 
     private async Task<Item> GetOrCreateItem(
@@ -405,7 +403,8 @@ public class ConfirmInventoryImportCommandHandler
         decimal? quantityAfter,
         decimal? priceBefore,
         decimal? priceAfter,
-        string? description)
+        string? description,
+        bool emptySnapshot)
     {
         decimal? beforeValue = null;
 
@@ -434,6 +433,12 @@ public class ConfirmInventoryImportCommandHandler
             afterValue.HasValue)
             valueDifference =
                 afterValue.Value - beforeValue.Value;
+
+        if (emptySnapshot)
+        {
+            quantityDifference = (quantityAfter ?? 0m) - (quantityBefore ?? 0m);
+            valueDifference = (afterValue ?? 0m) - (beforeValue ?? 0m);
+        }
 
         var status =
             beforeValue == null && quantityBefore == null

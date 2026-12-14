@@ -6,7 +6,7 @@ import ErrorState from "../../UI/ErrorState/ErrorState";
 
 import styles from "./AttentionTable.module.css";
 
-function AttentionTable({ items = [], loading = false, error = "", onRetry }) {
+function AttentionTable({ items = [], loading = false, error = "", onRetry, total=items.length, selectedType="All" }) {
   const { translations, language, direction } = useLanguage();
   const t = translations.attentionItems;
   const isArabic = language === "ar";
@@ -19,16 +19,13 @@ function AttentionTable({ items = [], loading = false, error = "", onRetry }) {
           { maximumFractionDigits: 3 }
         );
 
-  const getName = (item) =>
-    isArabic
-      ? item.itemName1 || item.itemName2 || "—"
-      : item.itemName2 || item.itemName1 || "—";
-
-  const statusLabels = {
+const statusLabels = {
     NewlyCounted: t.types.newlyCounted,
     FullyDepleted: t.types.fullyDepleted,
     UnitNotDefined: t.types.unitNotDefined,
     PriceChanged: t.types.priceChanged,
+    Doubled: translations.consolidatedDashboard.doubled,
+    Offsetting: translations.consolidatedDashboard.offsetting,
   };
 
   return (
@@ -41,8 +38,8 @@ function AttentionTable({ items = [], loading = false, error = "", onRetry }) {
 
         {!loading && (
           <span className={styles.count}>
-            {Number(items.length).toLocaleString(
-              isArabic ? "ar-IQ" : "en-US"
+            {Number(total).toLocaleString(
+              "en-US"
             )}
           </span>
         )}
@@ -67,6 +64,7 @@ function AttentionTable({ items = [], loading = false, error = "", onRetry }) {
               <tr>
                 <th>{t.table.itemCode}</th>
                 <th>{t.table.itemName}</th>
+                <th>{translations.common.itemName2}</th>
                 <th>{t.table.category}</th>
                 <th>{t.table.unit}</th>
                 <th>{t.table.quantityBefore}</th>
@@ -84,7 +82,8 @@ function AttentionTable({ items = [], loading = false, error = "", onRetry }) {
               {items.map((item) => (
                 <tr key={item.inventoryDetailId}>
                   <td className={styles.code}>{item.itemCode || "—"}</td>
-                  <td className={styles.name}>{getName(item)}</td>
+                  <td className={styles.name}>{item.itemName1 || "—"}</td>
+                  <td>{item.itemName2 ?? ""}</td>
                   <td>{item.categoryName || "—"}</td>
                   <td>{item.unitName || "—"}</td>
                   <td>{formatNumber(item.quantityBefore)}</td>
@@ -96,10 +95,7 @@ function AttentionTable({ items = [], loading = false, error = "", onRetry }) {
                   <td>{formatNumber(item.afterValue)}</td>
                   <td>{formatNumber(item.valueDifference)}</td>
                   <td>
-                    <span className={`${styles.badge} ${styles[item.attentionType] || ""}`}>
-                      <Icon name="attention" size={14} />
-                      {statusLabels[item.attentionType] || item.attentionType || "—"}
-                    </span>
+                    <div className={styles.badges}>{(selectedType === "All" ? (item.attentionTypes?.length ? item.attentionTypes : [item.attentionType]) : [selectedType]).map(type=><span key={type} className={`${styles.badge} ${styles[type] || ""}`}><Icon name="attention" size={14}/>{statusLabels[type] || type || "—"}</span>)}</div>
                   </td>
                 </tr>
               ))}

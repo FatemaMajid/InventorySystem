@@ -1,14 +1,14 @@
 import API_BASE_URL from "./apiConfig";
 
 async function parseResponse(response, responseType = "auto") {
-  if (responseType === "blob") {
+  if (response.ok && responseType === "blob") {
     return response.blob();
   }
 
   const contentType =
     response.headers.get("content-type") || "";
 
-  if (contentType.includes("application/json")) {
+  if (contentType.includes("json")) {
     return response.json();
   }
 
@@ -29,6 +29,7 @@ async function request(endpoint, options = {}) {
   const token = localStorage.getItem("inventory_token");
 
   const requestHeaders = {
+    "Accept-Language": localStorage.getItem("language") === "en" ? "en" : "ar",
     ...headers,
   };
 
@@ -65,7 +66,7 @@ async function request(endpoint, options = {}) {
       `Request failed with status ${response.status}.`;
 
     if (typeof data === "string" && data) {
-      message = data;
+      if (!data.trim().startsWith("<")) message = data;
     }
 
     if (typeof data === "object" && data) {
@@ -76,6 +77,11 @@ async function request(endpoint, options = {}) {
         message;
     }
 
+    if (data?.errors && typeof data.errors === "object") {
+      const details = Object.entries(data.errors).flatMap(([key, values]) => (Array.isArray(values) ? values : [values]).map(value => `${key}: ${value}`));
+      if (details.length) message = details.join("\n");
+    }
+    if (response.status >= 500 && data?.traceId) message += ` (${data.traceId})`;
     const error = new Error(message);
     error.status = response.status;
     error.data = data;

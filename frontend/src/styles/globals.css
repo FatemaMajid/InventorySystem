@@ -37,5 +37,52 @@ textarea:focus-visible {
 
 ::selection {
   background: var(--color-primary);
-  color: var(--color-text-white);
+  color: var(--color-on-accent);
 }
+
+/* Dark native controls, selections and Recharts default tooltip/legend. */
+html[data-theme="dark"] { color-scheme: dark; }
+[data-theme="dark"] input::placeholder,
+[data-theme="dark"] textarea::placeholder { color: var(--color-text-muted); opacity: 1; }
+[data-theme="dark"] input[type="checkbox"],
+[data-theme="dark"] input[type="radio"] { accent-color: var(--color-primary); }
+[data-theme="dark"] select option { background: var(--color-surface); color: var(--color-text-primary); }
+[data-theme="dark"] .recharts-default-tooltip { background: var(--color-surface) !important; border-color: var(--color-border) !important; color: var(--color-text-primary) !important; }
+[data-theme="dark"] .recharts-tooltip-label,
+[data-theme="dark"] .recharts-tooltip-item,
+[data-theme="dark"] .recharts-legend-item-text { color: var(--color-text-primary) !important; }
+[data-theme="dark"] .recharts-cartesian-axis-line,
+[data-theme="dark"] .recharts-cartesian-axis-tick-line { stroke: var(--color-border); }
+[data-theme="dark"] .recharts-tooltip-cursor { fill: var(--color-surface-tertiary); fill-opacity: .65; }
+
+/* Dark tables: one consistent, readable hierarchy across all modules.
+   Only table surfaces change; status/difference badges retain their semantic colors. */
+html[data-theme="dark"] {
+  --color-table-head: #3e5545;
+  --color-table-head-text: #f5f9f4;
+  --color-table-row: #202923;
+  --color-table-row-alt: #2b362e;
+  --color-table-hover: #374a3d;
+  --color-table-line: #607266;
+  --color-table-column: #46564b;
+  --color-table-subtotal: #394e40;
+  --color-table-warehouse: #29382f;
+}
+html[data-theme="dark"] table { color: var(--color-text-primary); font-variant-numeric: tabular-nums; }
+html[data-theme="dark"] table thead th,
+html[data-theme="dark"] table thead td {
+  background: var(--color-table-head);
+  color: var(--color-table-head-text);
+  font-weight: 750;
+  border-bottom: 2px solid var(--color-table-line);
+}
+html[data-theme="dark"] table tbody tr:nth-child(odd):not([class]):not([data-active="true"]) { background: var(--color-table-row); }
+html[data-theme="dark"] table tbody tr:nth-child(even):not([class]):not([data-active="true"]) { background: var(--color-table-row-alt); }
+html[data-theme="dark"] table tbody tr:nth-child(n):not([class]):not([data-active="true"]):hover { background: var(--color-table-hover); }
+html[data-theme="dark"] table tbody :is(td,th):not([class]) { color: var(--color-text-primary); }
+html[data-theme="dark"] table tbody th { font-weight: 650; }
+html[data-theme="dark"] table tbody :is(td,th) { border-bottom-color: var(--color-table-line); }
+html[data-theme="dark"] table :is(thead,tbody,tfoot) tr > :is(td,th):not(:last-child) { border-inline-end: 1px solid var(--color-table-column); }
+html[data-theme="dark"] table tfoot tr { background: var(--color-table-subtotal); font-weight: 750; }
+html[data-theme="dark"] table tfoot :is(td,th) { border-top: 2px solid var(--color-table-line); }
+html[data-theme="dark"] table :is(td,th) bdi { font-weight: 650; }

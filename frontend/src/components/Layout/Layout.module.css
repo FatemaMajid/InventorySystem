@@ -85,3 +85,16 @@
     z-index: var(--z-sidebar);
   }
 }
+/* REQ-005-VISIBLE-SCROLLBARS-V2 */
+.scrollArea {
+  overflow-y: scroll;
+  scrollbar-width: auto;
+  scrollbar-color: var(--color-scroll-thumb) var(--color-scroll-track);
+  -ms-overflow-style: scrollbar;
+}
+.scrollArea::-webkit-scrollbar {
+  display: block;
+  width: 12px;
+}
+.scrollArea::-webkit-scrollbar-track { background: var(--color-scroll-track); }
+.scrollArea::-webkit-scrollbar-thumb { background: var(--color-scroll-thumb); border: 2px solid var(--color-scroll-track); border-radius: 8px; }

@@ -2,126 +2,49 @@ import { useLanguage } from "../../../context/LanguageContext";
 import Icon from "../../UI/Icon/Icon";
 import styles from "./AttentionSummary.module.css";
 
-const DEFAULT_DATA = {
-    total: 0,
-    newlyCounted: 0,
-    fullyDepleted: 0,
-    unitNotDefined: 0,
-    priceChanged: 0,
-};
+const ITEMS = [
+    {key: "newlyCounted", filter: "NewlyCounted", icon: "plus", type: "new"},
+    {key: "fullyDepleted", filter: "FullyDepleted", icon: "depleted", type: "depleted"},
+    {key: "unitNotDefined", filter: "UnitNotDefined", icon: "attention", type: "unit"},
+    {key: "priceChanged", filter: "PriceChanged", icon: "priceChange", type: "price"},
+    {key: "offsetting", filter: "Offsetting", icon: "comparison", type: "price"},
+    {key: "doubled", filter: "Doubled", icon: "increase", type: "new"},
+];
 
-function AttentionSummary({
-    data = DEFAULT_DATA,
-    onViewAll,
-}) {
+function AttentionSummary({ data, onViewAll }) {
     const { translations, language, direction } = useLanguage();
-
-    const isArabic = language === "ar";
     const t = translations.dashboard.attention;
-
-    const items = [
-        {
-            id: "newlyCounted",
-            key: "newlyCounted",
-            value: data.newlyCounted,
-            icon: "plus",
-            type: "new",
-        },
-        {
-            id: "fullyDepleted",
-            key: "fullyDepleted",
-            value: data.fullyDepleted,
-            icon: "depleted",
-            type: "depleted",
-        },
-        {
-            id: "unitNotDefined",
-            key: "unitNotDefined",
-            value: data.unitNotDefined,
-            icon: "attention",
-            type: "unit",
-        },
-        {
-            id: "priceChanged",
-            key: "priceChanged",
-            value: data.priceChanged,
-            icon: "priceChange",
-            type: "price",
-        },
-    ];
+    const ct = translations.consolidatedDashboard;
+    const arrow = language === "ar" ? "arrowLeft" : "arrowRight";
+    const formatNumber = value => Number(value ?? 0).toLocaleString("en-US");
 
     return (
-        <section
-            className={styles.wrapper}
-            dir={direction}
-        >
+        <section className={styles.wrapper} dir={direction} data-attention-layout="13.30">
             <div className={styles.header}>
                 <div className={styles.titleGroup}>
-                    <div className={styles.iconBox}>
-                        <Icon
-                            name="attention"
-                            size={20}
-                        />
-                    </div>
-
+                    <div className={styles.iconBox}><Icon name="attention" size={18}/></div>
                     <div className={styles.titleContent}>
-                        <h2 className={styles.title}>
-                            {t.title}
-                            <span className={styles.total}>
-                                {" "}
-                                (
-                                {Number(data.total || 0).toLocaleString("en-US")}
-                                )
-                            </span>
-                        </h2>
-
-                        <p className={styles.description}>
-                            {t.description}
-                        </p>
+                        <h2 className={styles.title}>{t.title} <span className={styles.total}>({formatNumber(data?.total)})</span></h2>
+                        <p className={styles.description}>{translations.attentionItems.uniqueNote}</p>
                     </div>
                 </div>
-
-                <button
-                    type="button"
-                    className={styles.viewAll}
-                    onClick={() => onViewAll?.()}
-                >
-                    <span>{t.viewAll}</span>
-                    <Icon
-                        name={isArabic ? "arrowLeft" : "arrowRight"}
-                        size={16}
-                    />
+                <button type="button" className={styles.viewAll} onClick={() => onViewAll?.("All")}>
+                    <span>{t.viewAll}</span><Icon name={arrow} size={16}/>
                 </button>
             </div>
-
             <div className={styles.items}>
-                {items.map((item) => (
-                    <div
-                        key={item.id}
-                        className={`${styles.item} ${styles[item.type]}`}
-                    >
-                        <div className={styles.itemInfo}>
-                            <span className={styles.itemTitle}>
-                                {t[item.key]}
-                            </span>
-
-                            <strong className={styles.itemValue}>
-                                {Number(item.value || 0).toLocaleString("en-US")}
-                            </strong>
-                        </div>
-
-                        <button
-                            type="button"
-                            className={styles.itemAction}
-                            onClick={() => onViewAll?.(item.key)}
-                        >
-                            <span>{t.view}</span>
-                            <Icon
-                                name={isArabic ? "arrowLeft" : "arrowRight"}
-                                size={14}
-                            />
-                        </button>
-                    </div>
+                {ITEMS.map(item => (
+                    <button type="button" key={item.key} className={`${styles.item} ${styles[item.type]}`} onClick={() => onViewAll?.(item.filter)}>
+                        <span className={styles.labelRow}>
+                            <span className={styles.itemIcon}><Icon name={item.icon} size={16}/></span>
+                            <span className={styles.itemTitle}>{t[item.key] || ct[item.key]}</span>
+                        </span>
+                        <span className={styles.metricRow}>
+                            <strong className={styles.itemValue}>{formatNumber(data?.[item.key])}</strong>
+                            {item.key === "offsetting" && <span className={styles.pairCount}>{ct.pairCount}: {formatNumber(data?.offsettingPairCount)}</span>}
+                            <span className={styles.itemAction} title={t.view}><Icon name={arrow} size={14}/></span>
+                        </span>
+                    </button>
                 ))}
             </div>
         </section>
