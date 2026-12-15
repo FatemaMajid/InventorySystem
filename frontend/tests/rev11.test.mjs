@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL(p,import.meta.url),'utf8');
-const exec=read('../../src/InventorySystem.Infrastructure/Reports/DashboardExecutiveReport.cs');
-const full=read('../../src/InventorySystem.Infrastructure/Reports/DashboardExportService.cs');
+const exec=read('../../src/InventorySystem.Infrastructure/Reports/Inventory/DashboardExecutiveReport.cs');
+const full=read('../../src/InventorySystem.Infrastructure/Reports/Inventory/DashboardExportService.cs');
 const smoke=read('../../tools/ExecutivePdfSmoke/Program.cs');
 let n=0;const check=(v,msg)=>{assert.ok(v,msg);n++;};
 check(exec.includes('for(var part=1;part<=2;part++)'),'Exactly two explicit sections');

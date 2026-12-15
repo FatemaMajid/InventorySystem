@@ -27,7 +27,7 @@
   <FrameworkReference Include="Microsoft.AspNetCore.App" />
 </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Reports/ComparisonLogo.png" LogicalName="ComparisonLogo.png" />
-    <EmbeddedResource Include="Reports/ReportPdfLogo.png" LogicalName="ReportPdfLogo.png" />
+    <EmbeddedResource Include="Reports/Inventory/ComparisonLogo.png" LogicalName="ComparisonLogo.png" />
+    <EmbeddedResource Include="Reports/Inventory/ReportPdfLogo.png" LogicalName="ReportPdfLogo.png" />
   </ItemGroup>
 </Project>

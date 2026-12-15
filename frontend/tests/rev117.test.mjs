@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-const c=readFileSync(new URL('../../src/InventorySystem.Infrastructure/Reports/DashboardExecutiveVarianceChart.cs',import.meta.url),'utf8');
+const c=readFileSync(new URL('../../src/InventorySystem.Infrastructure/Reports/Inventory/DashboardExecutiveVarianceChart.cs',import.meta.url),'utf8');
 let n=0;const check=(v,msg)=>{assert.ok(v,msg);n++;};
 check(c.includes('var nameFont=source.Length<=8?12f:10f;'),'Name target');
 check(c.includes('var amountFont=source.Length<=8?17f:15f;'),'Amount target');

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { financialInsight, recommendationScopes, rankedLocations, priorityActions } from '../src/components/Dashboard/ConsolidatedDashboard/recommendationView.js';
+import { financialInsight, recommendationScopes, rankedLocations, priorityActions } from '../src/modules/inventory/components/Dashboard/InventoryRecommendations/recommendationView.js';
 const name=(x,p)=>x[p+'Name'];
 const branch=(branchId,branchName,up,down,before)=>({branchId,branchName,totals:{valueIncrease:up,valueDecrease:down,valueDifference:up-down,valueBefore:before},recommendations:[]});
 const data={branches:[branch(1,'A',10,30,100),branch(2,'B',50,60,1000)],sessions:[{id:11,branchId:1,storeName:'A1'},{id:12,branchId:1,storeName:'A2'},{id:21,branchId:2,storeName:'B1'}]};

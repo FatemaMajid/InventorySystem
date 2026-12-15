@@ -1,4 +1,4 @@
-import { useLanguage } from "../../../context/LanguageContext";
+import { useLanguage } from "../../../context/useLanguage";
 import styles from "./InventoryDataNotice.module.css";
 
 const exceptional = ["BeforeEmpty", "AfterEmpty", "BothEmpty"];

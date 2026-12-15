@@ -1,63 +1,29 @@
-import { useEffect, useMemo, useState } from "react";
-import { useLanguage } from "../../../context/LanguageContext";
+import { useMemo, useState } from "react";
+import { useLanguage } from "../../../context/useLanguage";
 import Icon from "../../UI/Icon/Icon";
 import styles from "./UserForm.module.css";
+import { initialUserForm, getRolePermissions } from "./initialUserForm.js";
 
-function UserForm({
-    open,
+function UserForm(props) {
+    if (!props.open) return null;
+    const initialForm = initialUserForm(props.user, props.roles, props.permissions);
+    const formKey = JSON.stringify([props.user?.id ?? null, initialForm]);
+    return <UserFormFields key={formKey} {...props} initialForm={initialForm} />;
+}
+
+function UserFormFields({
     user,
     roles = [],
     permissions = [],
     saving = false,
     error = "",
     onClose,
+    initialForm,
     onSubmit,
 }) {
     const { translations, direction } = useLanguage();
     const t = translations.users;
-    const [form, setForm] = useState({
-        username: "",
-        password: "",
-        role: "",
-        permissions: [],
-        isActive: true,
-    });
-
-    const getRolePermissions = (role) => {
-        if (!role?.permissionIds?.length) {
-            return [];
-        }
-
-        return permissions
-            .filter((permission) =>
-                role.permissionIds.includes(permission.id)
-            )
-            .map((permission) => permission.code);
-    };
-
-    useEffect(() => {
-        if (!open) {
-            return;
-        }
-
-        const selectedRole = roles.find(
-            (role) =>
-                role.name?.toLowerCase() === user?.role?.toLowerCase()
-        );
-
-        const rolePermissions = getRolePermissions(selectedRole);
-
-        setForm({
-            username: user?.username || "",
-            password: "",
-            role: user?.role || "",
-            permissions:
-                user?.permissions?.length > 0
-                    ? user.permissions
-                    : rolePermissions,
-            isActive: user?.isActive ?? true,
-        });
-    }, [open, user, roles, permissions]);
+    const [form, setForm] = useState(initialForm);
 
     const groupedPermissions = useMemo(() => {
         return permissions.reduce((groups, permission) => {
@@ -73,10 +39,6 @@ function UserForm({
         }, {});
     }, [permissions]);
 
-    if (!open) {
-        return null;
-    }
-
     const change = (field, value) => {
         setForm((previous) => ({
             ...previous,
@@ -90,7 +52,7 @@ function UserForm({
                 role.name?.toLowerCase() === roleName?.toLowerCase()
         );
 
-        const rolePermissions = getRolePermissions(selectedRole);
+        const rolePermissions = getRolePermissions(selectedRole, permissions);
 
         setForm((previous) => ({
             ...previous,

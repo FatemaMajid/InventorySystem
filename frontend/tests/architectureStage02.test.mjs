@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+const dashboard = new URL('../src/modules/inventory/components/Dashboard/', import.meta.url);
+const source = name => readFileSync(new URL(`${name}/${name}.jsx`, dashboard), 'utf8');
+const components = ['ConsolidatedDashboard','ResultSection','CategoryCards','ComparisonChart','MovementDonut','OutsideRingTooltip','SelectField','TotalsCard','TypeMetricBreakdown','TypeComparison','InventoryRecommendations','InventoryTypeDetailsDialog','AdditionalInventoryIndicators','BranchComparisonTable','RecommendationPlan','RecommendationFindings','RecommendationTargets'];
+for (const name of components) assert.ok(existsSync(new URL(`${name}/${name}.jsx`, dashboard)), name);
+assert.ok(!existsSync(new URL('ConsolidatedDashboard/components/', dashboard)));
+const results = source('ResultSection');
+for (const name of ['CategoryCards','MovementDonut','ComparisonChart','AdditionalInventoryIndicators','BranchComparisonTable','InventoryTypeDetailsDialog','InventoryRecommendations','TypeComparison']) assert.ok(results.includes(`<${name}`), name);
+const recommendations = source('InventoryRecommendations');
+for (const name of ['RecommendationPlan','RecommendationFindings','RecommendationTargets']) assert.ok(recommendations.includes(`<${name}`), name);
+assert.ok(recommendations.includes('مشاكل المستودعات'));
+assert.ok(recommendations.includes('result?.analysis'));
+const single = readFileSync(new URL('../src/modules/inventory/screens/Dashboard/Dashboard.jsx', import.meta.url),'utf8');
+assert.ok(single.includes('Dashboard/InventoryRecommendations/InventoryRecommendations'));
+assert.ok(single.includes('<InventoryRecommendations'));
+for (const name of ['TotalsCard','MovementDonut','InventoryTypeDetailsDialog','InventoryRecommendations','RecommendationPlan','RecommendationFindings','RecommendationTargets']) assert.ok(existsSync(new URL(`${name}/${name}.module.css`,dashboard)), name);
+console.log('Stage02 sibling components, both dashboards and extracted CSS: PASS');

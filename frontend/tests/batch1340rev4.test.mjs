@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import {groupedLocationRows,locationTypeMetrics,outsideRingPosition} from '../src/components/Dashboard/ConsolidatedDashboard/combinedDashboardView.js';
-import {movementBreakdown} from '../src/components/Dashboard/ConsolidatedDashboard/movementBreakdown.js';
+import {groupedLocationRows,locationTypeMetrics,outsideRingPosition} from '../src/modules/inventory/components/Dashboard/ConsolidatedDashboard/combinedDashboardView.js';
+import {movementBreakdown} from '../src/modules/inventory/components/Dashboard/MovementDonut/movementBreakdown.js';
 let n=0;const eq=(a,b)=>{assert.deepEqual(a,b);n++};
 const totals=(up,down)=>({valueIncrease:up,valueDecrease:down,valueDifference:up-down,quantityIncrease:up,quantityDecrease:down,valueBefore:100,valueAfter:100+up-down});
 const wh=(id,b,s,u,d)=>({id,branchId:b,storeId:s,storeName:`Store ${s}`,totals:totals(u,d)});

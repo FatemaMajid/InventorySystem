@@ -1,0 +1,331 @@
+.donutBody {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.donutPlot {
+  position: relative;
+  width: 210px;
+  height: 210px;
+  flex: 0 0 210px;
+  max-width: 100%;
+}
+
+.donutCenter {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  gap: 4px;
+}
+
+.donutCenter strong {
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+
+.donutCenter span {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+.emptyRing {
+  position: absolute;
+  inset: 9%;
+  border: 24px solid var(--color-border-light);
+  border-radius: 50%;
+}
+
+.donutLegend {
+  flex: 1 1 190px;
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.legendRow {
+  display: grid;
+  grid-template-columns: 10px minmax(0,1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--color-border-light);
+  font-size: 12px;
+}
+
+.legendDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.legendRow>div {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.legendRow>div span {
+  color: var(--color-text-secondary);
+}
+
+.legendRow strong {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+
+.legendRow>b {
+  font-variant-numeric: tabular-nums;
+}
+
+@media(max-width:600px) {
+
+.donutLegend {
+  flex-basis: 100%;
+}
+}
+
+.donutLegend:dir(rtl) .legendRow strong {
+  text-align: right;
+}
+
+.donutLegend:dir(ltr) .legendRow strong {
+  text-align: left;
+}
+
+.donutBody {
+  gap: 20px;
+}
+
+.donutPlot {
+  width: 250px;
+  height: 250px;
+  flex: 0 1 250px;
+}
+
+.donutCenter strong {
+  font-size: 20px;
+  max-width: 62%;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.donutCenter strong.longTotal {
+  font-size: 15px;
+}
+
+.donutCenter span {
+  max-width: 60%;
+  text-align: center;
+  font-size: 11px;
+}
+
+.legendRow {
+  background: var(--color-surface-secondary);
+  border: 1px solid var(--color-border-light);
+  border-radius: 8px;
+  padding: 12px;
+  grid-template-columns: 10px minmax(0,1fr) auto;
+}
+
+.legendRow strong {
+  font-size: 15px;
+}
+
+.legendRow>b {
+  font-size: 14px;
+}
+
+@media(max-width:600px) {
+
+.donutPlot {
+  flex-basis: 220px;
+  height: 220px;
+}
+}
+
+.movementPanel h3 {
+  font-size: 17px;
+}
+
+.movementTotals {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.movementTotals>div {
+  display: grid;
+  gap: 5px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border-light);
+  border-inline-start: 4px solid #427849;
+  border-radius: 7px;
+}
+
+.movementTotals>div[data-direction="down"] {
+  border-inline-start-color: #B54B50;
+}
+
+.movementTotals span {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+.movementTotals strong {
+  font-size: clamp(12px,1.2vw,17px);
+  overflow-wrap: anywhere;
+}
+
+.movementTotals b {
+  font-size: 13px;
+}
+
+.breakdownPlot {
+  position: relative;
+  width: 100%;
+  height: 300px;
+  margin: 8px auto;
+}
+
+.breakdownPlot .donutCenter strong {
+  font-size: clamp(13px,1.35vw,21px);
+  max-width: 50%;
+  overflow-wrap: normal;
+}
+
+.breakdownHint {
+  font-size: 11px;
+  color: var(--color-text-secondary);
+  margin-bottom: 8px;
+  line-height: 1.6;
+}
+
+.breakdownTable {
+  max-height: 360px;
+  overflow: auto;
+  border: 1px solid var(--color-border-light);
+  border-radius: 7px;
+}
+
+.breakdownTable table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 12px;
+}
+
+.breakdownTable thead {
+  position: sticky;
+  top: 0;
+  background: var(--color-primary-soft);
+  z-index: 1;
+}
+
+.breakdownTable th {
+  padding: 8px;
+  border-bottom: 1px solid var(--color-border-light);
+  text-align: start;
+}
+
+.breakdownTable td {
+  padding: 8px;
+  border-bottom: 1px solid var(--color-border-light);
+  text-align: start;
+}
+
+.breakdownTable th {
+  font-weight: 600;
+}
+
+.breakdownTable td button {
+  display: grid;
+  grid-template-columns: 10px 1fr;
+  gap: 3px 5px;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  padding: 3px;
+  cursor: pointer;
+  width: 100%;
+}
+
+.breakdownTable td button:disabled {
+  cursor: default;
+}
+
+.breakdownTable td small {
+  grid-column: 2;
+  color: var(--color-text-secondary);
+}
+
+.breakdownTable td strong {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.segmentDot {
+  width: 9px;
+  height: 9px;
+  border: 1px solid;
+  border-radius: 2px;
+  align-self: center;
+}
+
+.breakdownTable tr[data-active="true"] {
+  background: var(--color-primary-soft);
+}
+
+@media(max-width:600px) {
+
+.breakdownPlot {
+  height: 260px;
+}
+}
+
+@media(max-width:600px) {
+
+.breakdownTable th {
+  padding: 5px;
+}
+}
+
+@media(max-width:600px) {
+
+.breakdownTable td {
+  padding: 5px;
+}
+}
+
+@media(max-width:600px) {
+
+.breakdownTable td strong {
+  font-size: 11px;
+}
+}
+
+.locationIndex {
+  display: inline-flex;
+  min-width: 18px;
+  height: 18px;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+  border: 1px solid var(--color-border-light);
+  border-radius: 4px;
+  margin-inline-end: 6px;
+  vertical-align: middle;
+}
+
+:global([data-theme="dark"]) .breakdownTable tr[data-active="true"] {
+  background: var(--color-table-hover);
+}

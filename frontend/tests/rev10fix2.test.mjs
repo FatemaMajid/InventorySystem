@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL(p,import.meta.url),'utf8');
-const report=read('../../src/InventorySystem.Infrastructure/Reports/DashboardExecutiveReport.cs');
+const report=read('../../src/InventorySystem.Infrastructure/Reports/Inventory/DashboardExecutiveReport.cs');
 let n=0;const check=(v,msg)=>{assert.ok(v,msg);n++;};
 const widths=report.match(/ribbon\.ConstantItem\((\d+)\)\.Height\((\d+)\)\.Layers/);
 const svgWidths=report.match(/var ribbonWidth=(\d+);/);

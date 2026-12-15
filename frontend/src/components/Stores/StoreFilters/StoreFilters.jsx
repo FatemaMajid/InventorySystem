@@ -1,6 +1,6 @@
 import BranchMultiSelect from "../../UI/BranchMultiSelect/BranchMultiSelect";
 import { realBranches } from "../../../services/locationOptions";
-import { useLanguage } from "../../../context/LanguageContext";
+import { useLanguage } from "../../../context/useLanguage";
 import Icon from "../../UI/Icon/Icon";
 
 import styles from "./StoreFilters.module.css";

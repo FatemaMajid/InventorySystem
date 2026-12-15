@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL(p,import.meta.url),'utf8');
-const report=read('../../src/InventorySystem.Infrastructure/Reports/DashboardExecutiveReport.cs');
-const chart=read('../../src/InventorySystem.Infrastructure/Reports/DashboardExecutiveVarianceChart.cs');
+const report=read('../../src/InventorySystem.Infrastructure/Reports/Inventory/DashboardExecutiveReport.cs');
+const chart=read('../../src/InventorySystem.Infrastructure/Reports/Inventory/DashboardExecutiveVarianceChart.cs');
 const table=report.slice(report.indexOf('void Cell(string text,bool heading='),report.indexOf('c.Item().Height(29).ScaleToFit().Text(L("مؤشرات تستدعي التدقيق"'));
 let n=0;const check=(v)=>{assert.ok(v);n++;};
 check(report.includes('Width(555).Height(48).Image(Logo(true))'));

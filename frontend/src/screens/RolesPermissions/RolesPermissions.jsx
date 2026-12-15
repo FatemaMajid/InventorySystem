@@ -1,5 +1,6 @@
+import { scheduleRequest } from "../../services/scheduleRequest.js";
 import { useCallback, useEffect, useState } from "react";
-import { useLanguage } from "../../context/LanguageContext";
+import { useLanguage } from "../../context/useLanguage";
 import { hasPermission } from "../../services/permissionService";
 import RolesPermissionsHeader from "../../components/RolesPermissions/RolesPermissionsHeader/RolesPermissionsHeader";
 import RoleStats from "../../components/RolesPermissions/RoleStats/RoleStats";
@@ -93,7 +94,7 @@ function RolesPermissions() {
     }, [selectedRole, t.loadError]);
 
     useEffect(() => {
-        loadData();
+        return scheduleRequest(loadData);
     }, [loadData]);
 
     const selectRole = async (role) => {

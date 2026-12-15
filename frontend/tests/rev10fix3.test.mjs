@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL(p,import.meta.url),'utf8');
-const full=read('../../src/InventorySystem.Infrastructure/Reports/DashboardExportService.cs');
-const exec=read('../../src/InventorySystem.Infrastructure/Reports/DashboardExecutiveReport.cs');
-const chart=read('../../src/InventorySystem.Infrastructure/Reports/DashboardExecutiveVarianceChart.cs');
+const full=read('../../src/InventorySystem.Infrastructure/Reports/Inventory/DashboardExportService.cs');
+const exec=read('../../src/InventorySystem.Infrastructure/Reports/Inventory/DashboardExecutiveReport.cs');
+const chart=read('../../src/InventorySystem.Infrastructure/Reports/Inventory/DashboardExecutiveVarianceChart.cs');
 const smoke=read('../../tools/ExecutivePdfSmoke/Program.cs');
 let n=0;const check=(v,msg)=>{assert.ok(v,msg);n++;};
 check((1190.55-60)*5/10.2*28/500>29,'Old full report SVG needed more vertical space than permitted');

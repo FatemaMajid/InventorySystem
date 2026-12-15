@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL(p,import.meta.url),'utf8');
-const dir='../../src/InventorySystem.Infrastructure/Reports/';
+const dir='../../src/InventorySystem.Infrastructure/Reports/Inventory/';
 const c=read(dir+'DashboardExecutiveVarianceChart.cs'),r=read(dir+'DashboardExecutiveReport.cs');
 let n=0;const check=(v,msg)=>{assert.ok(v,msg);n++;};
 check(c.includes('height=320,labelWidth=width*.36f'),'Same chart height, wider label band');

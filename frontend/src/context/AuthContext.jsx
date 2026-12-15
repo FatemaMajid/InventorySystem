@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useState } from "react";
+import { useCallback, useState } from "react";
 import {
     getCurrentUser,
     isAuthenticated,
@@ -6,7 +6,7 @@ import {
     logout as logoutService,
 } from "../services/authService";
 
-const AuthContext = createContext(null);
+import { AuthContext } from "./AuthContextValue";
 
 export function AuthProvider({ children }) {
     const [user, setUser] = useState(() => getCurrentUser());
@@ -45,14 +45,4 @@ export function AuthProvider({ children }) {
             {children}
         </AuthContext.Provider>
     );
-}
-
-export function useAuth() {
-    const context = useContext(AuthContext);
-
-    if (!context) {
-        throw new Error("useAuth must be used within an AuthProvider.");
-    }
-
-    return context;
 }

@@ -1,3 +1,4 @@
+import { scheduleRequest } from "../../services/scheduleRequest.js";
 import { useCallback, useEffect, useState } from "react";
 import auditLogService from "../../services/auditLogService";
 import AuditLogHeader from "../../components/AuditLog/AuditLogHeader/AuditLogHeader";
@@ -87,7 +88,7 @@ const AuditLog = () => {
     }, [currentPage, pageSize, filters]);
 
     useEffect(() => {
-        fetchLogs();
+        return scheduleRequest(fetchLogs);
     }, [fetchLogs]);
 
     const handlePageChange = (page) => {

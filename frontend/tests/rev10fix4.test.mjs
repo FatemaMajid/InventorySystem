@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL(p,import.meta.url),'utf8');
-const src=read('../../src/InventorySystem.Infrastructure/Reports/DashboardExportService.cs');
+const src=read('../../src/InventorySystem.Infrastructure/Reports/Inventory/DashboardExportService.cs');
 const smoke=read('../../tools/ExecutivePdfSmoke/Program.cs');
 const status=src.slice(src.indexOf('private static void PdfStatusTable('),src.indexOf('private static void PdfQuantitySummary('));
 const detailed=status.slice(status.indexOf('var original=StatusHeaders(ar);'));

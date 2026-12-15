@@ -101,14 +101,6 @@ const en = {
     sessionInformationDescription:
       'Enter the basic information for the new inventory session.',
 
-    inventoryType: 'Inventory Type',
-    selectInventoryType: 'Select inventory type',
-
-    inventoryTypes: {
-      semiAnnual: 'Semi-Annual Inventory',
-      annual: 'Annual Inventory',
-    },
-
     requiredColumns: 'Required Columns',
     requiredColumnsDescription:
       'Both Excel files must contain the following columns.',
@@ -134,25 +126,12 @@ const en = {
     uploadFileDescription:
       'Upload the Excel files required for the inventory session.',
 
-    beforeInventory: 'Before Inventory',
-    beforeInventoryDescription:
-      'Upload the Excel file before starting the inventory.',
-
-    afterInventory: 'After Inventory',
-    afterInventoryDescription:
-      'Upload the Excel file after completing the inventory.',
-
     chooseFile: 'Choose Excel File',
     dropFile: 'Drop your Excel file here',
     or: 'or',
 
-    requiredColumns: 'Required Columns',
-    requiredColumnsDescription:
-      'Both Excel files must contain the following columns.',
-
     createSession: 'Create Session',
     cancel: 'Cancel',
-    invalidExcelFile: 'Only Excel files are allowed (.xlsx or .xls).',
   },
 
   home: {
@@ -388,7 +367,6 @@ const en = {
       beforeValue: "Value Before",
       afterValue: "Value After",
       valueDifference: "Value Difference",
-      status: "Status",
       loading: "Loading...",
       noResults: "No results found",
       of: "of",

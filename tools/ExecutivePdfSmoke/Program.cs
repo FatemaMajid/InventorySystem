@@ -237,7 +237,7 @@ foreach(var size in new[]{0,1,6,11,14})
 foreach(var mode in new[]{"annual","semiannual","combined"}){
     var combined=mode=="combined";
     var kind=mode=="semiannual"?semi:annual;
-    var q=new InventorySystem.Application.Features.InventorySessions.Queries.GetConsolidatedDashboard.GetConsolidatedDashboardQuery(2026,kind,size==1?1:null,null,null,null,CombineTypes:combined);
+    var q=new InventorySystem.Application.Features.InventorySessions.Queries.GetConsolidatedDashboard.GetConsolidatedDashboardQuery(2026,kind,size==1?1:null,null,null,CombineTypes:combined);
     var types=combined?new[]{annual,semi}:new[]{kind};
     var bs=Enumerable.Range(1,size).Select(i=>new{branchId=i,branchName="فرع "+arabicNames[i-1],branchNameEnglish="Branch "+i,totals=FullTotals(types.Length*2)}).ToArray();
     var ss=Enumerable.Range(1,size).SelectMany(i=>types.SelectMany(typ=>Enumerable.Range(1,2).Select(j=>new{branchId=i,storeId=i*10+j,branchName="فرع "+arabicNames[i-1],branchNameEnglish="Branch "+i,storeName="مستودع المعرض "+j,storeNameEnglish="Warehouse "+j,inventoryDate=new DateTime(2026,typ==annual?12:6,8),inventoryType=typ.ToString(),combinedTypes=combined,dataState=i==1&&j==2?"AfterEmpty":"Complete",totals=FullTotals(1)}))).ToArray();

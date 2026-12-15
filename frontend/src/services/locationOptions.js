@@ -7,7 +7,8 @@ function isAllLocation(row, kind) {
     return /^0+$/.test(text(field(row, `${kind}Code`))) || names.some(name => aliases.includes(normalized(field(row, name))));
 }
 export const isAllBranch = row => isAllLocation(row, "branch");
-export const isAllStore = row => isAllLocation(row, "store");
+// The database seeder defines the synthetic all-warehouses row with StoreCode = "0".
+export const isAllStore = row => text(field(row, "storeCode")) === "0";
 export function realBranches(rows = []) {
     return rows.filter(row => !isAllBranch(row) && field(row, "isActive") === true);
 }
@@ -28,11 +29,4 @@ export function storesForBranches(stores,branches,selection){
     const ids=String(selection??"").split(",").filter(Boolean);
     const visible=realBranches(branches).filter(b=>!ids.length||ids.includes(String(field(b,"id"))));
     const seen=new Set();return visible.flatMap(b=>storesForBranch(stores,branches,field(b,"id"))).filter(s=>{const k=String(field(s,"id"));if(seen.has(k))return false;seen.add(k);return true;});
-}
-
-export function storeCategory(row){
- const ar=String(field(row,'storeNameArabic')??''),en=String(field(row,'storeNameEnglish')??'').toLowerCase();
- if(isAllStore(row))return 'all';
- for(const [key,a,e] of [['showroom','المعرض','exhibition'],['winter','الشتوي','winter'],['summer','الصيفي','summer'],['school','المدرسي','school'],['furniture','المفروشات','furniture'],['main','المخزن','main store']])if(ar.includes(a)||en.includes(e))return key;
- return 'other';
 }

@@ -1,0 +1,65 @@
+.typeDialog {
+  width: min(440px,calc(100% - 32px));
+  box-sizing: border-box;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  padding: 20px;
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+}
+
+.typeDialog::backdrop {
+  background: rgba(0,0,0,.4);
+}
+
+.typeDialog h3 {
+  margin: 0 0 8px;
+}
+
+.typeDialog p {
+  font-size: 13px;
+}
+
+.detailChoices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.detailChoices button {
+  display: grid;
+  gap: 8px;
+  background: var(--color-primary-soft);
+  border: 1px solid var(--color-border);
+  color: inherit;
+  padding: 12px;
+  border-radius: 7px;
+  cursor: pointer;
+  font: inherit;
+}
+
+.closeDialog {
+  display: grid;
+  gap: 8px;
+  background: var(--color-primary-soft);
+  border: 1px solid var(--color-border);
+  color: inherit;
+  padding: 12px;
+  border-radius: 7px;
+  cursor: pointer;
+  font: inherit;
+}
+
+.detailChoices button:disabled {
+  opacity: .5;
+  cursor: default;
+}
+
+.detailChoices strong {
+  font-size: 20px;
+}
+
+.closeDialog {
+  margin-top: 12px;
+  margin-inline-start: auto;
+}

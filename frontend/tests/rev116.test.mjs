@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL(p,import.meta.url),'utf8');
-const dir='../../src/InventorySystem.Infrastructure/Reports/';
+const dir='../../src/InventorySystem.Infrastructure/Reports/Inventory/';
 const c=read(dir+'DashboardExecutiveVarianceChart.cs'),r=read(dir+'DashboardExecutiveReport.cs'),l=read(dir+'InventoryPdfLayout.cs');
 const stack='FontFamily(InventoryPdfLayout.Font,"DejaVu Sans")';
 assert.ok(l.includes('Font = "Cairo"'));

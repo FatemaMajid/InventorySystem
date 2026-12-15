@@ -62,12 +62,12 @@ const ar = {
     beforeInventory: 'قبل الجرد',
 
     beforeInventoryDescription:
-      'ارفع ملف Excel قبل بدء عملية الجرد.',
+      'ارفع ملف الإكسل قبل بدء الجرد.',
 
     afterInventory: 'بعد الجرد',
 
     afterInventoryDescription:
-      'ارفع ملف Excel بعد إكمال عملية الجرد.',
+      'ارفع ملف الإكسل بعد إتمام الجرد.',
 
     invalidExcelFile:
       'يسمح فقط بملفات Excel بصيغة .xlsx أو .xls.',
@@ -101,18 +101,10 @@ const ar = {
     sessionInformationDescription:
       'أدخل المعلومات الأساسية لجلسة الجرد الجديدة.',
 
-    inventoryType: 'نوع الجرد',
-    selectInventoryType: 'اختر نوع الجرد',
-
-    inventoryTypes: {
-      semiAnnual: 'الجرد نصف السنوي',
-      annual: 'الجرد السنوي',
-    },
-
 
     requiredColumns: 'الأعمدة المطلوبة',
     requiredColumnsDescription:
-      'يجب أن يحتوي كلا ملفي Excel على الأعمدة التالية.',
+      'يجب أن يحتوي الملف المرفوع على الأعمدة التالية.',
 
     requiredColumnNames: {
       itemCode: 'رقم الصنف',
@@ -135,25 +127,12 @@ const ar = {
     uploadFileDescription:
       'ارفع ملف الجرد لبدء عملية التحقق.',
 
-    beforeInventory: 'قبل الجرد',
-    beforeInventoryDescription:
-      'ارفع ملف الإكسل قبل بدء الجرد.',
-
-    afterInventory: 'بعد الجرد',
-    afterInventoryDescription:
-      'ارفع ملف الإكسل بعد إتمام الجرد.',
-
     chooseFile: 'اختيار ملف',
     dropFile: 'اسحب الملف هنا',
     or: 'أو',
 
-    requiredColumns: 'الأعمدة المطلوبة',
-    requiredColumnsDescription:
-      'يجب أن يحتوي الملف المرفوع على الأعمدة التالية.',
-
     createSession: 'إنشاء الجلسة',
     cancel: 'إلغاء',
-    invalidExcelFile: 'يسمح فقط بملفات Excel بصيغة .xlsx أو .xls.',
   },
 
   home: {
@@ -386,7 +365,6 @@ const ar = {
       beforeValue: "القيمة قبل الجرد",
       afterValue: "القيمة بعد الجرد",
       valueDifference: "فرق القيمة",
-      status: "الحالة",
       loading: "جاري تحميل البيانات...",
       noResults: "لا توجد نتائج",
       of: "من",

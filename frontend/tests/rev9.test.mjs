@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-const s=readFileSync(new URL('../../src/InventorySystem.Infrastructure/Reports/DashboardExportService.cs',import.meta.url),'utf8');
+const s=readFileSync(new URL('../../src/InventorySystem.Infrastructure/Reports/Inventory/DashboardExportService.cs',import.meta.url),'utf8');
 const consolidated=s.slice(s.indexOf('public async Task<byte[]> ExportConsolidatedAsync('),s.indexOf('public async Task<byte[]> ExportExcelAsync('));
 let n=0;const check=x=>{assert.ok(x);n++;};
 check(!consolidated.includes('Status:"Doubled"'));

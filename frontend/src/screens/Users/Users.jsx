@@ -1,6 +1,7 @@
+import { scheduleRequest } from "../../services/scheduleRequest.js";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { useLanguage } from "../../context/LanguageContext";
+import { useLanguage } from "../../context/useLanguage";
 import { hasPermission } from "../../services/permissionService";
 
 import UserHeader from "../../components/Users/UserHeader/UserHeader";
@@ -93,7 +94,7 @@ function Users() {
     }, [t.loadError]);
 
     useEffect(() => {
-        loadData();
+        return scheduleRequest(loadData);
     }, [loadData]);
 
     const filteredUsers = useMemo(() => {
@@ -153,11 +154,9 @@ function Users() {
         Math.ceil(totalItems / pageSize)
     );
 
-    useEffect(() => {
-        if (currentPage > totalPages) {
-            setCurrentPage(totalPages);
-        }
-    }, [currentPage, totalPages]);
+    if (currentPage > totalPages) {
+      setCurrentPage(totalPages);
+    }
 
     const paginatedUsers = useMemo(() => {
         const start =

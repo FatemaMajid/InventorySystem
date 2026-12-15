@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { movementBreakdown } from '../src/components/Dashboard/ConsolidatedDashboard/movementBreakdown.js';
+import { movementBreakdown } from '../src/modules/inventory/components/Dashboard/MovementDonut/movementBreakdown.js';
 for (const money of [true,false]) for (const size of [0,1,4,14]) for(const mode of ['both','up','down','zero']){
  const rows=Array.from({length:size},(_,i)=>({name:`Branch ${i+1}`,totals:{quantityIncrease:mode==='down'||mode==='zero'?0:i+1,quantityDecrease:mode==='up'||mode==='zero'?0:i+2,valueIncrease:mode==='down'||mode==='zero'?0:(i+1)*1250000.25,valueDecrease:mode==='up'||mode==='zero'?0:(i+2)*1500000.5}}));
  const r=movementBreakdown(rows,money,x=>x.name);

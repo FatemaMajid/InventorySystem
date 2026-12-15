@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL(p,import.meta.url),'utf8');
-const dir='../../src/InventorySystem.Infrastructure/Reports/';
+const dir='../../src/InventorySystem.Infrastructure/Reports/Inventory/';
 const e=read(dir+'DashboardExecutiveReport.cs'),c=read(dir+'DashboardExecutiveVarianceChart.cs'),s=read('../../tools/ExecutivePdfSmoke/Program.cs');
 let n=0;const check=(v,msg)=>{assert.ok(v,msg);n++;};
 check(e.includes('page.Size(PageSizes.A4.Landscape())')&&!e.includes('PageSizes.A3'),'All scopes are A4 landscape');

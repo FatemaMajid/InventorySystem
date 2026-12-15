@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
-const read=p=>readFileSync(new URL(p,import.meta.url),'utf8');
+const read=p=>{
+ const text=readFileSync(new URL(p,import.meta.url),'utf8');
+ if(p.endsWith('/InventoryRecommendations.jsx')){const base=p.slice(0,p.lastIndexOf('/')+1);return [text,...['RecommendationPlan','RecommendationFindings','RecommendationTargets'].map(name=>readFileSync(new URL(`${base}../${name}/${name}.jsx`,import.meta.url),'utf8'))].join('\n');}
+ if(!p.endsWith('/ConsolidatedDashboard.jsx'))return text;
+ const base=p.slice(0,p.lastIndexOf('/')+1);
+ return [text,...['SelectField','TotalsCard','TypeMetricBreakdown','OutsideRingTooltip','MovementDonut','CategoryCards','ComparisonChart','ResultSection','InventoryTypeDetailsDialog','AdditionalInventoryIndicators','BranchComparisonTable'].map(name=>readFileSync(new URL(`${base}../${name}/${name}.jsx`,import.meta.url),'utf8'))].join('\n');
+};
 const css=read('../src/styles/variables.css');
 const [light,dark]=css.split('[data-theme="dark"] {').map(s=>Object.fromEntries([...s.matchAll(/--color-([\w-]+):\s*(#[\da-f]{6});/gi)].map(m=>[m[1],m[2]])));
 const lum=hex=>[.2126,.7152,.0722].reduce((v,w,i)=>{const x=parseInt(hex.slice(1+i*2,3+i*2),16)/255;return v+w*(x<=.04045?x/12.92:((x+.055)/1.055)**2.4)},0);
@@ -17,8 +23,8 @@ check(contrast(dark['scroll-thumb'],dark['scroll-track'])>=3,'scrollbar');
 check(light['on-accent']===light['text-white'],'light text remains white');
 check(read('../src/components/UI/Icon/Icon.module.css').includes('background-color: currentColor;'),'semantic icons');
 const globals=read('../src/styles/globals.css');for(const token of ['color-scheme: dark','input::placeholder','select option','recharts-default-tooltip','recharts-legend-item-text','recharts-tooltip-cursor'])check(globals.includes(token),token);
-check(read('../src/components/Dashboard/ConsolidatedDashboard/InventoryRecommendations.module.css').includes(':global([data-theme="dark"]) .toggle'),'recommendations dark');
-check(read('../src/components/Dashboard/PotentialMatches/PotentialMatches.module.css').includes(':global([data-theme="dark"]) .score.medium'),'match status dark');
+check(read('../src/modules/inventory/components/Dashboard/InventoryRecommendations/InventoryRecommendations.module.css').includes(':global([data-theme="dark"]) .toggle'),'recommendations dark');
+check(read('../src/modules/inventory/components/Dashboard/PotentialMatches/PotentialMatches.module.css').includes(':global([data-theme="dark"]) .score.medium'),'match status dark');
 check(read('../index.html').includes('content="Batch13.41 Rev3"'),'build marker');
-check(!read('../src/components/Dashboard/ConsolidatedDashboard/ConsolidatedDashboard.jsx').includes('labels.chartHint'),'remove movement chart caption');
+check(!read('../src/modules/inventory/components/Dashboard/ConsolidatedDashboard/ConsolidatedDashboard.jsx').includes('labels.chartHint'),'remove movement chart caption');
 console.log(`Batch13.41 Rev3 dark theme token contrast and style checks: ${n}/${n} PASS`);

@@ -1,5 +1,6 @@
+import { scheduleRequest } from "../../services/scheduleRequest.js";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useLanguage } from "../../context/LanguageContext";
+import { useLanguage } from "../../context/useLanguage";
 import { hasPermission } from "../../services/permissionService";
 import BranchHeader from "../../components/Branches/BranchHeader/BranchHeader";
 import BranchStats from "../../components/Branches/BranchStats/BranchStats";
@@ -61,7 +62,7 @@ function Branches() {
   }, [t.loadError]);
 
   useEffect(() => {
-    loadBranches();
+    return scheduleRequest(loadBranches);
   }, [loadBranches]);
 
   const filteredBranches = useMemo(() => {
@@ -107,11 +108,9 @@ function Branches() {
     Math.ceil(totalItems / pageSize)
   );
 
-  useEffect(() => {
-    if (page > totalPages) {
-      setPage(totalPages);
-    }
-  }, [page, totalPages]);
+  if (page > totalPages) {
+    setPage(totalPages);
+  }
 
   const paginatedBranches = useMemo(() => {
     const start = (page - 1) * pageSize;

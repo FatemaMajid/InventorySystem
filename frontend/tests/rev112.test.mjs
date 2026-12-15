@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL(p,import.meta.url),'utf8');
-const dir='../../src/InventorySystem.Infrastructure/Reports/';
+const dir='../../src/InventorySystem.Infrastructure/Reports/Inventory/';
 const e=read(dir+'DashboardExecutiveReport.cs'),d=read(dir+'DashboardExportService.cs'),c=read(dir+'DashboardExecutiveVarianceChart.cs'),r=read(dir+'DashboardRecommendationsReport.cs'),x=read(dir+'ComparisonExportService.cs'),s=read('../../tools/ExecutivePdfSmoke/Program.cs');
 let n=0;const check=(condition,message)=>{assert.ok(condition,message);n++;};
 check(d.includes('value<0?"#F8D9D9":value>0?"#BCE9CD":null'),'Directional palette and neutral zero');
@@ -19,6 +19,6 @@ check(d.includes('SignedExcelFormat(Convert.ToDecimal(values[i],CultureInfo.Inva
 check(e.includes('audit?26:20')&&e.includes('audit?16:12'),'Larger audit numbers and labels');
 check(e.includes('t.Span(visible).FontSize(15).Bold()'),'Moderate notes');
 check(s.includes('Rev11.2 signed amount and highlight regression: 11/11 PASS'),'C# runtime test included');
-check(read('../../src/InventorySystem.Application/Features/InventorySessions/Queries/GetConsolidatedDashboard/InventoryAnalysisReport.cs').includes('S(-V(totals,"valueDecrease"))'),'Recommendations signed');
+check(read('../../src/InventorySystem.Application/Features/Inventory/InventorySessions/Queries/GetConsolidatedDashboard/InventoryAnalysisReport.cs').includes('S(-V(totals,"valueDecrease"))'),'Recommendations signed');
 check(x.includes('InventoryPdfLayout.SignedNumber(x.ValueDifference.Value)'),'Comparison details signed');
 console.log(`Rev11.2 signed differences and audit layout source checks: ${n}/${n} PASS`);

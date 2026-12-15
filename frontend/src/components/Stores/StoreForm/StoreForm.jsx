@@ -1,47 +1,29 @@
 import { realBranches } from "../../../services/locationOptions";
-import { useEffect, useState } from "react";
-import { useLanguage } from "../../../context/LanguageContext";
+import { useState } from "react";
+import { useLanguage } from "../../../context/useLanguage";
 import Icon from "../../UI/Icon/Icon";
 import styles from "./StoreForm.module.css";
+import { initialStoreForm } from "./initialStoreForm.js";
 
-const emptyForm = {
-  storeCode: "",
-  storeNameArabic: "",
-  storeNameEnglish: "",
-  branchCode: "",
-  isActive: true,
-};
+function StoreForm(props) {
+    if (!props.open) return null;
+    const initialForm = initialStoreForm(props.store);
+    const formKey = JSON.stringify([props.store?.id ?? null, initialForm]);
+    return <StoreFormFields key={formKey} {...props} initialForm={initialForm} />;
+}
 
-function StoreForm({
-  open,
+function StoreFormFields({
   store,
   branches = [],
   saving = false,
   error = "",
   onClose,
+  initialForm,
   onSubmit,
 }) {
   const { translations, direction } = useLanguage();
   const t = translations.stores;
-  const [form, setForm] = useState(emptyForm);
-
-  useEffect(() => {
-    if (!open) return;
-
-    setForm(
-      store
-        ? {
-            storeCode: store.storeCode ?? "",
-            storeNameArabic: store.storeNameArabic ?? "",
-            storeNameEnglish: store.storeNameEnglish ?? "",
-            branchCode: store.branchCode ?? "",
-            isActive: store.isActive !== false,
-          }
-        : emptyForm
-    );
-  }, [open, store]);
-
-  if (!open) return null;
+  const [form, setForm] = useState(initialForm);
 
   const update = (key, value) => setForm((current) => ({ ...current, [key]: value }));
 

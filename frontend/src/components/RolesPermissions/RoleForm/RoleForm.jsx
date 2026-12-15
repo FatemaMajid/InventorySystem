@@ -1,41 +1,29 @@
-import { useEffect, useState } from "react";
-import { useLanguage } from "../../../context/LanguageContext";
+import { useState } from "react";
+import { useLanguage } from "../../../context/useLanguage";
 import Icon from "../../UI/Icon/Icon";
 import styles from "./RoleForm.module.css";
+import { initialRoleForm } from "./initialRoleForm.js";
 
-function RoleForm({
-    open,
+function RoleForm(props) {
+    if (!props.open) return null;
+    const initialForm = initialRoleForm(props.role);
+    const formKey = JSON.stringify([props.role?.id ?? null, initialForm]);
+    return <RoleFormFields key={formKey} {...props} initialForm={initialForm} />;
+}
+
+function RoleFormFields({
     role,
     permissions = [],
     saving = false,
     error = "",
     onClose,
+    initialForm,
     onSubmit,
 }) {
     const { translations, direction } = useLanguage();
     const t = translations.rolesPermissions || {};
 
-    const [form, setForm] = useState({
-        name: "",
-        description: "",
-        permissionIds: [],
-    });
-
-    useEffect(() => {
-        if (!open) {
-            return;
-        }
-
-        setForm({
-            name: role?.name || "",
-            description: role?.description || "",
-            permissionIds: role?.permissionIds || [],
-        });
-    }, [open, role]);
-
-    if (!open) {
-        return null;
-    }
+    const [form, setForm] = useState(initialForm);
 
     const change = (field, value) => {
         setForm((previous) => ({

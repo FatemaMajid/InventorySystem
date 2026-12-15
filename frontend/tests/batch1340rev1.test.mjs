@@ -1,10 +1,16 @@
-import {groupWarehouseTotals,displayedResult} from '../src/components/Dashboard/ConsolidatedDashboard/combinedDashboardView.js';
+import {groupWarehouseTotals,displayedResult} from '../src/modules/inventory/components/Dashboard/ConsolidatedDashboard/combinedDashboardView.js';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-const read=p=>readFileSync(new URL(p,import.meta.url),'utf8');
-const dir='../src/components/Dashboard/ConsolidatedDashboard/';
-const ui=read(dir+'InventoryRecommendations.jsx'),css=read(dir+'InventoryRecommendations.module.css');
-const pdf=read('../../src/InventorySystem.Infrastructure/Reports/DashboardRecommendationsReport.cs'),model=read('../../src/InventorySystem.Application/Features/InventorySessions/Queries/GetConsolidatedDashboard/InventoryAnalysisReport.cs');
+const read=p=>{
+ const text=readFileSync(new URL(p,import.meta.url),'utf8');
+ if(p.endsWith('/InventoryRecommendations.jsx')){const base=p.slice(0,p.lastIndexOf('/')+1);return [text,...['RecommendationPlan','RecommendationFindings','RecommendationTargets'].map(name=>readFileSync(new URL(`${base}../${name}/${name}.jsx`,import.meta.url),'utf8'))].join('\n');}
+ if(!p.endsWith('/ConsolidatedDashboard.jsx'))return text;
+ const base=p.slice(0,p.lastIndexOf('/')+1);
+ return [text,...['SelectField','TotalsCard','TypeMetricBreakdown','OutsideRingTooltip','MovementDonut','CategoryCards','ComparisonChart','ResultSection','InventoryTypeDetailsDialog','AdditionalInventoryIndicators','BranchComparisonTable'].map(name=>readFileSync(new URL(`${base}../${name}/${name}.jsx`,import.meta.url),'utf8'))].join('\n');
+};
+const dir='../src/modules/inventory/components/Dashboard/ConsolidatedDashboard/';
+const ui=read(dir+'../InventoryRecommendations/InventoryRecommendations.jsx'),css=read(dir+'../InventoryRecommendations/InventoryRecommendations.module.css');
+const pdf=read('../../src/InventorySystem.Infrastructure/Reports/Inventory/DashboardRecommendationsReport.cs'),model=read('../../src/InventorySystem.Application/Features/Inventory/InventorySessions/Queries/GetConsolidatedDashboard/InventoryAnalysisReport.cs');
 let n=0;const check=(x,msg)=>{assert.ok(x,msg);n++;};
 check(ui.includes('useState(false)'),'Collapsed initially');
 check(ui.includes('aria-expanded={expanded}'),'Accessible state');
@@ -18,7 +24,7 @@ check(ui.includes('View analysis and recommendations')&&ui.includes('Hide detail
 check(ui.includes('active.decisions')&&ui.includes('tabs.map(s=>')&&ui.includes('doc.note'),'Preserve actions and management decisions');
 check(css.includes('.body[hidden]{display:none}'),'Hide collapsed body');
 check(css.includes('.toggle:focus-visible')&&css.includes('@media(max-width:600px){.headerRow'),'Focus and mobile');
-check(read('../src/screens/Dashboard/Dashboard.jsx').includes('<InventoryRecommendations'),'Shared single dashboard');
+check(read('../src/modules/inventory/screens/Dashboard/Dashboard.jsx').includes('<InventoryRecommendations'),'Shared single dashboard');
 check(read(dir+'ConsolidatedDashboard.jsx').includes('<InventoryRecommendations result={result}/>')&&read(dir+'ConsolidatedDashboard.jsx').includes('displayedResult(results,combinedAnalysis,selectedTypes)'),'Shared consolidated dashboard');
 check(read('../index.html').includes('content="Batch13.41 Rev3"'),'Build version');
 check(!ui.includes('doc.scope')&&!ui.includes('contextLabel')&&!ui.includes('scopeName'),'No redundant scope caption');
@@ -34,7 +40,7 @@ check(model.includes('if(n>0)indicatorRows.Add')&&model.includes('L("التوص�
 check(model.includes('"دليل الإنجاز"')&&model.includes('"الجهة المقترحة"'),'Action ownership and completion evidence');
 check(model.includes('"summary","status","types","branches","warehouses","indicators","improvements","plan","targets"'),'Reference order');
 check(ui.includes('analysisPresentation(doc,ar)')&&!ui.includes('<table'),'Compact shared UI without repeated result tables');
-const dashboard=read(dir+'ConsolidatedDashboard.jsx'),compare=read(dir+'TypeComparison.jsx');
+const dashboard=read(dir+'ConsolidatedDashboard.jsx'),compare=read(dir+'../TypeComparison/TypeComparison.jsx');
 check((dashboard.match(/<ResultSection\b/g)||[]).length===1,'One set of dashboard sections');
 check((dashboard.match(/<InventoryRecommendations\b/g)||[]).length===1,'One shared analysis');
 check(dashboard.includes('consolidatedScope(year,selectedType,branch,store)')&&dashboard.includes('setDetailCard(card)'),'No misleading single-type drilldown for combined cards');

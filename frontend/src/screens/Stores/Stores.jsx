@@ -1,5 +1,6 @@
+import { scheduleRequest } from "../../services/scheduleRequest.js";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useLanguage } from "../../context/LanguageContext";
+import { useLanguage } from "../../context/useLanguage";
 import { hasPermission } from "../../services/permissionService";
 import StoreHeader from "../../components/Stores/StoreHeader/StoreHeader";
 import StoreStats from "../../components/Stores/StoreStats/StoreStats";
@@ -53,7 +54,7 @@ function Stores() {
   }, [t.loadError]);
 
   useEffect(() => {
-    loadData();
+    return scheduleRequest(loadData);
   }, [loadData]);
 
   const filteredStores = useMemo(() => {
@@ -97,9 +98,9 @@ function Stores() {
     return filteredStores.slice(start, start + pageSize);
   }, [filteredStores, currentPage, pageSize]);
 
-  useEffect(() => {
-    if (currentPage > totalPages) setCurrentPage(totalPages);
-  }, [currentPage, totalPages]);
+  if (currentPage > totalPages) {
+    setCurrentPage(totalPages);
+  }
 
   const handleFiltersChange = (nextFilters) => {
     setFilters((current) => ({ ...current, ...nextFilters }));

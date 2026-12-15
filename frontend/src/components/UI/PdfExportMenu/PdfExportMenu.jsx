@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useLanguage } from "../../../context/LanguageContext";
+import { useLanguage } from "../../../context/useLanguage";
 import Icon from "../Icon/Icon";
 import styles from "./PdfExportMenu.module.css";
 

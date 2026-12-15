@@ -1,0 +1,124 @@
+.filteredTotals {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  margin: 12px 0;
+  color: var(--color-text-primary);
+  min-width: 0;
+}
+
+.totalsHeading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+
+.totalsHeading>span {
+  color: var(--color-text-secondary);
+}
+
+.totalsHeading b {
+  color: var(--color-text-primary);
+  font-size: 15px;
+}
+
+.totalsGrid {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 10px;
+}
+
+.totalGroup {
+  background: var(--color-surface-secondary);
+  border: 1px solid var(--color-border-light);
+  border-radius: 8px;
+  padding: 9px 12px;
+  min-width: 0;
+}
+
+.totalMetric {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 5px;
+  min-width: 0;
+  width: 100%;
+}
+
+.totalMetric+.totalMetric {
+  border-top: 1px solid var(--color-border-light);
+  margin-top: 7px;
+  padding-top: 7px;
+}
+
+.totalMetric span {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+}
+
+.totalMetric strong {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+  text-align: center;
+}
+
+@media(max-width:600px) {
+
+.totalsGrid {
+  grid-template-columns: 1fr;
+}
+}
+
+@media(max-width:600px) {
+
+.totalMetric {
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+}
+
+.filteredTotals .totalMetric strong {
+  text-align: center;
+  width: 100%;
+}
+
+.filteredTotals .totalMetric span {
+  text-align: center;
+  width: 100%;
+}
+
+.totalsGrid {
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  align-items: stretch;
+}
+
+.totalGroup {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+@media(max-width:1000px) {
+
+.totalsGrid {
+  grid-template-columns: repeat(2,minmax(0,1fr));
+}
+}
+
+@media(max-width:480px) {
+
+.totalsGrid {
+  grid-template-columns: 1fr;
+}
+}

@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { useLanguage } from "../../../context/LanguageContext";
+import { useLanguage } from "../../../context/useLanguage";
 import Icon from "../Icon/Icon";
 import { nextSelection } from "./selection.js";
 import styles from "./BranchMultiSelect.module.css";

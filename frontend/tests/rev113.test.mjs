@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-const s=readFileSync(new URL('../../src/InventorySystem.Infrastructure/Reports/DashboardExecutiveReport.cs',import.meta.url),'utf8');
+const s=readFileSync(new URL('../../src/InventorySystem.Infrastructure/Reports/Inventory/DashboardExecutiveReport.cs',import.meta.url),'utf8');
 let n=0;const check=(v)=>{assert.ok(v);n++;};
 check(s.includes('Width(555).Height(48)'));
 check(s.includes('ConstantItem(645).Height(37)'));

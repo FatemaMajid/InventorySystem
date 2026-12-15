@@ -1,9 +1,15 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-const read=p=>readFileSync(new URL(p,import.meta.url),'utf8');
-const base='../../src/InventorySystem.Application/Features/InventorySessions/Queries/';
+const read=p=>{
+ const text=readFileSync(new URL(p,import.meta.url),'utf8');
+ if(p.endsWith('/InventoryRecommendations.jsx')){const base=p.slice(0,p.lastIndexOf('/')+1);return [text,...['RecommendationPlan','RecommendationFindings','RecommendationTargets'].map(name=>readFileSync(new URL(`${base}../${name}/${name}.jsx`,import.meta.url),'utf8'))].join('\n');}
+ if(!p.endsWith('/ConsolidatedDashboard.jsx'))return text;
+ const base=p.slice(0,p.lastIndexOf('/')+1);
+ return [text,...['SelectField','TotalsCard','TypeMetricBreakdown','OutsideRingTooltip','MovementDonut','CategoryCards','ComparisonChart','ResultSection','InventoryTypeDetailsDialog','AdditionalInventoryIndicators','BranchComparisonTable'].map(name=>readFileSync(new URL(`${base}../${name}/${name}.jsx`,import.meta.url),'utf8'))].join('\n');
+};
+const base='../../src/InventorySystem.Application/Features/Inventory/InventorySessions/Queries/';
 const model=read(base+'GetConsolidatedDashboard/InventoryAnalysisReport.cs'), handler=read(base+'GetConsolidatedDashboard/GetConsolidatedDashboardQuery.cs'), single=read(base+'GetInventoryDashboard/GetInventoryDashboardQueryHandler.cs');
-const pdf=read('../../src/InventorySystem.Infrastructure/Reports/DashboardRecommendationsReport.cs'),ui=read('../src/components/Dashboard/ConsolidatedDashboard/InventoryRecommendations.jsx'),dashboard=read('../src/components/Dashboard/ConsolidatedDashboard/ConsolidatedDashboard.jsx');
+const pdf=read('../../src/InventorySystem.Infrastructure/Reports/Inventory/DashboardRecommendationsReport.cs'),ui=read('../src/modules/inventory/components/Dashboard/InventoryRecommendations/InventoryRecommendations.jsx'),dashboard=read('../src/modules/inventory/components/Dashboard/ConsolidatedDashboard/ConsolidatedDashboard.jsx');
 let n=0;const check=(x,msg)=>{assert.ok(x,msg);n++;};
 for(const key of ['summary','status','branches','warehouses','indicators','improvements','plan','targets'])check(model.includes(`Add("${key}"`),key);
 check(model.includes('grossRate>=25m')&&model.includes('grossRate>=10m'),'Proposed priority rules');

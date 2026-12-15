@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import { scheduleRequest } from '../src/services/scheduleRequest.js';
+import { setTimeout as wait } from 'node:timers/promises';
+let starts = 0;
+const cancel = scheduleRequest(() => starts++);
+assert.equal(starts, 0);
+cancel();
+await wait(20);
+assert.equal(starts, 0);
+scheduleRequest(() => starts++);
+await wait(20);
+assert.equal(starts, 1);
+const discard = scheduleRequest(() => starts++);
+discard();
+scheduleRequest(() => starts++);
+await wait(20);
+assert.equal(starts, 2);
+console.log('Stage03C scheduler: 4 assertions PASS');

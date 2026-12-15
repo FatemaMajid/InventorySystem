@@ -1,35 +1,31 @@
 import { useEffect, useState } from "react";
-import { useLanguage } from "../../../context/LanguageContext";
+import { useLanguage } from "../../../context/useLanguage";
 import auditLogService from "../../../services/auditLogService";
 import Icon from "../../UI/Icon/Icon";
 import styles from "./AuditLogDetails.module.css";
 
 const AuditLogDetails = ({ log, onClose }) => {
     const { language, translations, formatDateTime } = useLanguage();
-    const [details, setDetails] = useState(log);
-    const [loading, setLoading] = useState(false);
+    const [loaded, setLoaded] = useState(null);
+    const current = loaded?.log === log ? loaded : null;
+    const details = log?.id ? current?.details ?? log : null;
+    const loading = Boolean(log?.id && !current);
 
     useEffect(() => {
-        if (!log?.id) {
-            setDetails(null);
-            return;
-        }
+        if (!log?.id) return;
+        let active = true;
 
-        const loadDetails = async () => {
-            setLoading(true);
-
-            try {
-                const response = await auditLogService.getById(log.id);
-                setDetails(response?.data ?? response ?? log);
-            } catch (error) {
+        auditLogService.getById(log.id)
+            .then(response => {
+                if (active) setLoaded({ log, details: response?.data ?? response ?? log });
+            })
+            .catch(error => {
+                if (!active) return;
                 console.error("Failed to load audit log details:", error);
-                setDetails(log);
-            } finally {
-                setLoading(false);
-            }
-        };
+                setLoaded({ log, details: log });
+            });
 
-        loadDetails();
+        return () => { active = false; };
     }, [log]);
 
     if (!log) {
