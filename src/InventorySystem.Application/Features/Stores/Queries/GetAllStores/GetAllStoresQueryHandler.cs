@@ -1,4 +1,4 @@
-using AutoMapper;
+using InventorySystem.Application.Features.Stores.Mappings;
 using InventorySystem.Application.Common.Interfaces;
 using InventorySystem.Application.DTOs.Store;
 using MediatR;
@@ -13,14 +13,11 @@ public class GetAllStoresQueryHandler
     : IRequestHandler<GetAllStoresQuery, List<StoreDto>>
 {
     private readonly IApplicationDbContext _context;
-    private readonly IMapper _mapper;
 
     public GetAllStoresQueryHandler(
-        IApplicationDbContext context,
-        IMapper mapper)
+        IApplicationDbContext context)
     {
         _context = context;
-        _mapper = mapper;
     }
 
     public async Task<List<StoreDto>> Handle(
@@ -31,6 +28,6 @@ public class GetAllStoresQueryHandler
             .AsNoTracking()
             .ToListAsync(cancellationToken);
 
-        return _mapper.Map<List<StoreDto>>(stores);
+        return stores.Select(StoreMapper.ToDto).ToList();
     }
 }

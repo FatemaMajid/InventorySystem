@@ -110,15 +110,12 @@ public sealed class LoginHandler
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToList();
 
-        var token =
+        var (token, expiresAt) =
             _jwtService.GenerateToken(
                 user.Id,
                 user.Username,
                 roles,
                 permissions);
-
-        var expiresAt =
-            DateTime.UtcNow.AddHours(8);
 
         await _auditLogService.LogAsync(
             action: "Login",

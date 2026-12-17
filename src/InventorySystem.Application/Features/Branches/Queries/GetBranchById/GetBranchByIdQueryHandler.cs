@@ -7,7 +7,7 @@
 // Author       : Fatema Majid
 // ============================================================
 
-using AutoMapper;
+using InventorySystem.Application.Features.Branches.Mappings;
 using InventorySystem.Application.Common.Interfaces;
 using InventorySystem.Application.DTOs.Branch;
 using MediatR;
@@ -22,17 +22,14 @@ public class GetBranchByIdQueryHandler
     : IRequestHandler<GetBranchByIdQuery, BranchDto>
 {
     private readonly IApplicationDbContext _context;
-    private readonly IMapper _mapper;
 
     /// <summary>
     /// Initializes the handler with the required dependencies.
     /// </summary>
     public GetBranchByIdQueryHandler(
-        IApplicationDbContext context,
-        IMapper mapper)
+        IApplicationDbContext context)
     {
         _context = context;
-        _mapper = mapper;
     }
 
     /// <summary>
@@ -54,6 +51,6 @@ public class GetBranchByIdQueryHandler
             return null!;
 
         // Map the entity to a DTO before returning it.
-        return _mapper.Map<BranchDto>(branch);
+        return BranchMapper.ToDto(branch);
     }
 }

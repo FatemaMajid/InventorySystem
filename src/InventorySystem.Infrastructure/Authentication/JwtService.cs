@@ -17,7 +17,7 @@ public sealed class JwtService
         _configuration = configuration;
     }
 
-    public string GenerateToken(
+    public (string Token, DateTime ExpiresAt) GenerateToken(
         int userId,
         string username,
         IEnumerable<string> roles,
@@ -40,12 +40,15 @@ public sealed class JwtService
             _configuration["Jwt:Audience"]
             ?? "InventorySystem.Frontend";
 
+        const int maxLifetimeHours = 6;
+
         var expiresInHours =
             int.TryParse(
                 _configuration["Jwt:ExpiresInHours"],
                 out var hours)
-                ? hours
-                : 8;
+                && hours > 0
+                ? Math.Min(hours, maxLifetimeHours)
+                : maxLifetimeHours;
 
         var claims =
             new List<Claim>
@@ -101,7 +104,6 @@ public sealed class JwtService
                     expiresInHours),
                 signingCredentials: credentials);
 
-        return new JwtSecurityTokenHandler()
-            .WriteToken(token);
+        return (new JwtSecurityTokenHandler().WriteToken(token),token.ValidTo);
     }
 }

@@ -2,7 +2,6 @@ using System.Globalization;
 using System.Text;
 using System.Threading.RateLimiting;
 using Microsoft.OpenApi;
-using AutoMapper;
 using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.RateLimiting;
@@ -89,12 +88,6 @@ builder.Services.AddTransient(
     typeof(IPipelineBehavior<,>),
     typeof(ValidationBehavior<,>));
 
-// =====================================================
-// AutoMapper
-// =====================================================
-
-builder.Services.AddAutoMapper(
-    typeof(GetAllBranchesQuery).Assembly);
 
 // =====================================================
 // Authentication Services
@@ -167,12 +160,8 @@ builder.Services
                 ValidateIssuerSigningKey = true,
                 ValidIssuer = jwtIssuer,
                 ValidAudience = jwtAudience,
-                IssuerSigningKey =
-                    new SymmetricSecurityKey(
-                        Encoding.UTF8.GetBytes(
-                            jwtSecret)),
-                ClockSkew =
-                    TimeSpan.FromMinutes(1)
+                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret)),
+                ClockSkew = TimeSpan.Zero
             };
     });
 

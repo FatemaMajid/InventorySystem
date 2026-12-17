@@ -7,7 +7,7 @@
 // ============================================================
 
 using System.Text.Json;
-using AutoMapper;
+using InventorySystem.Application.Features.Branches.Mappings;
 using InventorySystem.Application.Common.Interfaces;
 using InventorySystem.Domain.Entities;
 using MediatR;
@@ -24,7 +24,6 @@ public class CreateBranchCommandHandler
     #region Fields
 
     private readonly IApplicationDbContext _context;
-    private readonly IMapper _mapper;
     private readonly IAuditLogService _auditLogService;
 
     #endregion
@@ -36,11 +35,9 @@ public class CreateBranchCommandHandler
     /// </summary>
     public CreateBranchCommandHandler(
         IApplicationDbContext context,
-        IMapper mapper,
         IAuditLogService auditLogService)
     {
         _context = context;
-        _mapper = mapper;
         _auditLogService = auditLogService;
     }
 
@@ -64,7 +61,7 @@ public class CreateBranchCommandHandler
         CreateBranchCommand request,
         CancellationToken cancellationToken)
     {
-        var branch = _mapper.Map<Branch>(request.Branch);
+        var branch = BranchMapper.ToEntity(request.Branch);
 
         _context.Branches.Add(branch);
 

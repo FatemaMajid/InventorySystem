@@ -8,7 +8,7 @@
 // ============================================================
 
 using System.Text.Json;
-using AutoMapper;
+using InventorySystem.Application.Features.Branches.Mappings;
 using InventorySystem.Application.Common.Interfaces;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -22,7 +22,6 @@ public class UpdateBranchCommandHandler
     : IRequestHandler<UpdateBranchCommand, bool>
 {
     private readonly IApplicationDbContext _context;
-    private readonly IMapper _mapper;
     private readonly IAuditLogService _auditLogService;
 
     /// <summary>
@@ -30,11 +29,9 @@ public class UpdateBranchCommandHandler
     /// </summary>
     public UpdateBranchCommandHandler(
         IApplicationDbContext context,
-        IMapper mapper,
         IAuditLogService auditLogService)
     {
         _context = context;
-        _mapper = mapper;
         _auditLogService = auditLogService;
     }
 
@@ -53,7 +50,7 @@ public class UpdateBranchCommandHandler
         if (branch == null)
             return false;
 
-        _mapper.Map(request.Branch, branch);
+        BranchMapper.ApplyUpdate(branch, request.Branch);
 
         await _context.SaveChangesAsync(cancellationToken);
 

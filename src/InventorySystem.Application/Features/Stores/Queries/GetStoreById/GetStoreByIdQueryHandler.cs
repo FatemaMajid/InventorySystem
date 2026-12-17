@@ -1,4 +1,4 @@
-using AutoMapper;
+using InventorySystem.Application.Features.Stores.Mappings;
 using InventorySystem.Application.Common.Interfaces;
 using InventorySystem.Application.DTOs.Store;
 using MediatR;
@@ -13,14 +13,11 @@ public class GetStoreByIdQueryHandler
     : IRequestHandler<GetStoreByIdQuery, StoreDto>
 {
     private readonly IApplicationDbContext _context;
-    private readonly IMapper _mapper;
 
     public GetStoreByIdQueryHandler(
-        IApplicationDbContext context,
-        IMapper mapper)
+        IApplicationDbContext context)
     {
         _context = context;
-        _mapper = mapper;
     }
 
     public async Task<StoreDto> Handle(
@@ -39,6 +36,6 @@ public class GetStoreByIdQueryHandler
             return null!;
 
         // Map the entity to the DTO.
-        return _mapper.Map<StoreDto>(store);
+        return StoreMapper.ToDto(store);
     }
 }

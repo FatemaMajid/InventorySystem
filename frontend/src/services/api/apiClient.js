@@ -1,4 +1,5 @@
 import API_BASE_URL from "./apiConfig";
+import { getToken, logoutIfCurrentToken } from "../authSession";
 
 async function parseResponse(response, responseType = "auto") {
   if (response.ok && responseType === "blob") {
@@ -26,7 +27,7 @@ async function request(endpoint, options = {}) {
   } = options;
 
   const isFormData = body instanceof FormData;
-  const token = localStorage.getItem("inventory_token");
+  const token = getToken();
 
   const requestHeaders = {
     "Accept-Language": localStorage.getItem("language") === "en" ? "en" : "ar",
@@ -54,12 +55,11 @@ async function request(endpoint, options = {}) {
     }
   );
 
-  const data = await parseResponse(response, responseType);
-
-  if (response.status === 401) {
-    localStorage.removeItem("inventory_token");
-    localStorage.removeItem("inventory_user");
+    if (response.status === 401) {
+    logoutIfCurrentToken(token);
   }
+
+    const data = await parseResponse(response, responseType);
 
   if (!response.ok) {
     let message =

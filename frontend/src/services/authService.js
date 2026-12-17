@@ -1,7 +1,12 @@
 import apiClient from "./api/apiClient";
+import { saveSession } from "./authSession";
 
-const TOKEN_KEY = "inventory_token";
-const USER_KEY = "inventory_user";
+export {
+    getToken,
+    getCurrentUser,
+    isAuthenticated,
+    logout,
+} from "./authSession";
 
 export async function login(username, password) {
     const response = await apiClient.post("/api/Auth/login", {
@@ -25,62 +30,11 @@ export async function login(username, password) {
         expiresAt: response?.expiresAt ?? null,
     };
 
-    localStorage.setItem(TOKEN_KEY, token);
-    localStorage.setItem(USER_KEY, JSON.stringify(user));
+    saveSession(token, user);
 
     return {
         ...response,
         token,
         user,
     };
-}
-
-export function logout() {
-    localStorage.removeItem(TOKEN_KEY);
-    localStorage.removeItem(USER_KEY);
-}
-
-export function getToken() {
-    return localStorage.getItem(TOKEN_KEY);
-}
-
-export function getCurrentUser() {
-    const storedUser = localStorage.getItem(USER_KEY);
-
-    if (!storedUser) {
-        return null;
-    }
-
-    try {
-        const user = JSON.parse(storedUser);
-
-        if (user?.expiresAt) {
-            const expiresAt = new Date(user.expiresAt).getTime();
-
-            if (
-                !Number.isNaN(expiresAt) &&
-                expiresAt <= Date.now()
-            ) {
-                logout();
-                return null;
-            }
-        }
-
-        return user;
-    } catch {
-        logout();
-        return null;
-    }
-}
-
-export function isAuthenticated() {
-    const token = getToken();
-
-    if (!token) {
-        return false;
-    }
-
-    const user = getCurrentUser();
-
-    return Boolean(user);
 }

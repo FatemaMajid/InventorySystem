@@ -1,13 +1,18 @@
+import { getToken, logoutIfCurrentToken } from "../../../services/authSession";
 import { comparisonSort } from "./comparisonSort";
 import API_BASE_URL from "../../../services/api/apiConfig";
 import { reportFileName } from "./reportFileName.js";
 
 export async function downloadReport(endpoint, extension = "") {
-  const token = localStorage.getItem("inventory_token");
+  const token = getToken();
 
   const response = await fetch(`${API_BASE_URL}${endpoint}`, {
     headers: { "Accept-Language": localStorage.getItem("language") === "en" ? "en" : "ar", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
   });
+
+  if (response.status === 401) {
+    logoutIfCurrentToken(token);
+  }
 
   if (!response.ok) {
     const data = await response.json().catch(() => null);

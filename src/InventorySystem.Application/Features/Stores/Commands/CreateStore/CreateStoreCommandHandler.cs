@@ -1,5 +1,5 @@
 using System.Text.Json;
-using AutoMapper;
+using InventorySystem.Application.Features.Stores.Mappings;
 using InventorySystem.Application.Common.Interfaces;
 using InventorySystem.Domain.Entities;
 using MediatR;
@@ -11,16 +11,13 @@ public class CreateStoreCommandHandler
     : IRequestHandler<CreateStoreCommand, int>
 {
     private readonly IApplicationDbContext _context;
-    private readonly IMapper _mapper;
     private readonly IAuditLogService _auditLogService;
 
     public CreateStoreCommandHandler(
         IApplicationDbContext context,
-        IMapper mapper,
         IAuditLogService auditLogService)
     {
         _context = context;
-        _mapper = mapper;
         _auditLogService = auditLogService;
     }
 
@@ -36,7 +33,7 @@ public class CreateStoreCommandHandler
         if (!branchExists)
             throw new KeyNotFoundException("Branch not found.");
 
-        var store = _mapper.Map<Store>(request.Store);
+        var store = StoreMapper.ToEntity(request.Store);
 
         _context.Stores.Add(store);
 

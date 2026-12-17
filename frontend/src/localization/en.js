@@ -341,7 +341,7 @@ const en = {
       filters: "Filters",
       clear: "Clear",
       status: "Status",
-      search: "Search by item code or either name",
+      search: "Search by item code or either name1, name2",
       holder: "search...",
       quantitySort: "Quantity difference",
       sortDecrease: "Quantity decrease magnitude",

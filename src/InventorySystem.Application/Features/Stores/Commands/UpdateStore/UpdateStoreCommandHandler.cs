@@ -1,5 +1,5 @@
 using System.Text.Json;
-using AutoMapper;
+using InventorySystem.Application.Features.Stores.Mappings;
 using InventorySystem.Application.Common.Interfaces;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -10,16 +10,13 @@ public class UpdateStoreCommandHandler
     : IRequestHandler<UpdateStoreCommand, bool>
 {
     private readonly IApplicationDbContext _context;
-    private readonly IMapper _mapper;
     private readonly IAuditLogService _auditLogService;
 
     public UpdateStoreCommandHandler(
         IApplicationDbContext context,
-        IMapper mapper,
         IAuditLogService auditLogService)
     {
         _context = context;
-        _mapper = mapper;
         _auditLogService = auditLogService;
     }
 
@@ -43,7 +40,7 @@ public class UpdateStoreCommandHandler
         if (!branchExists)
             throw new KeyNotFoundException("Branch not found.");
 
-        _mapper.Map(request.Store, store);
+        StoreMapper.ApplyUpdate(store, request.Store);
 
         await _context.SaveChangesAsync(cancellationToken);
 
