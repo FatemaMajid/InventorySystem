@@ -1,0 +1,179 @@
+/* Individual and consolidated reports use the same grid. */
+.wrapper {
+  --report-grid-control: 44px;
+  --review-toggle-height: 38px;
+  container-type: inline-size;
+  min-width: 0;
+  margin-block-end: var(--space-5);
+  padding: clamp(12px, 1.4vw, 20px);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: end;
+  gap: 14px 12px;
+}
+
+/* Place the three independent catalog menus on the same tracks as the sort control. */
+.fields > div:not(.field) {
+  display: contents;
+}
+
+.field,
+.fields > div:not(.field) > div > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 6px;
+}
+
+.field:has(.search) {
+  grid-column: span 2;
+}
+
+.fieldLabel,
+.fields > div:not(.field) > div > div > span {
+  font-size: 13px;
+  line-height: 1.5;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.search,
+.fields select,
+.fields details > summary,
+.sortDirection {
+  min-width: 0;
+  width: 100%;
+  height: var(--report-grid-control);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  padding-inline: 12px;
+  color: var(--color-text-primary);
+  background: var(--color-background);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.search input[type="search"] {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  font: inherit;
+  outline: none;
+}
+
+.search input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.fields select {
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.fields details > summary > :last-child {
+  transform: scale(.75);
+}
+
+.fields details[open] > summary > :last-child {
+  transform: rotate(180deg) scale(.75);
+}
+
+.fields details > div {
+  z-index: 90;
+  top: calc(100% + 5px);
+  width: 100%;
+  max-width: 100%;
+  max-height: min(300px, 55vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.fields details label:has(input:checked) {
+  background: var(--color-primary-soft);
+}
+
+.sortControls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--report-grid-control);
+  gap: 7px;
+}
+
+.sortDirection {
+  padding: 0;
+  font-size: 21px;
+  font-weight: 600;
+  color: var(--color-primary-dark);
+  background: var(--color-primary-soft);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border-light);
+}
+
+.clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--review-toggle-height);
+  padding-inline: 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.sortDirection:hover,
+.clear:hover,
+.fields select:hover,
+.fields summary:hover {
+  border-color: var(--color-primary);
+}
+
+.search:focus-within,
+.fields select:focus-visible,
+.fields summary:focus-visible,
+.wrapper button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+@container (max-width: 930px) {
+  .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@container (max-width: 465px) {
+  .fields { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .field:has(.search) { grid-column: auto; }
+  .actions > button { flex: 1 0 auto; }
+}
+
+@media print {
+  .wrapper { display: none; }
+}

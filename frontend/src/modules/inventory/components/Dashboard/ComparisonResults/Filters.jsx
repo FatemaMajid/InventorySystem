@@ -1,3 +1,5 @@
+import ClassificationReviewToggle from "../../ClassificationReviewToggle/ClassificationReviewToggle";
+import MerchandiseTypeSelect from "../../MerchandiseTypeSelect/MerchandiseTypeSelect";
 import { useLanguage } from "../../../../../context/useLanguage";
 import Icon from "../../../../../components/UI/Icon/Icon";
 import styles from "./Filters.module.css";
@@ -39,13 +41,15 @@ const Filters = ({
                     <span>{t.filters}</span>
                 </div>
 
-                <button
-                    type="button"
-                    className={styles.clear}
-                    onClick={onClear}
-                >
-                    {t.clear}
-                </button>
+                <div className={styles.headerActions}>
+                    <ClassificationReviewToggle
+                        value={filters.reviewOnly}
+                        onChange={value => onChange("reviewOnly", value)}
+                    />
+                    <button type="button" className={styles.clear} onClick={onClear}>
+                        {t.clear}
+                    </button>
+                </div>
             </div>
 
             {/* STATUS */}
@@ -68,6 +72,11 @@ const Filters = ({
                         </option>
                     ))}
                 </select>
+            </div>
+
+            <div className={styles.field}>
+                <label>{t.merchandiseType}</label>
+                <MerchandiseTypeSelect value={filters.merchandiseType} onChange={value => onChange("merchandiseType", value)} />
             </div>
 
             {/* SEARCH */}

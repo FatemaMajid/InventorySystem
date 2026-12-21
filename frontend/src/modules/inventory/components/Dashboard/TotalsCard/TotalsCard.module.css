@@ -72,6 +72,15 @@
   text-align: center;
 }
 
+.difference {
+  background: var(--color-surface);
+  border-radius: var(--radius-sm);
+}
+
+.difference strong {
+  font-weight: var(--font-weight-bold);
+}
+
 @media(max-width:600px) {
 
 .totalsGrid {

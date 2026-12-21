@@ -15,7 +15,10 @@ public record GetInventoryComparisonQuery(
     int PageSize = 20,
     string SortBy = "ItemCode",
     bool Descending = false,
-    bool PairView = false
+    bool PairView = false,
+    string? MerchandiseType = null,
+    bool ReviewOnly = false,
+    string? CatalogSelection = null
 ) : IRequest<GetInventoryComparisonResponse>{
     public GetConsolidatedDashboardQuery? Scope { get; init; }
     public string Language { get; init; } = "ar";

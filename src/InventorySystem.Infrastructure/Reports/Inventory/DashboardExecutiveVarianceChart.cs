@@ -19,7 +19,7 @@ public sealed partial class DashboardExportService
         decimal Read(JsonElement t,string key)=>t.GetProperty(key).GetDecimal();
         string F(double x)=>x.ToString("0.####",CultureInfo.InvariantCulture);
         // Wider canvas and label bands use the previously empty side space.
-        float width=availableWidth,height=320,labelWidth=width*.36f;
+        float width=availableWidth,height=326,labelWidth=width*.36f;
         double cx=width/2d,cy=height/2d,outer=78,inner=56,thickness=22,edge=outer+thickness/2,route=Math.Min(98,width*.135);
         const double tau=2*Math.PI;
         const string increaseBorder="#B18424",decreaseBorder="#4776B2";
@@ -50,7 +50,7 @@ public sealed partial class DashboardExportService
         Direction(false,"valueDecrease",reds,fractionUp,losses);
         var slices=gains.Concat(losses).Where(x=>x.Value>0).ToArray();
         var labels=new List<ExecutiveCallout>();
-        var pitch=Math.Min(38d,278d/Math.Max(1,source.Length));
+        var pitch=Math.Min(38d,284d/Math.Max(1,source.Length));
         var h=Math.Max(4d,Math.Min(35d,pitch-1.2d));
         for(var i=0;i<source.Length;i++){
             var y=cy+(i-(source.Length-1)/2d)*pitch;
@@ -125,19 +125,19 @@ public sealed partial class DashboardExportService
                 foreach(var label in labels){
                     var slice=label.Slice;var x=label.Right?width-labelWidth:0;var bandHeight=(float)label.Height;
                     var amount=DirectionalAmount(slice.Value,slice.Increase?1:-1);
-                    var percent=sum>0?"("+P(100m*slice.Value/sum)+")":"";
-                    // Numeric-first typography: three independent slots with the same Cairo Bold face.
-                    // One line for every location count; no two-line numeric shrink.
+                    var percent = sum > 0 ? P(100m * slice.Value / sum) : "";
+                    // Give branch names a larger independent slot, without placing
+                    // amounts or percentages on another line.
                     const float inset=2, gap=2;
-                    var nameWidth=labelWidth*.29f;
-                    var valueWidth=labelWidth*.48f;
+                    var nameWidth=labelWidth*.40f;
+                    var valueWidth=labelWidth*.42f - 10f;
                     var percentWidth=labelWidth-2*inset-2*gap-nameWidth-valueWidth;
                     var textHeight=bandHeight-1.2f;
-                    var nameHeight=Math.Min(textHeight,22f);
+                    var nameHeight=Math.Min(textHeight,27f);
                     var numberHeight=Math.Min(textHeight,27f);
-                    var nameFont=source.Length<=8?12f:10f;
+                    var nameFont=source.Length<=8?16f:14f;
                     var amountFont=source.Length<=8?17f:15f;
-                    var percentFont=source.Length<=8?16f:14f;
+                    var percentFont=source.Length<=8?15f:13f;
                     IContainer TextBox(float left,float w,float h)=>layers.Layer().AlignLeft().AlignTop()
                         .PaddingLeft(left).PaddingTop((float)label.Y-h/2).Width(w).Height(h)
                         .ScaleToFit().AlignCenter().AlignMiddle();
@@ -147,9 +147,23 @@ public sealed partial class DashboardExportService
                     var name=TextBox(nameX,nameWidth,nameHeight);
                     if(ar)name=name.ContentFromRightToLeft();
                     name.Text(slice.Name).FontFamily(InventoryPdfLayout.Font,"DejaVu Sans").FontSize(nameFont).Bold().FontColor(Colors.Black);
-                    void ValueLine(string text,float left,float w,float font)=>TextBox(left,w,numberHeight)
-                        .ContentFromLeftToRight().AlignCenter().AlignMiddle().Text(text)
-                        .FontFamily(InventoryPdfLayout.Font,"DejaVu Sans").FontSize(font).Bold().FontColor(Colors.Black);
+                    void ValueLine(string text, float left, float w, float font)
+                    {
+                        if (string.IsNullOrEmpty(text))
+                            return;
+
+                        // Fit the complete numeric label in its own single-line slot.
+                        var isPercent = text.EndsWith("%", StringComparison.Ordinal);
+                        var units = text.Sum(ch => char.IsDigit(ch) ? .62f : ch == '%' ? 1f : .36f);
+                        font = Math.Min(font, (w - 2f) / units);
+                        var lineHeight = Math.Min(numberHeight, font * 1.5f);
+                        if (isPercent)
+                            text = text.Replace("%", "\u2060%");
+
+                        TextBox(left, w, lineHeight)
+                            .ContentFromLeftToRight().AlignCenter().AlignMiddle().Text(text)
+                            .FontFamily(InventoryPdfLayout.Font,"DejaVu Sans").FontSize(font).Bold().FontColor(Colors.Black);
+                    }
                     ValueLine(amount,valueX,valueWidth,amountFont);
                     ValueLine(percent,percentX,percentWidth,percentFont);
                 }

@@ -44,8 +44,10 @@ function AttentionItems() {
     const [sessions, setSessions] = useState([]);
     const [fallbackSessionId, setFallbackSessionId] = useState(activeSession?.id ?? "");
     const [itemCode, setItemCode] = useState("");
+    const [merchandiseType, setMerchandiseType] = useState("All");
+    const [reviewOnly, setReviewOnly] = useState(false);
     const selectedSessionId = hasRequestedSession ? requestedSessionId : fallbackSessionId;
-    const appliedFilters = useMemo(() => ({ itemCode, attentionType: selectedAttentionType }), [itemCode, selectedAttentionType]);
+    const appliedFilters = useMemo(() => ({ itemCode, merchandiseType, reviewOnly, attentionType: selectedAttentionType }), [itemCode, merchandiseType, reviewOnly, selectedAttentionType]);
     const filters = appliedFilters;
     const sessionsRequestRef = useRef(0);
 
@@ -131,6 +133,8 @@ function AttentionItems() {
                     pageSize,
                     itemCode: currentFilters.itemCode,
                     attentionType: currentFilters.attentionType,
+                    merchandiseType: currentFilters.merchandiseType,
+                    reviewOnly: currentFilters.reviewOnly,
                 });
 
                 if(requestId!==requestRef.current)return;
@@ -198,12 +202,18 @@ function AttentionItems() {
             const params = new URLSearchParams(searchParams);
             params.set("attentionType", value);
             setSearchParams(params);
+        } else if (key === "merchandiseType") {
+            setMerchandiseType(value);
+        } else if (key === "reviewOnly") {
+            setReviewOnly(value);
         } else if (key === "itemCode") {
             setItemCode(value);
         }
     };
 
     const handleClear = () => {
+        setMerchandiseType("All");
+        setReviewOnly(false);
         setItemCode("");
         setItemsError("");
         handleFilterChange("attentionType", "All");

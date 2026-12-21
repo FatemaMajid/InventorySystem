@@ -36,7 +36,7 @@ import ErrorState from "../../../../components/UI/ErrorState/ErrorState";
 import styles from "./Reports.module.css";
 
 const DEFAULT_PAGE_SIZE = 20;
-const EMPTY_FILTERS = { search: "", status: "All", unit: "All", quantitySort: "default" };
+const EMPTY_FILTERS = { search: "", status: "All", unit: "All", merchandiseType: "All", reviewOnly: false, quantitySort: "default", sortField: "default", sortDirection: "desc", categoryId: "", catalogSelection: "" };
 
 function SingleReport({entry}) {
   const { translations, language, direction } = useLanguage();
@@ -108,6 +108,10 @@ function SingleReport({entry}) {
         itemName: filters.search,
         unitId: filters.unit === "All" || filters.unit === "WithoutUnit" ? null : filters.unit,
         withoutUnit: filters.unit === "WithoutUnit",
+        merchandiseType: filters.merchandiseType,
+        categoryId: filters.categoryId || null,
+        catalogSelection: filters.catalogSelection,
+        reviewOnly: filters.reviewOnly,
         status: filters.status === "All" ? "" : filters.status,
         ...comparisonSort(filters),
       });
@@ -159,7 +163,7 @@ function SingleReport({entry}) {
     setError("");
 
     try {
-      await exportReport(sessionId, format, language, filters);
+      await exportReport(sessionId, format, language, activeTab === "comparison" ? filters : EMPTY_FILTERS);
     } catch (err) {
       setError(err?.message || t.exportError);
     } finally {
@@ -184,7 +188,11 @@ function SingleReport({entry}) {
     <main className={styles.page} dir={direction}>
       <div className={styles.topRow}>
         <ReportHeader />
-        <ReportActions loading={exporting} onExport={handleExport} />
+        <ReportActions
+          loading={exporting || (activeTab === "comparison" && loadingComparison)}
+          onExport={handleExport}
+          filteredComparison={activeTab === "comparison"}
+        />
       </div>
 
       <ReportSession data={dashboard} />
@@ -270,16 +278,16 @@ function ConsolidatedReport({entry}){
   useEffect(()=>{if(activeTab!=="overview")return;let live=true;setOverview(null);setOverviewLoading(true);setOverviewError("");getConsolidatedOverview(consolidatedScope(year,type,branch,store)).then(r=>{if(live)setOverview(r?.data??r);}).catch(e=>{if(live)setOverviewError(e?.message||t.error);}).finally(()=>{if(live)setOverviewLoading(false);});return()=>{live=false;};},[activeTab,year,type,branch,store,revision,t.error]);
   const overviewData=overview ? {categoryTotals:overview.categories, summary:{totalItems:overview.totals.count,match:overview.categories.match.count}, attention:overview.attention, statuses:[["increase","Increase"],["decrease","Decrease"],["match","Match"],["newlyCounted","NewlyCounted"],["fullyDepleted","FullyDepleted"]].map(([key,status])=>({status,count:overview.categories[key].count})), inventoryQuantity:{totalQuantityBefore:overview.totals.quantityBefore,totalQuantityAfter:overview.totals.quantityAfter}, financial:{totalValueBefore:overview.totals.valueBefore,totalValueAfter:overview.totals.valueAfter}, topValueDifferences:overview.topValueDifferences, offsettingPairCount:overview.offsettingPairCount} : null;
   useEffect(()=>{let live=true;Promise.all([getBranches(),getStores()]).then(([b,s])=>{if(live)setLocations({branches:Array.isArray(b?.data??b)?(b?.data??b):[],stores:Array.isArray(s?.data??s)?(s?.data??s):[]});}).catch(()=>{if(live)setLocationError(true);});return()=>{live=false;};},[]);
-  useEffect(()=>{if(activeTab!=="comparison")return;let live=true;setResult(null);setLoading(true);setError("");getInventoryComparison({scope:consolidatedScope(year,type,branch,store),language,pairView:filters.status==="Offsetting",pageNumber:page,pageSize,itemCode:filters.search,itemName:filters.search,unitId:filters.unit==="All"||filters.unit==="WithoutUnit"?null:filters.unit,withoutUnit:filters.unit==="WithoutUnit",status:filters.status==="All"?"":filters.status,...comparisonSort(filters)}).then(r=>{if(live)setResult(r?.data??r);}).catch(e=>{if(live)setError(e?.message||t.error);}).finally(()=>{if(live)setLoading(false);});return()=>{live=false;};},[activeTab,year,type,branch,store,language,page,pageSize,filters,revision,t.error]);
+  useEffect(()=>{if(activeTab!=="comparison")return;let live=true;setResult(null);setLoading(true);setError("");getInventoryComparison({scope:consolidatedScope(year,type,branch,store),language,pairView:filters.status==="Offsetting",pageNumber:page,pageSize,itemCode:filters.search,itemName:filters.search,unitId:filters.unit==="All"||filters.unit==="WithoutUnit"?null:filters.unit,withoutUnit:filters.unit==="WithoutUnit",merchandiseType:filters.merchandiseType,categoryId:filters.categoryId||null,catalogSelection:filters.catalogSelection,reviewOnly:filters.reviewOnly,status:filters.status==="All"?"":filters.status,...comparisonSort(filters)}).then(r=>{if(live)setResult(r?.data??r);}).catch(e=>{if(live)setError(e?.message||t.error);}).finally(()=>{if(live)setLoading(false);});return()=>{live=false;};},[activeTab,year,type,branch,store,language,page,pageSize,filters,revision,t.error]);
   const changeScope=(setter,value)=>{setter(value);setPage(1);setFilters(EMPTY_FILTERS);setResult(null);setOverview(null);setLoading(true);setOverviewLoading(true);setExportError("");};
   const name=(x,p)=> (language==="en"?x[`${p}NameEnglish`]:x[`${p}NameArabic`])||x[`${p}NameArabic`]||x[`${p}NameEnglish`]||String(x.id);
   const branchOptions=realBranches(locations.branches).sort((a,b)=>String(a.branchCode).localeCompare(String(b.branchCode),"en",{numeric:true}));
   const years=Array.from(new Set([year,...Array.from({length:15},(_,i)=>String(new Date().getFullYear()-i))])).sort((a,b)=>Number(b)-Number(a));
   const select=(label,value,onChange,options)=><label>{label}<select value={value} onChange={e=>onChange(e.target.value)}>{options.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>;
-  const canExportResult = activeTab==="overview" ? !overviewLoading && !overviewError && overview?.sessionCount>0 : !error && !!result && (result.totalCount > 0 || (result.scopeSessionCount > 0 && filters.status === "All" && filters.unit === "All" && !filters.search?.trim()));
+  const canExportResult = activeTab==="overview" ? !overviewLoading && !overviewError && overview?.sessionCount>0 : !error && !!result && (result.totalCount > 0 || (result.scopeSessionCount > 0 && filters.status === "All" && filters.unit === "All" && filters.merchandiseType === "All" && !filters.reviewOnly && !filters.search?.trim()));
   async function download(format){if(exporting||(activeTab==="comparison"&&loading)||!canExportResult)return;setExporting(true);setExportError("");try{await exportReport(null,format,language,activeTab==="overview"?EMPTY_FILTERS:filters,scope);}catch(e){setExportError(e?.message||t.exportError);}finally{setExporting(false);}}
   return <main className={styles.page} dir={direction}>
-    <div className={styles.topRow}><ReportHeader/>{hasPermission("Comparison.Export")&&<ReportActions loading={exporting||(activeTab==="comparison"&&loading)||!canExportResult} onExport={download} recommendations/>}</div>
+    <div className={styles.topRow}><ReportHeader/>{hasPermission("Comparison.Export")&&<ReportActions loading={exporting||(activeTab==="comparison"&&loading)||!canExportResult} onExport={download} recommendations filteredComparison={activeTab === "comparison"}/>}</div>
     <section className={styles.scopeFilters}>
       {select(t.year,year,v=>changeScope(setYear,v),years.map(y=>[y,y]))}
       {select(t.type,type,v=>changeScope(setType,v),[["2",t.annual],["1",t.semi]])}

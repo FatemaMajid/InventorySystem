@@ -273,21 +273,24 @@ foreach(var ar in new[]{true,false}){
     Check(actualRows[^1][0]?.ToString()==(ar?"الإجمالي":"Total"),"Total row preserved");
     for(var i=0;i<statusNumbers.Length;i++) Check((decimal)actualRows[^1][i+1]! ==statusNumbers[i],"Total value changed");
     Check(actualRows[2][2]==null && actualRows[2][7]==null,"Matched details must stay hidden");
-    var name=$"StatusPagination_Fix4_{(ar?"AR":"EN")}";
-    Console.WriteLine($"Rendering {name}...");
-    var pdf=Document.Create(root=>root.Page(page=>{
-        page.Size(PageSizes.A3.Landscape());page.Margin(30);
-        if(ar)page.ContentFromRightToLeft();
-        page.DefaultTextStyle(x=>x.FontFamily("Cairo","DejaVu Sans").FontSize(17).Bold());
-        // Deliberately restrict each page to much less than a complete 7-row table.
-        page.Header().Height(330);
-        page.Footer().Height(60);
-        page.Content().Column(c=>statusTable.Invoke(null,new object[]{c,statusFixture,statusNumbers,ar,false,true,true}));
-    })).GeneratePdf();
-    var pageCount=Regex.Matches(Encoding.Latin1.GetString(pdf),@"/Type\s*/Page\b").Count;
-    Check(Encoding.ASCII.GetString(pdf,0,5)=="%PDF-" && pageCount>=2,"Status table must paginate across pages");
-    File.WriteAllBytes(Path.Combine(output,name+".pdf"),pdf);
-    Console.WriteLine($"{name}: PASS ({pageCount} pages)");
+    foreach (var detailed in new[] { true, false })
+    {
+        var name=$"StatusPagination_{(detailed ? "Fix4" : "Individual")}_{(ar?"AR":"EN")}";
+        Console.WriteLine($"Rendering {name}...");
+        var pdf=Document.Create(root=>root.Page(page=>{
+            page.Size(PageSizes.A3.Landscape());page.Margin(30);
+            if(ar)page.ContentFromRightToLeft();
+            page.DefaultTextStyle(x=>x.FontFamily("Cairo","DejaVu Sans").FontSize(17).Bold());
+            // Deliberately restrict each page to much less than a complete 7-row table.
+            page.Header().Height(480);
+            page.Footer().Height(60);
+            page.Content().Column(c=>statusTable.Invoke(null,new object[]{c,statusFixture,statusNumbers,ar,false,detailed,detailed}));
+        })).GeneratePdf();
+        var pageCount=Regex.Matches(Encoding.Latin1.GetString(pdf),@"/Type\s*/Page\b").Count;
+        Check(Encoding.ASCII.GetString(pdf,0,5)=="%PDF-" && pageCount>=2,"Status table must paginate across pages");
+        File.WriteAllBytes(Path.Combine(output,name+".pdf"),pdf);
+        Console.WriteLine($"{name}: PASS ({pageCount} pages)");
+    }
 }
 
 // Rev11: verify the real consolidated chart section fits with the production-style header,
@@ -320,4 +323,159 @@ foreach(var size in new[]{6,14}){
         File.WriteAllBytes(Path.Combine(output,name+".pdf"),pdf);
         Console.WriteLine(name+": PASS");
     }
+}
+
+// Shared table layout: verify word boundaries, atomic values and real pagination
+// using synthetic data only; no inventory database is opened.
+{
+    var tableLayout = typeof(DashboardExportService).Assembly.GetType(
+        "InventorySystem.Infrastructure.Reports.PdfTableLayout")!;
+    var compose = tableLayout.GetMethod("Compose", BindingFlags.NonPublic | BindingFlags.Static)!;
+    var allocate = tableLayout.GetMethod("Allocate", BindingFlags.NonPublic | BindingFlags.Static)!;
+
+    string[] Lines(string value, float width, bool atomic)
+    {
+        var block = compose.Invoke(null, new object[] { value, width, 15f, atomic })!;
+        return (string[])block.GetType().GetProperty("Lines")!.GetValue(block)!;
+    }
+
+    foreach (var value in new[] { "16-12-2026", "-1,234,567,890.12", "21121257", "C24W-00535" })
+        Check(Lines(value, 30f, true).SequenceEqual(new[] { value }), "Atomic value was split: " + value);
+
+    foreach (var value in new[] { "المستودع الرئيسي للبضائع الشتوية", "Long warehouse reference name" })
+    {
+        var lines = Lines(value, 70f, false);
+        Check(lines.Length > 1, "Word wrapping was not exercised");
+        Check(string.Join(" ", lines) == value, "Word boundary or content changed");
+        Check(lines.SelectMany(line => line.Split(' ')).SequenceEqual(value.Split(' ')),
+            "A word was split or lost");
+    }
+
+    var labels = new[] { "Date", "Value", "Items" };
+    var samples = new[] { new[] { "16-12-2026", "-1,234,567,890.12", "12345" } };
+    var widths = (float[])allocate.Invoke(null, new object[]
+    {
+        300f, new[] { 1f, 1f, 1f }, labels, samples, 15f
+    })!;
+    Check(Math.Abs(widths.Sum() - 300f) < .01f && widths.All(width => width > 0),
+        "Column widths exceed the available page");
+    Check(widths[1] > widths[2], "Long financial values must receive additional width");
+
+    foreach (var ar in new[] { true, false })
+    {
+        var headers = ar
+            ? new[] { "رقم الصنف", "اسم المستودع", "تاريخ الجرد", "عدد الأصناف", "فرق القيمة المالية" }
+            : new[] { "Item code", "Warehouse name", "Inventory date", "Item count", "Net financial variance" };
+        var rows = Enumerable.Range(1, 40).Select(index => new object?[]
+        {
+            $"2112{index:D5}",
+            (ar ? "مستودع المعرض الرئيسي للبضائع الشتوية والصيفية " : "Main warehouse winter and summer merchandise ") + index,
+            "16-12-2026",
+            123456m + index,
+            -1234567890.12m - index
+        }).ToArray();
+
+        var pdf = Document.Create(document => document.Page(page =>
+        {
+            page.Size(PageSizes.A3.Landscape());
+            page.Margin(30);
+            if (ar) page.ContentFromRightToLeft();
+            page.DefaultTextStyle(style => style.FontFamily("Cairo", "DejaVu Sans").FontSize(15).Bold());
+            page.Header().Height(330);
+            page.Footer().Height(60);
+            page.Content().Column(column => tableRender.Invoke(null, new object?[]
+            {
+                column, ar ? "اختبار الجداول" : "Table layout stress test",
+                headers, rows, ar, null, false, false, null, null
+            }));
+        })).GeneratePdf();
+
+        var pageCount = Regex.Matches(Encoding.Latin1.GetString(pdf), @"/Type\s*/Page\b").Count;
+        Check(pageCount >= 2, "Long table did not exercise pagination");
+        var name = $"PdfTableLayout_Stress_{(ar ? "AR" : "EN")}.pdf";
+        File.WriteAllBytes(Path.Combine(output, name), pdf);
+        Console.WriteLine($"{name}: PASS ({pageCount} pages)");
+    }
+
+    Console.WriteLine("Shared PDF table layout: word boundaries, atomic values and width allocation PASS");
+}
+
+// Readability regression: actual individual dashboard renderer (including its
+// status, indicators, long names and detailed item tables). Synthetic data only.
+{
+    var renderer = typeof(DashboardExportService).GetMethod(
+        "RenderIndividualPdf", BindingFlags.NonPublic | BindingFlags.Static)!;
+    var detailType = typeof(DashboardExportService).GetNestedType("Detail", BindingFlags.NonPublic)!;
+    var detailConstructor = detailType.GetConstructors(
+        BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance)
+        .Single(ctor => ctor.GetParameters().Length == 10);
+
+    foreach (var ar in new[] { true, false })
+    {
+        var details = (System.Collections.IList)Activator.CreateInstance(
+            typeof(List<>).MakeGenericType(detailType))!;
+        for (var i = 1; i <= 80; i++)
+        {
+            details.Add(detailConstructor.Invoke(new object?[]
+            {
+                $"2112{i:D5}",
+                ar ? "صنف تجريبي طويل الاسم مع تفاصيل إضافية" : "Long inventory item name with additional description",
+                "TEST-CODE-2026", 5m, i % 2 == 0 ? 10m : 0m,
+                5000m, i % 2 == 0 ? 17000m : 0m, 1000m, 1700m, i % 3 == 0
+            }));
+        }
+
+        var fixtureCategories = new[] { "match", "increase", "decrease", "newlyCounted",
+            "fullyDepleted", "priceChanged", "unitNotDefined", "offsetting", "doubled" }
+            .ToDictionary(key => key, key => FullTotals(1));
+
+        var dashboard = new InventorySystem.Application.Features.InventorySessions.Queries.GetInventoryDashboard.GetInventoryDashboardResponse
+        {
+            Session = new() { InventoryDate = new DateTime(2026, 12, 16), InventoryType = "Annual", DataState = "BothPresent" },
+            Summary = new() { TotalItems = 80, Increase = 40, FullyDepleted = 40, PriceChanged = 80 },
+            InventoryQuantity = new() { TotalQuantityBefore = 400m, TotalQuantityAfter = 400m, QuantityIncrease = 200m, QuantityDecrease = 200m },
+            Financial = new() { TotalValueBefore = 400000m, TotalValueAfter = 680000m, TotalDifference = 280000m },
+            Attention = new() { Total = 80, FullyDepleted = 40, Doubled = 40, PriceChanged = 80 },
+            CategoryTotals = fixtureCategories,
+            Statuses = new[] {
+                new InventorySystem.Application.Features.InventorySessions.Queries.GetInventoryDashboard.StatusSummary { Status = "Increase", Count = 40 },
+                new InventorySystem.Application.Features.InventorySessions.Queries.GetInventoryDashboard.StatusSummary { Status = "FullyDepleted", Count = 40 }
+            },
+            TopValueDifferences = new[] {
+                new InventorySystem.Application.Features.InventorySessions.Queries.GetInventoryDashboard.ValueDifferenceItem
+                { ItemCode = "21121257", ItemName = ar ? "صنف تجريبي" : "Test item", ValueDifference = 12000m }
+            }
+        };
+
+        var pairs = new List<InventorySystem.Application.Features.InventorySessions.Queries.GetPotentialMatches.PotentialMatchPair>();
+        var pdf = (byte[])renderer.Invoke(null, new object[] {
+            dashboard, ar, (ar ? "فرع الجمعية" : "Test branch", ar ? "مستودع المعرض" : "Showroom"), pairs, details
+        })!;
+        var name = $"IndividualDashboard_Readability_{(ar ? "AR" : "EN")}.pdf";
+        Check(Encoding.ASCII.GetString(pdf, 0, 5) == "%PDF-", "Individual dashboard PDF failed");
+        File.WriteAllBytes(Path.Combine(output, name), pdf);
+        Console.WriteLine(name + ": PASS");
+    }
+}
+
+// More than three notices must not be replaced by a reference to another report.
+foreach (var ar in new[] { true, false })
+foreach (var noteCount in new[] { 5, 30 })
+{
+    var locations = Enumerable.Range(0, 14).Select(i => (
+        Label: ar ? "فرع " + arabicNames[i] : "Branch " + (i + 1),
+        Totals: Totals(12345678.91m * (i + 1), 23456789.12m * (i + 1)))).ToArray();
+    var totals = Totals(locations.Sum(x => x.Totals.GetProperty("valueIncrease").GetDecimal()),
+        locations.Sum(x => x.Totals.GetProperty("valueDecrease").GetDecimal()));
+    var notes = Enumerable.Range(1, noteCount).Select(i => ar
+        ? $"فرع {arabicNames[(i - 1) % 14]} — مستودع {i}: توجد أصناف قبل الجرد، ولا توجد أصناف بعده."
+        : $"Branch {(i - 1) % 14 + 1} — Warehouse {i}: items are present before inventory, but no items after inventory.").ToArray();
+    var bytes = (byte[])render.Invoke(null, new object[] { ar, 2026, ar ? "سنوي" : "Annual", "16-12-2026",
+        (ar ? "جميع الفروع" : "All branches", ar ? "جميع المستودعات" : "All warehouses"),
+        14, noteCount, totals, categories, locations, notes })!;
+    var name = $"Executive_AllNotes_{(ar ? "AR" : "EN")}_{noteCount}.pdf";
+    CheckExecutiveA4(bytes, name);
+    Check(Regex.Matches(Encoding.Latin1.GetString(bytes), @"/Type\s*/Page\b").Count >= 2, "Executive pages missing");
+    File.WriteAllBytes(Path.Combine(output, name), bytes);
+    Console.WriteLine(name + ": PASS");
 }

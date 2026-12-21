@@ -1,6 +1,7 @@
 using InventorySystem.Application.Common.Excel;
 using InventorySystem.Application.Common.Excel.Normalization;
 using InventorySystem.Application.Common.Interfaces;
+using InventorySystem.Application.Features.Inventory.ItemAnalysis.Catalog;
 using InventorySystem.Application.Common.Localization;
 using InventorySystem.Domain.Entities;
 using InventorySystem.Domain.Enums;
@@ -16,13 +17,16 @@ public class ConfirmInventoryImportCommandHandler
 {
     private readonly IApplicationDbContext _context;
     private readonly IAuditLogService _auditLogService;
+    private readonly IInventoryLinkWriter _links;
 
     public ConfirmInventoryImportCommandHandler(
         IApplicationDbContext context,
-        IAuditLogService auditLogService)
+        IAuditLogService auditLogService,
+        IInventoryLinkWriter links)
     {
         _context = context;
         _auditLogService = auditLogService;
+        _links = links;
     }
 
     public async Task<int> Handle(
@@ -80,6 +84,8 @@ public class ConfirmInventoryImportCommandHandler
             }
 
             await _context.SaveChangesAsync(cancellationToken);
+
+            await _links.SyncSessionAsync(session.Id, cancellationToken);
 
             await _auditLogService.LogAsync(
                 action: "Confirm",

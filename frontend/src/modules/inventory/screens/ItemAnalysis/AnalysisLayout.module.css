@@ -1,0 +1,131 @@
+.filterHeader, .filterHeader h3, .action, .states, .states button, .expand, .search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.filterHeader {
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.controls {
+  --analysis-field-height: 42px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0,1fr));
+  align-items: end;
+  gap: 14px 12px;
+}
+.searchField {
+  grid-column: span 2;
+  min-width: 0;
+}
+.controls > label, .controls > div, .controls > div > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.controls > label > span, .controls > div > div > span {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+.controls .search, .controls label select, .controls details > summary, .states select {
+  height: var(--analysis-field-height, 38px);
+  padding-inline: 11px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-background);
+  color: var(--color-text-primary);
+  font-size: 14px;
+  min-width: 0;
+}
+.controls details > summary > :last-child {transform:scale(.75)}
+.controls details > div {
+  width: 100%;
+  max-width: 100%;
+  max-height: min(320px,50vh);
+  z-index: 60;
+  top: calc(100% + 4px);
+  overscroll-behavior: contain;
+}
+.search input[type="search"] {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+}
+.controls .search input[type="search"]:focus-visible {outline: none}
+.search:focus-within, .controls details[open] > summary {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
+}
+.action, .states button, .states select {
+  min-height: 38px;
+  font-size: var(--font-size-sm);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  padding: 0 12px;
+  cursor: pointer;
+  font-weight: 500;
+}
+.action:hover, .states button:hover {background:var(--color-surface-secondary)}
+div.tabs { margin: 10px 0; flex-wrap: wrap; max-width: 100%; }
+.exports { flex-wrap:wrap; padding-block:8px; }
+.states {flex-wrap:wrap; min-width:0; padding-block-end:4px;}
+.states select {max-width:100%;margin-inline-start:auto}
+.states button[aria-pressed="true"], .states select:has(option:checked:not([value=""])) {
+  color:var(--color-primary-dark);
+  background:var(--color-primary-soft);
+  border-color:var(--color-primary);
+  font-weight:700;
+}
+.states bdi {font-weight:700; font-variant-numeric:tabular-nums;}
+table.items {min-width:1200px; font-variant-numeric: tabular-nums;}
+.items tbody td, .items thead th {padding:8px 7px;}
+.items thead th {white-space:normal; line-height:1.45;}
+.items td.name, .items td.category, .items td.notes {white-space:normal; overflow-wrap:anywhere; line-height:1.55;}
+.items td.name {min-width:126px;max-width:210px;}
+.items td.category {min-width:83px;max-width:140px;}
+.items td.notes {min-width:175px;max-width:300px;}
+.items td.notes > div {font-size:var(--font-size-sm);margin:0;text-align:start;color:var(--color-text-primary);}
+.items td.notes span {white-space:pre-line;}
+.items td.name {text-align:start;color:var(--color-text-primary);font-weight:600;}
+.items small {font-weight:400;display:block;font-size:12px;color:var(--color-text-secondary);margin-block-start:3px;}
+.expand {color:var(--color-primary-dark);font-weight:700;justify-content:center;width:100%;min-height:34px;}
+.expand > span {display:grid;place-items:center;border-radius:5px;width:22px;height:22px;background:var(--color-primary-soft);border:1px solid var(--color-border);}
+.items tr.open td {background:var(--color-primary-soft);}
+.items td:last-child span {max-width:155px; white-space:normal;}
+.items tr.branchRow td {
+  height:auto;
+  background:var(--color-surface);
+  border-inline-start:3px solid var(--color-primary);
+  padding:10px 20px;
+}
+.branchNames {display:flex; flex-wrap:wrap; gap:6px 0; color:var(--color-text-primary);}
+.branchNames bdi {padding-inline:14px;white-space:normal;}
+.branchNames bdi + bdi {border-inline-start:1px solid var(--color-border);}
+@media(max-width:1200px) {
+  .controls {grid-template-columns:repeat(4,minmax(0,1fr))}
+  .searchField {grid-column:1/-1}
+}
+@media(max-width:950px) {
+  .controls {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .states select {margin-inline-start:0}
+}
+@media(max-width:600px) {
+  div.tabs {width:100%}
+  div.tabs button {justify-content:center;flex:1 1 auto;padding-inline:8px}
+  .states button {flex:auto;justify-content:center}
+  .states select {width:100%}
+}
+@media(max-width:480px) {
+  .controls {grid-template-columns:1fr}
+}
+div.nav { gap: 4px 12px; padding-block: 8px; }
+div.nav .tabs { margin: 0; }
+div.nav .exports { padding-block: 0; }

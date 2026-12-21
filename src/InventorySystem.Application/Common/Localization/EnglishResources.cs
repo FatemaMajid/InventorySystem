@@ -45,7 +45,7 @@ public static class EnglishResources
         [LocalizationKeys.Branch.AddressMaxLength] = "Address must not exceed 200 characters.",
         [LocalizationKeys.Branch.PhoneMaxLength] = "Phone number must not exceed 20 characters.",
         [LocalizationKeys.Branch.InvalidId] = "Branch ID must be greater than zero.",
-        
+
         // Store
         [LocalizationKeys.Store.Required] = "Store is required.",
         [LocalizationKeys.Store.NotFound] = "Store not found.",

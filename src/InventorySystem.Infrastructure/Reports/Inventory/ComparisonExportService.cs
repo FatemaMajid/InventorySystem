@@ -1,6 +1,7 @@
 
 using ClosedXML.Excel;
 using InventorySystem.Application.Features.InventorySessions.Queries;
+using InventorySystem.Application.Features.Inventory.ItemAnalysis.Catalog;
 using InventorySystem.Application.Common.Interfaces;
 using InventorySystem.Application.Features.InventorySessions.Queries.GetInventoryComparisonExport;
 using InventorySystem.Application.Features.InventorySessions.Queries.GetInventoryComparison;
@@ -16,10 +17,12 @@ public sealed class ComparisonExportService : IComparisonExportService
 {
     private readonly ISender _sender;
     private readonly IApplicationDbContext _context;
+    private readonly ICatalogContext _catalog;
 
-    public ComparisonExportService(ISender sender, IApplicationDbContext context){
+    public ComparisonExportService(ISender sender, IApplicationDbContext context, ICatalogContext catalog){
         _sender = sender;
         _context = context;
+        _catalog = catalog;
     }
 
     private static byte[] Logo(bool pdf = false){
@@ -29,8 +32,36 @@ public sealed class ComparisonExportService : IComparisonExportService
         return buffer.ToArray();
     }
 
-    private static string FilterInfo(int sessionId, string? itemCode, string? itemName, int? categoryId, int? unitId, string? status, bool withoutUnit, string language, int count){
-        return $"{T("Count",language)}: {count} | {T("Search",language)}: {itemCode ?? itemName ?? T("All",language)} | {T("Status",language)}: {T(status ?? "All",language)} | {T("Unit",language)}: {(withoutUnit ? T("WithoutUnit",language) : unitId?.ToString() ?? T("All",language))} | {T("Category",language)}: {categoryId?.ToString() ?? T("All",language)}";
+    private static string FilterInfo(int sessionId, string? itemCode, string? itemName, int? categoryId, int? unitId, string? status, bool withoutUnit, string language, int count, string? merchandiseType, bool reviewOnly){
+        return $"{T("Count",language)}: {count} | {T("Search",language)}: {itemCode ?? itemName ?? T("All",language)} | {T("Status",language)}: {T(status ?? "All",language)} | {T("Unit",language)}: {(withoutUnit ? T("WithoutUnit",language) : unitId?.ToString() ?? T("All",language))} | {T("Category",language)}: {categoryId?.ToString() ?? T("All",language)}" +
+            (MerchandiseTypeFilter.IsActive(merchandiseType) ? $" | {MerchandiseTypeFilter.Heading(Ar(language))}: {MerchandiseTypeFilter.Label(merchandiseType, Ar(language))}" : "") +
+            (reviewOnly ? $" | {ClassificationReviewFilter.Label(Ar(language))}" : "");
+    }
+
+    // Resolve the same catalog codes used by the reports filter to their display names.
+    // No changes to the database or existing filtering logic.
+    private async Task<List<(string Label, string Value)>> CatalogFilterLabelsAsync(
+        string? selection, bool ar, CancellationToken ct)
+    {
+        var result = new List<(string Label, string Value)>();
+        if (string.IsNullOrWhiteSpace(selection)) return result;
+        var tokens = selection.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+        if (tokens.Length > 300 || tokens.Any(x => x.Length < 3 || x[1] != ':' || x[0] is not ('M' or 'S' or 'E')))
+            return new List<(string Label, string Value)> { (ar ? "التصنيفات المحددة" : "Selected categories", selection) };
+        var guide = await CatalogIndex.Load(_catalog, ct);
+        var main = guide.Data.Main.ToDictionary(x => x.Code, x => x.Name);
+        var sub = guide.Data.Sub.ToDictionary(x => x.Code, x => x.Name);
+        var detail = guide.Data.Entries.ToDictionary(x => x.Code, x => x.Name);
+        foreach (var level in new[] { ('M', ar ? "التصنيف الرئيسي" : "Main category", main),
+                                     ('S', ar ? "التصنيف الثانوي" : "Subcategory", sub),
+                                     ('E', ar ? "التصنيف التفصيلي" : "Detailed category", detail) })
+        {
+            var names = tokens.Where(x => x[0] == level.Item1)
+                .Select(x => level.Item3.GetValueOrDefault(x[2..]) ?? x[2..])
+                .Distinct(StringComparer.Ordinal).ToArray();
+            if (names.Length > 0) result.Add((level.Item2, string.Join("، ", names)));
+        }
+        return result;
     }
 
     private async Task<(string Branch, string Store, DateTime Date, string Type, string Number)> Metadata(int id, string language, CancellationToken ct){
@@ -43,19 +74,23 @@ public sealed class ComparisonExportService : IComparisonExportService
             .Select(g=>new {BeforeCount=g.Count(x=>x.QuantityBefore.HasValue),AfterCount=g.Count(x=>x.QuantityAfter.HasValue)}).FirstOrDefaultAsync(ct);
         return InventoryDataState.Classify((presence?.BeforeCount??0)>0,(presence?.AfterCount??0)>0);
     }
-    private static string ReportTitle(string? status, string language, string? search, int? unitId, bool withoutUnit, int? categoryId){
+    private static string ReportTitle(string? status, string language, string? search, int? unitId, bool withoutUnit, int? categoryId, string? merchandiseType, bool reviewOnly){
         var parts = new List<string>{T("Title",language)};
         if(!string.IsNullOrWhiteSpace(status) && status != "All") parts.Add(T(status,language));
+        if (MerchandiseTypeFilter.IsActive(merchandiseType)) parts.Add(MerchandiseTypeFilter.Label(merchandiseType, Ar(language)));
+        if (reviewOnly) parts.Add(ClassificationReviewFilter.Label(Ar(language)));
         if(!string.IsNullOrWhiteSpace(search)) parts.Add(T("Search",language)+": "+search);
         if(withoutUnit) parts.Add(T("WithoutUnit",language));
         else if(unitId.HasValue) parts.Add(T("Unit",language)+" "+unitId);
         if(categoryId.HasValue) parts.Add(T("Category",language)+" "+categoryId);
         return string.Join(" - ",parts);
     }
-    public async Task<string> GetFileNameAsync(int id,string extension,string language,string? status,string? search,int? unitId,bool withoutUnit,int? categoryId,CancellationToken ct){
+    public async Task<string> GetFileNameAsync(int id,string extension,string language,string? status,string? search,int? unitId,bool withoutUnit,int? categoryId,CancellationToken ct, string? merchandiseType = null, bool summaryOnly = false, bool reviewOnly = false, string? catalogSelection = null){
         var m = await Metadata(id,language,ct);
-        var parts = new List<string>{T("Title",language),m.Branch,m.Store,m.Type};
+        var parts = new List<string>{summaryOnly ? FilteredComparisonPdf.SummaryTitle(Ar(language)) : T("Title",language),m.Branch,m.Store,m.Type};
         if(!string.IsNullOrWhiteSpace(status) && status != "All") parts.Add(T(status,language));
+        if (MerchandiseTypeFilter.IsActive(merchandiseType)) parts.Add(MerchandiseTypeFilter.Label(merchandiseType, Ar(language)));
+        if (reviewOnly) parts.Add(ClassificationReviewFilter.Label(Ar(language)));
         if(!string.IsNullOrWhiteSpace(search)) parts.Add(T("Search",language)+" "+search);
         if(withoutUnit) parts.Add(T("WithoutUnit",language));
         else if(unitId.HasValue){
@@ -182,7 +217,7 @@ public sealed class ComparisonExportService : IComparisonExportService
         string? status,
         string sortBy,
         bool descending,
-        CancellationToken ct, bool withoutUnit, string language)
+        CancellationToken ct, bool withoutUnit, string language, string? merchandiseType, bool reviewOnly, string? catalogSelection = null)
     {
         return await _sender.Send(
             new GetInventoryComparisonExportQuery(
@@ -193,12 +228,12 @@ public sealed class ComparisonExportService : IComparisonExportService
                 unitId,
                 status,
                 sortBy,
-                descending, withoutUnit, language),
+                descending, withoutUnit, language, merchandiseType, reviewOnly, catalogSelection),
             ct);
     }
 
-    private async Task<byte[]> ExportPairsAsync(int sessionId,string? itemCode,string? itemName,int? categoryId,int? unitId,string sortBy,bool descending,string language,CancellationToken ct,bool withoutUnit,string format){
-        var query = new GetInventoryComparisonQuery(sessionId,itemCode,itemName,categoryId,unitId,withoutUnit,"Offsetting",1,0,sortBy,descending,true) { Language = language };
+    private async Task<byte[]> ExportPairsAsync(int sessionId,string? itemCode,string? itemName,int? categoryId,int? unitId,string sortBy,bool descending,string language,CancellationToken ct,bool withoutUnit,string format,string? merchandiseType, bool reviewOnly, string? catalogSelection = null){
+        var query = new GetInventoryComparisonQuery(sessionId,itemCode,itemName,categoryId,unitId,withoutUnit,"Offsetting",1,0,sortBy,descending,true) { Language = language, MerchandiseType = merchandiseType, ReviewOnly = reviewOnly, CatalogSelection = catalogSelection };
         var result = await _sender.Send(query,ct);
         var meta = await Metadata(sessionId,language,ct);
         var ar = Ar(language);
@@ -212,6 +247,8 @@ public sealed class ComparisonExportService : IComparisonExportService
         if(withoutUnit) fields.Add((T("Unit",language),T("WithoutUnit",language)));
         else if(unitId.HasValue) fields.Add((T("Unit",language),unitId.Value.ToString()));
         if(categoryId.HasValue) fields.Add((T("Category",language),categoryId.Value.ToString()));
+        if (MerchandiseTypeFilter.IsActive(merchandiseType)) fields.Add((MerchandiseTypeFilter.Heading(ar), MerchandiseTypeFilter.Label(merchandiseType, ar)));
+        if (reviewOnly) fields.Add((ar ? "مراجعة التصنيف" : "Classification review", ClassificationReviewFilter.Label(ar)));
         var state=await SessionDataState(sessionId,ct);
         if(DashboardExportService.HasDataNotice(state))fields.Add((DashboardExportService.DataStateTitle(ar),DashboardExportService.DataStateText(state,ar)));
         return DashboardExportService.RenderPairComparison(result,format,ar,title,meta.Branch,fields,false);
@@ -227,17 +264,17 @@ public sealed class ComparisonExportService : IComparisonExportService
         string sortBy,
         bool descending,
         string language,
-        CancellationToken cancellationToken, bool withoutUnit = false)
+        CancellationToken cancellationToken, bool withoutUnit = false, string? merchandiseType = null, bool reviewOnly = false, string? catalogSelection = null)
     {
         if (string.Equals(status?.Trim(), "Offsetting", StringComparison.OrdinalIgnoreCase))
-            return await ExportPairsAsync(sessionId,itemCode,itemName,categoryId,unitId,sortBy,descending,language,cancellationToken,withoutUnit,"excel");
+            return await ExportPairsAsync(sessionId,itemCode,itemName,categoryId,unitId,sortBy,descending,language,cancellationToken,withoutUnit,"excel",merchandiseType,reviewOnly,catalogSelection);
 
         var data = await GetData(
             sessionId,itemCode,itemName,categoryId,unitId,status,
-            sortBy,descending,cancellationToken,withoutUnit,language);
+            sortBy,descending,cancellationToken,withoutUnit,language,merchandiseType,reviewOnly,catalogSelection);
 
         var meta = await Metadata(sessionId,language,cancellationToken);
-        var title = $"{ReportTitle(status,language,itemCode ?? itemName,unitId,withoutUnit,categoryId)} — {meta.Type} {meta.Date.Year}";
+        var title = $"{ReportTitle(status,language,itemCode ?? itemName,unitId,withoutUnit,categoryId,merchandiseType,reviewOnly)} — {meta.Type} {meta.Date.Year}";
         using var workbook = new XLWorkbook();
         var ws = workbook.Worksheets.Add(
             Ar(language) ? "المقارنة" : "Comparison");
@@ -260,7 +297,7 @@ public sealed class ComparisonExportService : IComparisonExportService
 
         // --- Title banner ---
         using var logoStream = new MemoryStream(Logo());
-        
+
         for(var r=1;r<=8;r++) ws.Row(r).Height = 28;
         ws.Cell(9,1).Value = title;
         ws.Range(9,1,9,colCount).Merge();
@@ -299,7 +336,7 @@ public sealed class ComparisonExportService : IComparisonExportService
             "ValueDiff","Status"
         };
 
-        ws.Cell(11,1).Value = FilterInfo(sessionId,itemCode,itemName,categoryId,unitId,status,withoutUnit,language,data.Count);
+        ws.Cell(11,1).Value = FilterInfo(sessionId,itemCode,itemName,categoryId,unitId,status,withoutUnit,language,data.Count,merchandiseType,reviewOnly);
         ws.Range(11,1,11,colCount).Merge();
         ws.Row(11).Height = 24;
         const int headerRow = 13;
@@ -346,7 +383,12 @@ public sealed class ComparisonExportService : IComparisonExportService
             // Translate known status codes (Increase/Decrease/Match/...)
             // to the user's language; T() falls back to the raw value
             // for anything not in the dictionary, so this is always safe.
-            ws.Cell(row,16).Value = T(x.Status,language);
+            ws.Cell(row,16).Value = MerchandiseClassificationReview.AppendToStatus(T(x.Status,language), x.MerchandiseReviewReason, Ar(language));
+            if (x.MerchandiseReviewReason != null)
+            {
+                ws.Cell(row,16).Style.Alignment.WrapText = true;
+                ws.Row(row).Height = Math.Max(ws.Row(row).Height, 64);
+            }
 
             ws.Cell(row,7).Style.NumberFormat.Format = qtyFormat;
             ws.Cell(row,8).Style.NumberFormat.Format = qtyFormat;
@@ -484,18 +526,20 @@ public sealed class ComparisonExportService : IComparisonExportService
         string sortBy,
         bool descending,
         string language,
-        CancellationToken cancellationToken, bool withoutUnit = false)
+        CancellationToken cancellationToken, bool withoutUnit = false, string? merchandiseType = null, bool summaryOnly = false, bool reviewOnly = false, string? catalogSelection = null)
     {
         if (string.Equals(status?.Trim(), "Offsetting", StringComparison.OrdinalIgnoreCase))
-            return await ExportPairsAsync(sessionId,itemCode,itemName,categoryId,unitId,sortBy,descending,language,cancellationToken,withoutUnit,"pdf");
+            return await ExportPairsAsync(sessionId,itemCode,itemName,categoryId,unitId,sortBy,descending,language,cancellationToken,withoutUnit,summaryOnly ? "filtered-summary" : "pdf",merchandiseType,reviewOnly,catalogSelection);
 
         var data = await GetData(
             sessionId,itemCode,itemName,categoryId,unitId,status,
-            sortBy,descending,cancellationToken,withoutUnit,language);
+            sortBy,descending,cancellationToken,withoutUnit,language,merchandiseType,reviewOnly,catalogSelection);
 
         var meta = await Metadata(sessionId,language,cancellationToken);
-        var title = $"{T("Title",language)} — {meta.Type} {meta.Date.Year}";
+        var reportTitle = summaryOnly ? FilteredComparisonPdf.SummaryTitle(Ar(language)) : T("Title",language);
+        var title = $"{reportTitle} — {meta.Type} {meta.Date.Year}";
         var state=await SessionDataState(sessionId,cancellationToken);
+        var selectedCatalogLabels = await CatalogFilterLabelsAsync(catalogSelection, Ar(language), cancellationToken);
         QuestPDF.Settings.License = LicenseType.Community;
         InventoryPdfLayout.EnsureFont();
 
@@ -513,90 +557,58 @@ public sealed class ComparisonExportService : IComparisonExportService
                 page.Header().Column(col => InventoryPdfLayout.Header(col,Logo(true),title,
                     InventoryPdfLayout.BranchHeading(meta.Branch,Ar(language))));
 
-                page.Content().Column(content => {
-                var ar = Ar(language);
-                var fields = new List<(string Label,string Value)> {
-                    (T("Type",language),meta.Type), (T("Date",language),meta.Date.ToString("dd-MM-yyyy",System.Globalization.CultureInfo.InvariantCulture)),
-                    (T("Store",language),meta.Store), (ar?"مجموع الأصناف":"Total items",InventoryPdfLayout.Number(data.Count))
-                };
-                fields.Add((ar?"نوع المقارنة":"Comparison type",string.IsNullOrWhiteSpace(status)||status=="All"?(ar?"جميع الحالات":"All statuses"):T(status,language)));
-                var search = itemCode ?? itemName;
-                if(!string.IsNullOrWhiteSpace(search)) fields.Add((T("Search",language),search));
-                if(withoutUnit) fields.Add((T("Unit",language),T("WithoutUnit",language)));
-                else if(unitId.HasValue) fields.Add((T("Unit",language),unitId.Value.ToString()));
-                if(categoryId.HasValue) fields.Add((T("Category",language),categoryId.Value.ToString()));
-                InventoryPdfLayout.InventoryInfo(content,ar?"معلومات الجرد":"Inventory information",fields.ToArray());
-                if(DashboardExportService.HasDataNotice(state))content.Item().PaddingVertical(5).Text(t=>t.Span(DashboardExportService.DataStateTitle(ar)+": "+DashboardExportService.DataStateText(state,ar)).FontSize(15).Bold().FontColor(Colors.Black).BackgroundColor(InventoryPdfLayout.HighlightGreen));
-                content.Item().PaddingTop(10).Table(table =>
+                page.Content().Column(content =>
                 {
-                    table.ColumnsDefinition(c => {
-                        // Reserve enough space for prices, values, item codes and status.
-                        foreach(var width in new float[]{20,79,130,100,90,43,48,48,48,53,65,65,83,83,83,100})
-                            c.RelativeColumn(width);
-                    });
-
-                    table.Header(header => {
-                    foreach(var h in new[]
+                    var ar = Ar(language);
+                    var fields = new List<(string Label, string Value)>
                     {
-                        "No","Code","Name1","Name2","Category","Unit",
-                        "BeforeQty","AfterQty","QtyDiff","QtyPercent",
-                        "BeforePrice","AfterPrice","BeforeValue","AfterValue",
-                        "ValueDiff","Status"
-                    })
-                        InventoryPdfLayout.TableHeader(header.Cell()).Text(T(h,language)).Bold().FontColor(Colors.Black).FontSize(13.5f);
-                    });
-
-                    var n = 1;
-
-                    foreach(var x in data)
-                    {
-                        var alternate = n % 2 == 0;
-                        void RowCell(string value) => Cell(table,value,alternate: alternate);
-                        void RowNumber(string value) => Cell(table,value,alternate: alternate,numeric:true);
-                        RowNumber(n++.ToString());
-                        RowCell(x.ItemCode);
-                        RowCell(x.ItemName1);
-                        RowCell(x.ItemName2 ?? "");
-                        RowCell(x.CategoryName);
-                        RowCell(x.UnitName);
-                        RowNumber(x.QuantityBefore.HasValue ? InventoryPdfLayout.Number(x.QuantityBefore.Value) : "");
-                        RowNumber(x.QuantityAfter.HasValue ? InventoryPdfLayout.Number(x.QuantityAfter.Value) : "");
-                        RowNumber(x.QuantityDifference.HasValue ? InventoryPdfLayout.SignedNumber(x.QuantityDifference.Value) : "");
-                        RowNumber(x.DifferencePercentage.HasValue ? InventoryPdfLayout.SignedNumber(x.DifferencePercentage.Value) + "%" : "");
-                        RowNumber(x.ConsumerPriceBefore.HasValue ? InventoryPdfLayout.Number(x.ConsumerPriceBefore.Value) : "");
-                        RowNumber(x.ConsumerPriceAfter.HasValue ? InventoryPdfLayout.Number(x.ConsumerPriceAfter.Value) : "");
-                        RowNumber(x.BeforeValue.HasValue ? InventoryPdfLayout.Number(x.BeforeValue.Value) : "");
-                        RowNumber(x.AfterValue.HasValue ? InventoryPdfLayout.Number(x.AfterValue.Value) : "");
-                        RowNumber(x.ValueDifference.HasValue ? InventoryPdfLayout.SignedNumber(x.ValueDifference.Value) : "");
-                        RowCell(T(x.Status,language));
-                    }
-                });
-
-                content.Item().PaddingTop(12).ShowEntire().Column(summary => {
-                    var culture = System.Globalization.CultureInfo.GetCultureInfo("en-US");
-                    string Num(decimal value) => InventoryPdfLayout.Number(value);
-                    var metrics = new (string Label,string Value)[]{
-                        (Ar(language)?"مجموع الأصناف":"Total items",data.Count.ToString("N0",culture)),
-                        (T("BeforeQty",language),Num(data.Sum(x=>x.QuantityBefore??0m))),
-                        (T("AfterQty",language),Num(data.Sum(x=>x.QuantityAfter??0m))),
-                        (Ar(language)?"مجموع أسعار المستهلك قبل الجرد":"Sum of consumer prices before",Num(data.Sum(x=>x.ConsumerPriceBefore??0m))),
-                        (Ar(language)?"مجموع أسعار المستهلك بعد الجرد":"Sum of consumer prices after",Num(data.Sum(x=>x.ConsumerPriceAfter??0m))),
-                        (T("BeforeValue",language),Num(data.Sum(x=>x.BeforeValue??0m))),
-                        (T("AfterValue",language),Num(data.Sum(x=>x.AfterValue??0m))),
-                        (T("ValueDiff",language),InventoryPdfLayout.SignedNumber(data.Sum(x=>(x.AfterValue??0m)-(x.BeforeValue??0m))))
+                        (T("Type", language), meta.Type),
+                        (T("Date", language), meta.Date.ToString("dd-MM-yyyy", System.Globalization.CultureInfo.InvariantCulture)),
+                        (T("Store", language), meta.Store),
+                        (ar ? "مجموع الأصناف" : "Total items", InventoryPdfLayout.Number(data.Count)),
+                        (ar ? "نوع المقارنة" : "Comparison type",
+                            string.IsNullOrWhiteSpace(status) || status == "All"
+                                ? (ar ? "جميع الحالات" : "All statuses")
+                                : T(status, language))
                     };
-                    summary.Item().Background(InventoryPdfLayout.SectionColor).Padding(7).AlignCenter()
-                        .Text(Ar(language)?"إجماليات النتائج المفلترة (القيم والأسعار بالدينار العراقي)":"Filtered totals (prices and values in IQD)").Bold().FontSize(14);
-                    summary.Item().Table(t => {
-                        t.ColumnsDefinition(cols => { for(var i=0;i<4;i++) cols.RelativeColumn(); });
-                        foreach(var metric in metrics){
-                            t.Cell().Border(0.5f).BorderColor(InventoryPdfLayout.BorderColor).PaddingVertical(6).PaddingHorizontal(5).Column(col => {
-                                col.Item().AlignCenter().Text(metric.Label).FontSize(13.5f).Bold();
-                                InventoryPdfLayout.MetricText(col.Item().PaddingTop(3).AlignCenter(),metric.Value,metric.Label,14);
-                            });
-                        }
-                    });
-                });
+
+                    var search = itemCode ?? itemName;
+                    if (!string.IsNullOrWhiteSpace(search))
+                        fields.Add((T("Search", language), search));
+                    if (withoutUnit)
+                        fields.Add((T("Unit", language), T("WithoutUnit", language)));
+                    else if (unitId.HasValue)
+                        fields.Add((T("Unit", language), unitId.Value.ToString()));
+                    if (categoryId.HasValue)
+                        fields.Add((T("Category", language), categoryId.Value.ToString()));
+                    if (MerchandiseTypeFilter.IsActive(merchandiseType))
+                        fields.Add((MerchandiseTypeFilter.Heading(ar), MerchandiseTypeFilter.Label(merchandiseType, ar)));
+                    if (reviewOnly)
+                        fields.Add((ar ? "مراجعة التصنيف" : "Classification review", ClassificationReviewFilter.Label(ar)));
+                    if (selectedCatalogLabels.Count > 0)
+                        fields.AddRange(selectedCatalogLabels);
+                    else
+                        fields.Add((ar ? "التصنيفات" : "Categories", ar ? "جميع التصنيفات" : "All categories"));
+
+                    InventoryPdfLayout.InventoryInfo(
+                        content, ar ? "معلومات الجرد" : "Inventory information", fields.ToArray());
+
+                    if (DashboardExportService.HasDataNotice(state))
+                    {
+                        content.Item().PaddingVertical(5).Text(t =>
+                            t.Span(DashboardExportService.DataStateTitle(ar) + ": " +
+                                DashboardExportService.DataStateText(state, ar))
+                                .FontSize(15).Bold().FontColor(Colors.Black)
+                                .BackgroundColor(InventoryPdfLayout.HighlightGreen));
+                    }
+
+                    FilteredComparisonPdf.Totals(content, ar, BuildPdfMetrics(data, language));
+
+                    if (!summaryOnly && data.Count > 0)
+                    {
+                        content.Item().PageBreak();
+                        RenderPdfRows(content, data, language);
+                    }
                 });
                 InventoryPdfLayout.Footer(page.Footer(),InventoryPdfLayout.FooterDate(DateTimeOffset.UtcNow,Ar(language)),T("Page",language),Ar(language)?"من":"of",Ar(language)?"شعبة الحاسبة و التدقيق":"Computer and Audit Division");
             });
@@ -605,17 +617,104 @@ public sealed class ComparisonExportService : IComparisonExportService
         return document.GeneratePdf();
     }
 
-    private static void Cell(
-        TableDescriptor table,
-        string text,
-        bool bold = false, bool alternate = false, bool numeric = false)
+    private static (string Label, string Value)[] BuildPdfMetrics(
+        IReadOnlyList<InventoryComparisonExportItem> data,
+        string language)
     {
-        var cell = InventoryPdfLayout.TableBody(table.Cell(),alternate);
-        if(numeric){cell.ContentFromLeftToRight().Height(24).ScaleToFit().AlignCenter().Text(text).FontColor(Colors.Black).FontSize(13.5f).Bold();return;}
+        var ar = Ar(language);
+        string Num(decimal value) => InventoryPdfLayout.Number(value);
 
-        if(bold)
-            cell.Text(text).Bold();
-        else
-            cell.Text(text).FontColor(Colors.Black).FontSize(13.5f).Bold();
+        return new (string Label, string Value)[]
+        {
+            (ar ? "مجموع الأصناف" : "Total items", InventoryPdfLayout.Number(data.Count)),
+            (T("BeforeQty", language), Num(data.Sum(x => x.QuantityBefore ?? 0m))),
+            (T("AfterQty", language), Num(data.Sum(x => x.QuantityAfter ?? 0m))),
+            (ar ? "مجموع أسعار المستهلك قبل الجرد" : "Sum of consumer prices before",
+                Num(data.Sum(x => x.ConsumerPriceBefore ?? 0m))),
+            (ar ? "مجموع أسعار المستهلك بعد الجرد" : "Sum of consumer prices after",
+                Num(data.Sum(x => x.ConsumerPriceAfter ?? 0m))),
+            (T("BeforeValue", language), Num(data.Sum(x => x.BeforeValue ?? 0m))),
+            (T("AfterValue", language), Num(data.Sum(x => x.AfterValue ?? 0m))),
+            (T("ValueDiff", language), InventoryPdfLayout.SignedNumber(
+                data.Sum(x => (x.AfterValue ?? 0m) - (x.BeforeValue ?? 0m))))
+        };
+    }
+
+    // Make dense Arabic category/status text wrap at natural separators instead of
+    // shrinking an entire long token to an unreadable font size.
+    private static string PdfReadableText(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text)) return "";
+        return text.Replace("/", " / ").Replace("،", "، ").Replace("؛", "؛ ")
+            .Replace(".", ". ");
+    }
+
+    private static void RenderPdfRows(
+        ColumnDescriptor content,
+        IReadOnlyList<InventoryComparisonExportItem> data,
+        string language)
+    {
+        const float fontSize = 16f;
+        var headers = new[]
+        {
+            "No", "Code", "Name1", "Name2", "Category", "Unit",
+            "BeforeQty", "AfterQty", "QtyDiff", "QtyPercent",
+            "BeforePrice", "AfterPrice", "BeforeValue", "AfterValue",
+            "ValueDiff", "Status"
+        }.Select(key => T(key, language)).ToArray();
+
+        var rows = data.Select((item, index) => new[]
+        {
+            (index + 1).ToString(),
+            item.ItemCode ?? "",
+            item.ItemName1 ?? "",
+            item.ItemName2 ?? "",
+            PdfReadableText(item.CategoryName),
+            item.UnitName ?? "",
+            Amount(item.QuantityBefore),
+            Amount(item.QuantityAfter),
+            Signed(item.QuantityDifference),
+            item.DifferencePercentage.HasValue ? Signed(item.DifferencePercentage) + "%" : "",
+            Amount(item.ConsumerPriceBefore),
+            Amount(item.ConsumerPriceAfter),
+            Amount(item.BeforeValue),
+            Amount(item.AfterValue),
+            Signed(item.ValueDifference),
+            PdfReadableText(MerchandiseClassificationReview.AppendToStatus(
+                T(item.Status, language), item.MerchandiseReviewReason, Ar(language)))
+        }).ToArray();
+
+        static string Amount(decimal? value) =>
+            value.HasValue ? InventoryPdfLayout.Number(value.Value) : "";
+
+        static string Signed(decimal? value) =>
+            value.HasValue ? InventoryPdfLayout.SignedNumber(value.Value) : "";
+
+        var weights = new float[] { 26, 73, 140, 97, 108, 41, 45, 45, 47, 53, 62, 62, 78, 78, 78, 125 };
+        var widths = PdfTableLayout.Allocate(PdfTableLayout.A3ContentWidth, weights, headers, rows, fontSize);
+
+        content.Item().PaddingTop(10).Table(table =>
+        {
+            table.ColumnsDefinition(columns =>
+            {
+                foreach (var width in widths)
+                    columns.RelativeColumn(width);
+            });
+
+            table.Header(header =>
+            {
+                for (var i = 0; i < headers.Length; i++)
+                    PdfTableLayout.DrawHeader(InventoryPdfLayout.TableHeader(header.Cell()), headers[i], widths[i], fontSize);
+            });
+
+            for (var rowIndex = 0; rowIndex < rows.Length; rowIndex++)
+            {
+                var blocks = PdfTableLayout.ComposeRow(rows[rowIndex], widths, fontSize, headers: headers);
+                var height = PdfTableLayout.RowHeight(blocks, 20f);
+
+                foreach (var block in blocks)
+                    PdfTableLayout.Draw(InventoryPdfLayout.TableBody(table.Cell(), rowIndex % 2 == 1, vertical: 4f), block, height);
+            }
+        });
     }
 }

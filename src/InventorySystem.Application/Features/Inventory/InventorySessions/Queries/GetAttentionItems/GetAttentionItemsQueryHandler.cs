@@ -29,7 +29,24 @@ public class GetAttentionItemsQueryHandler
                 !x.InventorySession!.IsDeleted &&
                 !x.Item!.IsDeleted);
 
-        var allPairs = await new GetPotentialMatchesQueryHandler(_context).GetAllAsync(request.SessionId,cancellationToken);
+        query = MerchandiseTypeFilter.Apply(query, request.MerchandiseType);
+        var allPairs = (await new GetPotentialMatchesQueryHandler(_context).GetAllAsync(request.SessionId,cancellationToken)).ToList();
+        if (MerchandiseTypeFilter.IsActive(request.MerchandiseType))
+        {
+            var seasonalIds = (await query.Select(x => x.Id).ToListAsync(cancellationToken)).ToHashSet();
+            allPairs = allPairs.Where(x => seasonalIds.Contains(x.SurplusDetailId) && seasonalIds.Contains(x.DeficitDetailId)).ToList();
+        }
+        query = await ClassificationReviewFilter.ApplyAsync(
+            query, request.ReviewOnly, cancellationToken);
+        if (request.ReviewOnly)
+        {
+            var reviewIds = (await query.Select(x => x.Id)
+                .ToListAsync(cancellationToken)).ToHashSet();
+            allPairs = allPairs.Where(pair =>
+                reviewIds.Contains(pair.SurplusDetailId) ||
+                reviewIds.Contains(pair.DeficitDetailId)).ToList();
+        }
+
         var matched = allPairs.SelectMany(x => new[] { x.SurplusDetailId,x.DeficitDetailId }).ToHashSet();
         var summaryRows = await query.Select(x => new GetConsolidatedDashboardQueryHandler.Row(x.Id,x.InventorySessionId,x.ItemId,x.QuantityBefore,x.QuantityAfter,x.ConsumerPriceBefore,x.ConsumerPriceAfter,x.BeforeValue,x.AfterValue,x.Item!.UnitId)).ToListAsync(cancellationToken);
         var summary = GetConsolidatedDashboardQueryHandler.AttentionFromRows(summaryRows,matched,allPairs.Count);
@@ -42,7 +59,12 @@ public class GetAttentionItemsQueryHandler
             var pairs = allPairs.Where(x=>matchingIds.Contains(x.SurplusDetailId)||matchingIds.Contains(x.DeficitDetailId)).ToArray();
             return new GetAttentionItemsResponse { Summary=summary, Pairs=pairs.Skip((int)Math.Min(((long)pageNumber-1)*pageSize,pairs.Length)).Take(pageSize).ToArray(), TotalCount=pairs.Length, PageNumber=pageNumber, PageSize=pageSize };
         }
-        query = ApplyAttentionFilter(query,attentionType,matched.Count == 0 ? new[]{-1} : matched.ToArray());
+        // Reviewing all classifications also includes otherwise matched items.
+        if (!request.ReviewOnly || (!string.IsNullOrWhiteSpace(attentionType) && attentionType != "All"))
+        {
+            query = ApplyAttentionFilter(
+                query, attentionType, matched.Count == 0 ? new[] { -1 } : matched.ToArray());
+        }
         query = ApplySorting(query,request).ThenBy(x=>x.Id);
         var totalCount = await query.CountAsync(cancellationToken);
 
@@ -59,6 +81,8 @@ public class GetAttentionItemsQueryHandler
                 ItemName2 = x.Item.ItemName2,
 
                 CategoryId = x.Item.CategoryId,
+                ReviewCategoryArabic = x.Item.Category != null ? x.Item.Category.CategoryNameArabic : null,
+                ReviewCategoryEnglish = x.Item.Category != null ? x.Item.Category.CategoryNameEnglish : null,
                 CategoryName = x.Item.Category != null
                     ? x.Item.Category.CategoryNameArabic
                     : string.Empty,

@@ -230,15 +230,16 @@ public class InventorySessionsController : ControllerBase
 
     [HttpGet("comparison/consolidated/export/{format}")]
     [HasPermission(PermissionCodes.ComparisonExport)]
-    public async Task<IActionResult> ExportConsolidatedComparison(string format,int year,InventoryType inventoryType,int? branchId,int? storeId,string? storeType,string? branchIds,string? storeIds,[FromQuery] GetInventoryComparisonQuery query,string language = "ar",CancellationToken cancellationToken = default){
+    public async Task<IActionResult> ExportConsolidatedComparison(string format,int year,InventoryType inventoryType,int? branchId,int? storeId,string? storeType,string? branchIds,string? storeIds,[FromQuery] GetInventoryComparisonQuery query,string language = "ar",CancellationToken cancellationToken = default, [FromQuery] bool summaryOnly = false){
         if(!ValidScope(year,inventoryType,branchId,storeId,storeType) || !TryBranches(branchIds,branchId,storeId,out var ids) || !TryBranches(storeIds,storeId,null,out var selectedStores) || (selectedStores.Length > 0 && !string.IsNullOrEmpty(storeType)) || format is not ("excel" or "pdf" or "executive" or "recommendations")) return BadRequest();
         var scope = new GetConsolidatedDashboardQuery(year,inventoryType,branchId,storeId,null,ids,StoreIds:selectedStores);
         if(format is "executive" or "recommendations"){
             var report = await _dashboardExportService.ExportConsolidatedAsync(scope,format,language,cancellationToken);
             return File(report,"application/pdf",ConsolidatedReportName(await _dashboardExportService.ConsolidatedFileNameAsync(scope,format,language,false,null,cancellationToken),language,format));
         }
-        var file = await _dashboardExportService.ExportConsolidatedComparisonAsync(query with { SessionId = 0, Scope = scope, PageNumber = 1, PageSize = 0, Language = language == "en" ? "en" : "ar" },format,language,cancellationToken);
-        return File(file,format == "excel" ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" : "application/pdf",await _dashboardExportService.ConsolidatedFileNameAsync(scope,format,language,true,query.Status,cancellationToken,query));
+        var reportFormat = format == "pdf" && summaryOnly ? "filtered-summary" : format;
+        var file = await _dashboardExportService.ExportConsolidatedComparisonAsync(query with { SessionId = 0, Scope = scope, PageNumber = 1, PageSize = 0, Language = language == "en" ? "en" : "ar" },reportFormat,language,cancellationToken);
+        return File(file,format == "excel" ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" : "application/pdf",await _dashboardExportService.ConsolidatedFileNameAsync(scope,reportFormat,language,true,query.Status,cancellationToken,query));
     }
 
     [HttpGet("dashboard/consolidated")]
@@ -359,18 +360,21 @@ public class InventorySessionsController : ControllerBase
     [FromQuery] bool descending = false,
     [FromQuery] string language = "ar",
     CancellationToken cancellationToken = default,
-        [FromQuery] bool withoutUnit = false)
+        [FromQuery] bool withoutUnit = false,
+        [FromQuery] string? merchandiseType = null,
+        [FromQuery] bool reviewOnly = false,
+        [FromQuery] string? catalogSelection = null)
     {
         language = language == "en" ? "en" : "ar";
 
         var file = await _comparisonExportService.ExportExcelAsync(
             id, itemCode, itemName, categoryId, unitId, status,
-            sortBy, descending, language, cancellationToken, withoutUnit);
+            sortBy, descending, language, cancellationToken, withoutUnit, merchandiseType, reviewOnly, catalogSelection);
 
         return File(
             file,
             "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            await _comparisonExportService.GetFileNameAsync(id,"xlsx",language,status,itemCode ?? itemName,unitId,withoutUnit,categoryId,cancellationToken));
+            await _comparisonExportService.GetFileNameAsync(id,"xlsx",language,status,itemCode ?? itemName,unitId,withoutUnit,categoryId,cancellationToken,merchandiseType,reviewOnly: reviewOnly));
     }
 
     // ==========================================
@@ -389,22 +393,25 @@ public class InventorySessionsController : ControllerBase
         [FromQuery] bool descending = false,
         [FromQuery] string language = "ar",
         CancellationToken cancellationToken = default,
-        [FromQuery] bool withoutUnit = false)
+        [FromQuery] bool withoutUnit = false,
+        [FromQuery] string? merchandiseType = null,
+        [FromQuery] bool summaryOnly = false,
+        [FromQuery] bool reviewOnly = false,
+        [FromQuery] string? catalogSelection = null)
     {
         language = language == "en" ? "en" : "ar";
 
         var file = await _comparisonExportService.ExportPdfAsync(
             id, itemCode, itemName, categoryId, unitId, status,
-            sortBy, descending, language, cancellationToken, withoutUnit);
+            sortBy, descending, language, cancellationToken, withoutUnit, merchandiseType, summaryOnly, reviewOnly, catalogSelection);
 
         return File(
             file,
             "application/pdf",
-            await _comparisonExportService.GetFileNameAsync(id,"pdf",language,status,itemCode ?? itemName,unitId,withoutUnit,categoryId,cancellationToken));
+            await _comparisonExportService.GetFileNameAsync(id,"pdf",language,status,itemCode ?? itemName,unitId,withoutUnit,categoryId,cancellationToken,merchandiseType,summaryOnly,reviewOnly, catalogSelection));
     }
 }
 public sealed class UpdateInventorySessionRequest{
     public InventoryType InventoryType { get; set; }
     public DateTime InventoryDate { get; set; }
 }
-

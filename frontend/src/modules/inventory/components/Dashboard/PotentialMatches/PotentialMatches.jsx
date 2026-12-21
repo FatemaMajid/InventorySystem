@@ -81,4 +81,3 @@ function PotentialMatchesContent({ sessionId, pageSize, setPageSize }) {
     </>}
   </section>;
 }
-

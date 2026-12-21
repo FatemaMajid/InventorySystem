@@ -1,3 +1,4 @@
+import MerchandiseReviewNote from "../../MerchandiseReviewNote/MerchandiseReviewNote";
 import { scheduleRequest } from "../../../../../services/scheduleRequest.js";
 import { useEffect, useMemo, useState } from "react";
 import { useLanguage } from "../../../../../context/useLanguage";
@@ -18,6 +19,8 @@ const EMPTY_FILTERS = {
   search: "",
   category: "All",
   unit: "All",
+  merchandiseType: "All",
+  reviewOnly: false,
 };
 
 const formatNumber = (value) => {
@@ -136,6 +139,8 @@ function ComparisonResults({ sessionId, fixedStatus }) {
                 ? null
                 : filters.unit,
             withoutUnit: filters.unit === "WithoutUnit",
+            merchandiseType: filters.merchandiseType,
+            reviewOnly: filters.reviewOnly,
 
             status:
               filters.status === "All"
@@ -192,6 +197,8 @@ function ComparisonResults({ sessionId, fixedStatus }) {
     filters.search,
     filters.category,
     filters.unit,
+    filters.merchandiseType,
+    filters.reviewOnly,
     t.error,
   ]);
 
@@ -434,7 +441,7 @@ function ComparisonResults({ sessionId, fixedStatus }) {
                           </td>
 
                           <td>
-                            {item.itemName1 || "—"}
+                            {item.itemName1 || "—"}<MerchandiseReviewNote reason={item.merchandiseReviewReason} />
                           </td>
                           <td>{item.itemName2 ?? ""}</td>
 

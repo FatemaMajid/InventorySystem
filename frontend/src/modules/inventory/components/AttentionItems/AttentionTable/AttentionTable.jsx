@@ -1,3 +1,4 @@
+import MerchandiseReviewNote from "../../MerchandiseReviewNote/MerchandiseReviewNote";
 import { useLanguage } from "../../../../../context/useLanguage";
 import Icon from "../../../../../components/UI/Icon/Icon";
 import LoadingState from "../../../../../components/UI/Loading/LoadingState/LoadingState";
@@ -82,7 +83,7 @@ const statusLabels = {
               {items.map((item) => (
                 <tr key={item.inventoryDetailId}>
                   <td className={styles.code}>{item.itemCode || "—"}</td>
-                  <td className={styles.name}>{item.itemName1 || "—"}</td>
+                  <td className={styles.name}>{item.itemName1 || "—"}<MerchandiseReviewNote reason={item.merchandiseReviewReason} /></td>
                   <td>{item.itemName2 ?? ""}</td>
                   <td>{item.categoryName || "—"}</td>
                   <td>{item.unitName || "—"}</td>

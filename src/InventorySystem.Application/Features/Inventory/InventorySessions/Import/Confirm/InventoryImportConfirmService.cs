@@ -3,6 +3,7 @@ using InventorySystem.Domain.Entities;
 using InventorySystem.Application.Common.Excel;
 using InventorySystem.Application.Common.Excel.Validation;
 using InventorySystem.Application.Common.Interfaces;
+using InventorySystem.Application.Features.Inventory.ItemAnalysis.Catalog;
 using InventorySystem.Application.Common.Localization;
 using InventorySystem.Application.Features.InventorySessions.Commands.ConfirmInventoryImport;
 using MediatR;
@@ -15,15 +16,18 @@ public class InventoryImportConfirmService
     private readonly IApplicationDbContext _context;
     private readonly IMediator _mediator;
     private readonly IAuditLogService _auditLogService;
+    private readonly IInventoryLinkWriter _links;
 
     public InventoryImportConfirmService(
         IApplicationDbContext context,
         IMediator mediator,
-        IAuditLogService auditLogService)
+        IAuditLogService auditLogService,
+        IInventoryLinkWriter links)
     {
         _context = context;
         _mediator = mediator;
         _auditLogService = auditLogService;
+        _links = links;
     }
 
     public async Task<InventoryImportConfirmResponse> ConfirmAsync(
@@ -205,6 +209,8 @@ public class InventoryImportConfirmService
         session.BeforeFileName = request.BeforeFileName;
         session.AfterFileName = request.AfterFileName;
         await _context.SaveChangesAsync(cancellationToken);
+        await _links.SyncSessionAsync(sessionId, cancellationToken);
+
         await _auditLogService.LogAsync("ReplaceExcel", "InventorySession", sessionId.ToString(),
             System.Text.Json.JsonSerializer.Serialize(new { oldBefore, oldAfter, newBefore = request.BeforeFileName, newAfter = request.AfterFileName, rows = replacements.Count }),
             cancellationToken: cancellationToken);

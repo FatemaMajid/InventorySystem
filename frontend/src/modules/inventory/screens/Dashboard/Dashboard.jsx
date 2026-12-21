@@ -399,5 +399,3 @@ function Dashboard() {
     return <><div className={styles.modeSwitch} role="group" aria-label={t.consolidated}><button type="button" aria-pressed={mode === "single"} onClick={() => setMode("single")}>{t.individual}</button><button type="button" aria-pressed={mode === "combined"} onClick={() => setMode("combined")}>{t.consolidated}</button></div>{mode === "single" ? <SingleDashboard /> : <ConsolidatedDashboard />}</>;
 }
 export default Dashboard;
-
-

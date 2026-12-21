@@ -1,0 +1,7 @@
+.levels {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;min-width:0;align-items:end}
+.level {min-width:0;position:relative}
+.level :global(details) {position:relative}
+.level :global(summary) {height:44px;border-radius:10px}
+.level :global(details > div) {max-height:300px;overflow-y:auto;max-width:min(330px,80vw);min-width:100%;box-sizing:border-box;z-index:90}
+@media(max-width:650px){.levels{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:430px){.levels{grid-template-columns:minmax(0,1fr)}}

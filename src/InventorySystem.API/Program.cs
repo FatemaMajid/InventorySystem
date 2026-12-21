@@ -37,6 +37,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddScoped<AuditLogInterceptor>();
 builder.Services.AddScoped<IAuditLogService, AuditLogService>();
+builder.Services.AddScoped<InventorySystem.Application.Features.Inventory.ItemAnalysis.Reports.IItemAnalysisPdfReport, InventorySystem.Infrastructure.Reports.ItemAnalysisPdfReport>();
 
 // =====================================================
 // Database
@@ -53,6 +54,15 @@ builder.Services.AddDbContext<ApplicationDbContext>((serviceProvider, options) =
 builder.Services.AddScoped<
     IApplicationDbContext,
     ApplicationDbContext>();
+
+builder.Services.AddDbContext<InventorySystem.Infrastructure.Persistence.ItemAnalysis.CatalogContext>(
+    options => options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+builder.Services.AddScoped<
+    InventorySystem.Application.Features.Inventory.ItemAnalysis.Catalog.ICatalogContext,
+    InventorySystem.Infrastructure.Persistence.ItemAnalysis.CatalogContext>();
+builder.Services.AddScoped<
+    InventorySystem.Application.Features.Inventory.ItemAnalysis.Catalog.IInventoryLinkWriter,
+    InventorySystem.Infrastructure.Persistence.ItemAnalysis.InventoryLinkWriter>();
 
 // =====================================================
 // Inventory Import
@@ -127,8 +137,7 @@ builder.Services.AddScoped<
 // JWT Authentication
 // =====================================================
 
-var jwtSecret =
-    builder.Configuration["Jwt:Secret"];
+var jwtSecret = builder.Configuration["Jwt:Secret"];
 
 if (string.IsNullOrWhiteSpace(jwtSecret))
 {

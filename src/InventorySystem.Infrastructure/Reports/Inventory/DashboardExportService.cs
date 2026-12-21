@@ -121,6 +121,17 @@ public sealed partial class DashboardExportService : IDashboardExportService
         var key = value.Trim().Replace(" ","").Replace("_","").Replace("-","");
         return T("Status" + key,ar);
     }
+    private static string? InventoryStatusHighlight(string label, bool ar)
+    {
+        if (label == StatusLabel("NewlyCounted", ar))
+            return "#CFE8FA";
+
+        if (label == StatusLabel("FullyDepleted", ar))
+            return "#FFE5A6";
+
+        return null;
+    }
+
     private static string N(decimal value) => InventoryPdfLayout.Number(value);
     private static string N(int value) => value.ToString("N0",NumberCulture);
     // Display-only formatting: stored quantities, magnitudes, totals and chart weights remain unchanged.
@@ -217,9 +228,11 @@ public sealed partial class DashboardExportService : IDashboardExportService
     public async Task<string> ConsolidatedFileNameAsync(GetConsolidatedDashboardQuery query,string format,string language,bool comparison,string? status,CancellationToken ct,GetInventoryComparisonQuery? filters = null){
         var ar = Ar(language);
         var names = await ScopeNames(query,ar,ct);
-        var parts = new List<string>{comparison ? (ar ? "تقرير_المقارنة" : "Inventory_Comparison") : (ar ? "تقرير_الجرد_التجميعي" : "Consolidated_Inventory"),query.Year.ToString(NumberCulture),ScopeType(query,ar),names.Branch,names.Store};
+        var parts = new List<string>{comparison ? (format == "filtered-summary" ? FilteredComparisonPdf.SummaryTitle(ar) : (ar ? "تقرير_المقارنة" : "Inventory_Comparison")) : (ar ? "تقرير_الجرد_التجميعي" : "Consolidated_Inventory"),query.Year.ToString(NumberCulture),ScopeType(query,ar),names.Branch,names.Store};
         if(comparison && !string.IsNullOrWhiteSpace(status) && status != "All") parts.Add(FilterLabel(status,ar));
         if(comparison && filters != null){
+            if (MerchandiseTypeFilter.IsActive(filters.MerchandiseType)) parts.Add(MerchandiseTypeFilter.Label(filters.MerchandiseType, ar));
+            if (filters.ReviewOnly) parts.Add(ClassificationReviewFilter.Label(ar));
             var search = filters.ItemCode ?? filters.ItemName;
             if(!string.IsNullOrWhiteSpace(search)) parts.Add((ar ? "بحث_" : "Search_")+search);
             if(filters.WithoutUnit) parts.Add(ar ? "بدون وحدة" : "Without unit");
@@ -282,7 +295,7 @@ public sealed partial class DashboardExportService : IDashboardExportService
             }
             var range=ws.Range(row,1,row,count); if(row%2==0) range.Style.Fill.BackgroundColor=XLColor.FromHtml("#"+Light);
             if(values.FirstOrDefault() is string label && (label=="الإجمالي"||label=="Total")){range.Style.Fill.BackgroundColor=XLColor.FromHtml("#"+Pale);range.Style.Font.Bold=true;totalRow=row;}
-            ws.Row(row++).Height=wide?43:34;
+            ws.Row(row++).Height=wide && values.LastOrDefault() is string statusText && statusText.Contains('\n') ? 78 : wide ? 43 : 34;
         }
         if(row==headerRow+1) ws.Cell(row++,1).Value=T("NoData",ar);
         ExcelGrid(ws.Range(headerRow,1,row-1,count));
@@ -363,6 +376,8 @@ public sealed partial class DashboardExportService : IDashboardExportService
         });
     }
     internal static byte[] RenderPairComparison(GetInventoryComparisonResponse result,string format,bool ar,string title,string branch,List<(string Label,string Value)> fields,bool showLocation){
+        var summaryOnly = format == "filtered-summary";
+        if (summaryOnly) title = FilteredComparisonPdf.SummaryTitle(ar) + " — " + title;
         var pairs = result.Pairs ?? throw new InvalidOperationException("Pair export requires pair results.");
         var totals = Json(result.FilteredTotals!);
         var pairTitle = T("PotentialMatches",ar);
@@ -391,27 +406,25 @@ public sealed partial class DashboardExportService : IDashboardExportService
             page.Header().Column(h=>InventoryPdfLayout.Header(h,Logo(true),title,InventoryPdfLayout.BranchHeading(branch,ar)));
             page.Content().Column(c=>{
                 InventoryPdfLayout.InventoryInfo(c,ar?"معلومات الجرد":"Inventory information",fields.Select(x=>(x.Label==(ar?"نوع النتائج":"Result category")?(ar?"نوع المقارنة":"Comparison type"):x.Label,x.Value)).ToArray());
-                 if(showLocation) PdfScopeStates(c,ar,ScopeStateRows(result.ScopeDataStates,ar));
-                PdfData(c,pairTitle,headers,rows,ar,pairNote,newPage:false,customWidths:showLocation?new float[]{95,105,65,145,100,65,65,145,100,65,70,55,65}:null);
-                c.Item().ShowEntire().Column(summary=>{
-                    summary.Item().PaddingTop(8).Text(summaryNote).FontSize(12);
-                    PdfSection(summary,summaryTitle,ar);
-                    summary.Item().Table(t=>{
-                        t.ColumnsDefinition(cols=>{for(var i=0;i<4;i++) cols.RelativeColumn();});
-                        foreach(var metric in SummaryRows(totals,ar)){
-                            t.Cell().Border(0.5f).BorderColor(InventoryPdfLayout.BorderColor).PaddingVertical(5).PaddingHorizontal(5).Column(cell=>{
-                                cell.Item().AlignCenter().Text(metric[0]?.ToString()??"").FontSize(12).Bold();
-                                InventoryPdfLayout.MetricText(cell.Item().PaddingTop(3).AlignCenter(),metric[1] is decimal number?N(number):"—",metric[0]?.ToString()??"",12);
-                            });
-                        }
-                    });
-                });
+                var stateRows = ScopeStateRows(result.ScopeDataStates, ar);
+                FilteredComparisonPdf.Totals(c, ar, SummaryRows(totals, ar)
+                    .Select(metric => (metric[0]?.ToString() ?? "",
+                        metric[1] is decimal number ? N(number) : "—")).ToArray(), summaryTitle);
+                c.Item().PaddingTop(8).Text(summaryNote).FontSize(12);
+                if (!summaryOnly && pairs.Count > 0)
+                {
+                    if (showLocation) FilteredComparisonPdf.ScopeNotice(c, ar, stateRows.Length);
+                    PdfData(c, pairTitle, headers, rows, ar, pairNote,
+                        customWidths: showLocation ? new float[] {95,105,65,145,100,65,65,145,100,65,70,55,65} : null);
+                }
+                if (showLocation) PdfScopeStates(c, ar, stateRows);
 
             });
             ReportFooter(page.Footer(),ar);
         })).GeneratePdf();
     }
     public async Task<byte[]> ExportConsolidatedComparisonAsync(GetInventoryComparisonQuery query,string format,string language,CancellationToken cancellationToken){
+        var summaryOnly = format == "filtered-summary";
         var pairView = string.Equals(query.Status?.Trim(),"Offsetting",StringComparison.OrdinalIgnoreCase);
         var result = await _sender.Send(query with { PairView = pairView, PageNumber = 1, PageSize = 0 },cancellationToken);
         var ar = Ar(language);
@@ -419,22 +432,26 @@ public sealed partial class DashboardExportService : IDashboardExportService
         var title = $"{(ar ? "نتائج مقارنة الجرد" : "Inventory Comparison")} — {Label(scope.InventoryType.ToString(),ar)} {scope.Year}";
         var names = await ScopeNames(scope,ar,cancellationToken);
         var note = $"{scope.Year} | {Label(scope.InventoryType.ToString(),ar)} | {LocationNote(names,ar)} | {FilterLabel(query.Status,ar)} | {(ar?"عدد الأصناف":"Items")}: {result.TotalCount} | {query.ItemCode ?? query.ItemName ?? ""}";
+        if (MerchandiseTypeFilter.IsActive(query.MerchandiseType)) note += $" | {MerchandiseTypeFilter.Heading(ar)}: {MerchandiseTypeFilter.Label(query.MerchandiseType, ar)}";
+        if (query.ReviewOnly) note += $" | {ClassificationReviewFilter.Label(ar)}";
         if(pairView){
             var fields = new List<(string Label,string Value)> {
                 (T("InventoryType",ar),Label(scope.InventoryType.ToString(),ar)), (ar?"السنة":"Year",scope.Year.ToString(NumberCulture)),
                 (T("Branch",ar),names.Branch), (T("Store",ar),names.Store),
                 (ar?"نوع النتائج":"Result category",FilterLabel(query.Status,ar))
             };
+            if (MerchandiseTypeFilter.IsActive(query.MerchandiseType)) fields.Add((MerchandiseTypeFilter.Heading(ar), MerchandiseTypeFilter.Label(query.MerchandiseType, ar)));
+            if (query.ReviewOnly) fields.Add((ar ? "مراجعة التصنيف" : "Classification review", ClassificationReviewFilter.Label(ar)));
             if(!string.IsNullOrWhiteSpace(query.ItemCode ?? query.ItemName)) fields.Add((ar?"بحث":"Search",query.ItemCode ?? query.ItemName ?? ""));
             if(query.WithoutUnit) fields.Add((T("Unit",ar),ar?"بدون وحدة":"Without unit"));
             else if(query.UnitId.HasValue) fields.Add((T("Unit",ar),query.UnitId.Value.ToString(NumberCulture)));
             if(query.CategoryId.HasValue) fields.Add((ar?"التصنيف":"Category",query.CategoryId.Value.ToString(NumberCulture)));
             return RenderPairComparison(result,format,ar,title,names.Branch,fields,true);
         }
+        if (summaryOnly) title = FilteredComparisonPdf.SummaryTitle(ar) + " — " + title;
         var headers = new[]{T("Branch",ar),T("Store",ar),T("ItemCode",ar),T("ItemName",ar),T("ItemName2",ar),ar?"التصنيف":"Category",T("Unit",ar),T("QuantityBefore",ar),T("QuantityAfter",ar),ar?"فرق الكمية":"Quantity difference",T("Percentage",ar),ar?"السعر قبل الجرد":"Price before",ar?"السعر بعد الجرد":"Price after",T("ValueBefore",ar),T("ValueAfter",ar),T("Difference",ar),ar?"الحالة":"Status"};
-        var rows = result.Items.Select(x => new object?[]{ar?x.BranchName:x.BranchNameEnglish??x.BranchName,ar?x.StoreName:x.StoreNameEnglish??x.StoreName,x.ItemCode,x.ItemName1,x.ItemName2,x.CategoryName,x.UnitName,x.QuantityBefore,x.QuantityAfter,x.QuantityDifference,x.DifferencePercentage,x.ConsumerPriceBefore,x.ConsumerPriceAfter,x.BeforeValue,x.AfterValue,x.ValueDifference,FilterLabel(x.Status,ar)}).ToArray();
+        var rows = result.Items.Select(x => new object?[]{ar?x.BranchName:x.BranchNameEnglish??x.BranchName,ar?x.StoreName:x.StoreNameEnglish??x.StoreName,x.ItemCode,x.ItemName1,x.ItemName2,x.CategoryName,x.UnitName,x.QuantityBefore,x.QuantityAfter,x.QuantityDifference,x.DifferencePercentage,x.ConsumerPriceBefore,x.ConsumerPriceAfter,x.BeforeValue,x.AfterValue,x.ValueDifference,MerchandiseClassificationReview.AppendToStatus(FilterLabel(x.Status,ar),x.MerchandiseReviewReason,ar)}).ToArray();
         var totals = Json(result.FilteredTotals!);
-        var total = TotalCells(ar?"الإجمالي":"Total",totals);
                 if(format == "excel"){
             using var book = new XLWorkbook();
             BrandedExcelData(book,ar?"الملخص":"Summary",title,ar,new[]{ar?"المؤشر":"Metric",ar?"الإجمالي":"Total"},SummaryRows(totals,ar),note);
@@ -460,12 +477,28 @@ public sealed partial class DashboardExportService : IDashboardExportService
                     (ar?"عدد الأصناف":"Items",N(result.TotalCount))
                 };
                 fields.Add((ar?"نوع المقارنة":"Comparison type",FilterLabel(query.Status,ar)));
+                if (MerchandiseTypeFilter.IsActive(query.MerchandiseType)) fields.Add((MerchandiseTypeFilter.Heading(ar), MerchandiseTypeFilter.Label(query.MerchandiseType, ar)));
+                if (query.ReviewOnly) fields.Add((ar ? "مراجعة التصنيف" : "Classification review", ClassificationReviewFilter.Label(ar)));
                 var search = query.ItemCode ?? query.ItemName;
                 if(!string.IsNullOrWhiteSpace(search)) fields.Add((ar?"بحث":"Search",search));
-                InventoryPdfLayout.InventoryInfo(c,ar?"معلومات الجرد":"Inventory information",fields.ToArray());
-                PdfScopeStates(c,ar,ScopeStateRows(result.ScopeDataStates,ar));
-                PdfTitledPairs(c,T("Summary",ar),ar,TotalHeaders(ar).Skip(1).Zip(total.Skip(1),(h,v)=>(h,v is decimal number ? ReportAmount(h,number,ar) : v?.ToString() ?? "—")).ToArray());
-                PdfData(c,ar?"نتائج المقارنة":"Comparison results",headers,rows,ar,compact:true);
+                if (query.WithoutUnit) fields.Add((T("Unit", ar), ar ? "بدون وحدة" : "Without unit"));
+                else if (query.UnitId.HasValue) fields.Add((T("Unit", ar), query.UnitId.Value.ToString(NumberCulture)));
+                if (query.CategoryId.HasValue) fields.Add((ar ? "التصنيف" : "Category", query.CategoryId.Value.ToString(NumberCulture)));
+
+                InventoryPdfLayout.InventoryInfo(c, ar ? "معلومات الجرد" : "Inventory information", fields.ToArray());
+
+                var stateRows = ScopeStateRows(result.ScopeDataStates, ar);
+                FilteredComparisonPdf.Totals(c, ar, SummaryRows(totals, ar)
+                    .Select(metric => (metric[0]?.ToString() ?? "",
+                        metric[1] is decimal number ? ReportAmount(metric[0]?.ToString() ?? "", number, ar) : "—"))
+                    .ToArray());
+
+                if (!summaryOnly && rows.Length > 0)
+                {
+                    FilteredComparisonPdf.ScopeNotice(c, ar, stateRows.Length);
+                    PdfData(c, ar ? "نتائج المقارنة" : "Comparison results", headers, rows, ar, compact:true);
+                }
+                PdfScopeStates(c, ar, stateRows);
 
             });
             ReportFooter(page.Footer(),ar);
@@ -718,7 +751,7 @@ public sealed partial class DashboardExportService : IDashboardExportService
         ws.PageSetup.PageOrientation = XLPageOrientation.Landscape;
         ws.PageSetup.PaperSize = XLPaperSize.A4Paper;
         ws.PageSetup.FitToPages(1,0);
-        
+
         ExcelSection(ws, row += 2,T("Executive",ar));
         ExcelPair(ws,++row,T("Unmatched",ar),d.Summary.TotalItems-d.Summary.Match,T("QuantityPercent",ar),Ratio(d.InventoryQuantity.QuantityDifference,d.InventoryQuantity.TotalQuantityBefore));
         ws.Cell(row,6).Style.NumberFormat.Format = "0.00%";
@@ -842,6 +875,13 @@ public sealed partial class DashboardExportService : IDashboardExportService
         var names = await Names(sessionId,ar,cancellationToken);
         var pairs = await LoadPairs(sessionId,cancellationToken);
         var details = await LoadDetails(sessionId,cancellationToken);
+        return RenderIndividualPdf(d, ar, names, pairs, details);
+    }
+
+    private static byte[] RenderIndividualPdf(
+        GetInventoryDashboardResponse d, bool ar, (string Branch, string Store) names,
+        List<PotentialMatchPair> pairs, List<Detail> details)
+    {
         QuestPDF.Settings.License = LicenseType.Community;
         InventoryPdfLayout.EnsureFont();
         var document = Document.Create(root =>
@@ -1052,19 +1092,25 @@ public sealed partial class DashboardExportService : IDashboardExportService
     private static void PdfConsolidatedSummary(ColumnDescriptor c,JsonElement totals,JsonElement categories,bool ar){
         decimal V(string key)=>totals.GetProperty(key).GetDecimal();
         var match=categories.GetProperty("match").GetProperty("count").GetDecimal();
-        void Panel(IContainer container,string title,params (string Label,string Value)[] values){
+        void Panel(IContainer container,float panelWidth,string title,params (string Label,string Value)[] values){
             container.Border(0.5f).BorderColor(InventoryPdfLayout.BorderColor).Column(panel=>{
                 panel.Item().Background(InventoryPdfLayout.SectionColor).Padding(6).AlignCenter().Text(title).FontSize(15).Bold();
                 foreach(var value in values) panel.Item().BorderTop(0.5f).BorderColor(InventoryPdfLayout.BorderColor).PaddingVertical(4).PaddingHorizontal(6).Row(row=>{
-                    row.RelativeItem(1.2f).AlignMiddle().Text(value.Label).FontSize(13).Bold();
-                    InventoryPdfLayout.MetricText(row.RelativeItem(1).AlignMiddle().AlignCenter(),value.Value,value.Label,11);
+                    var usableWidth = panelWidth - 14f;
+                    var label = PdfTableLayout.Compose(value.Label, usableWidth * 1.2f / 2.2f, 13f);
+                    var amount = PdfTableLayout.Compose(value.Value, usableWidth / 2.2f, 13f,
+                        PdfTableLayout.IsAtomic(value.Value));
+                    var height = PdfTableLayout.RowHeight(new[] { label, amount });
+                    PdfTableLayout.Draw(row.RelativeItem(1.2f), label, height, center: false);
+                    PdfTableLayout.Draw(row.RelativeItem(), amount, height,
+                        highlight: InventoryPdfLayout.HighlightFor(value.Label));
                 });
             });
         }
         c.Item().PaddingTop(8).ShowEntire().Row(row=>{
-            Panel(row.RelativeItem(),T("Summary",ar),(T("TotalItems",ar),N(V("count"))),(T("Match",ar),N(match)),(T("Unmatched",ar),N(V("count")-match)),(T("Percentage",ar),P(V("count")==0?0:100m*match/V("count"))));
+            Panel(row.RelativeItem(),(PdfTableLayout.A3ContentWidth - 8f) / 2.35f,T("Summary",ar),(T("TotalItems",ar),N(V("count"))),(T("Match",ar),N(match)),(T("Unmatched",ar),N(V("count")-match)),(T("Percentage",ar),P(V("count")==0?0:100m*match/V("count"))));
             row.ConstantItem(8);
-            Panel(row.RelativeItem(1.35f),T("Financial",ar),(T("ValueBefore",ar),N(V("valueBefore"))),(T("ValueAfter",ar),N(V("valueAfter"))),(T("PositiveValue",ar),DirectionalAmount(V("valueIncrease"),1)),(T("NegativeValue",ar),DirectionalAmount(V("valueDecrease"),-1)),(T("Difference",ar),SignedAmount(V("valueDifference"))),(T("DifferencePercent",ar),PercentOrDash(Ratio(V("valueDifference"),V("valueBefore"))*100m)));
+            Panel(row.RelativeItem(1.35f),(PdfTableLayout.A3ContentWidth - 8f) * 1.35f / 2.35f,T("Financial",ar),(T("ValueBefore",ar),N(V("valueBefore"))),(T("ValueAfter",ar),N(V("valueAfter"))),(T("PositiveValue",ar),DirectionalAmount(V("valueIncrease"),1)),(T("NegativeValue",ar),DirectionalAmount(V("valueDecrease"),-1)),(T("Difference",ar),SignedAmount(V("valueDifference"))),(T("DifferencePercent",ar),PercentOrDash(Ratio(V("valueDifference"),V("valueBefore"))*100m)));
         });
         PdfQuantitySummary(c,V("quantityBefore"),V("quantityAfter"),V("quantityIncrease"),V("quantityDecrease"),V("quantityAfter")-V("quantityBefore"),ar,highlight:true);
     }
@@ -1091,10 +1137,12 @@ public sealed partial class DashboardExportService : IDashboardExportService
                 row.RelativeItem(1.6f).Background("#B7D0B9").Padding(3).AlignCenter().Text(T("ValueAfter",ar)).Bold();
                 row.RelativeItem(5).AlignCenter().Text(ar?"مقياس موحد للقيم":"Common value scale").Bold();
             });
-            foreach(var item in chunk) c.Item().BorderBottom(0.5f).BorderColor(InventoryPdfLayout.BorderColor).PaddingVertical(4).Row(row=>{
-                row.RelativeItem(2).AlignMiddle().Text(item.Label).FontSize(14).Bold();
-                row.RelativeItem(1.6f).AlignMiddle().AlignCenter().Text(N(item.Before)).FontSize(13);
-                row.RelativeItem(1.6f).AlignMiddle().AlignCenter().Text(N(item.After)).FontSize(13);
+            foreach(var item in chunk) c.Item().ShowEntire().BorderBottom(0.5f).BorderColor(InventoryPdfLayout.BorderColor).PaddingVertical(4).Row(row=>{
+                const float labelWidth = PdfTableLayout.A3ContentWidth * 2f / 10.2f - 4f;
+                const float amountWidth = PdfTableLayout.A3ContentWidth * 1.6f / 10.2f - 4f;
+                PdfTableLayout.DrawText(row.RelativeItem(2).AlignMiddle(), item.Label, labelWidth, 14f);
+                PdfTableLayout.DrawText(row.RelativeItem(1.6f).AlignMiddle(), N(item.Before), amountWidth, 13f);
+                PdfTableLayout.DrawText(row.RelativeItem(1.6f).AlignMiddle(), N(item.After), amountWidth, 13f);
                 row.RelativeItem(5).AlignMiddle().Svg(Bars(item.Before,item.After));
             });
         }
@@ -1340,11 +1388,14 @@ public sealed partial class DashboardExportService : IDashboardExportService
     private static void PdfData(ColumnDescriptor c,string title,string[] headers,IEnumerable<object?[]> rows,bool ar,string? note=null,bool compact=false,bool newPage=true,string? grouped=null,float[]? customWidths=null){
         var largeSummary = grouped is "status" or "statusDetailed" or "indicator" or "indicatorCounts";
         var compactIndicators=compact && grouped=="indicatorCounts";
-        var fontSize = compactIndicators ? 15f : largeSummary ? 17f : compact ? 13f : headers.Length >= 13 ? 13.5f : 15f;
-        var bodyPadding=compactIndicators?4f:largeSummary?10f:7f;
+        var fontSize = compactIndicators ? 13.5f : largeSummary ? 16f : headers.Length >= 16 ? 12f : compact ? 13f : headers.Length >= 13 ? 13.5f : 15f;
+        var bodyPadding = compactIndicators ? 3f : largeSummary ? 5f : 4f;
+        var sourceRows = rows.ToArray();
+        var formattedRows = sourceRows.Select(values => values.Select((value, i) =>
+            value is decimal number ? ReportAmount(headers[i],number,ar) : value?.ToString() ?? "—").ToArray()).ToArray();
         if(newPage) c.Item().PageBreak();
         c.Item().PaddingTop(12).Table(t => {
-            var widths = customWidths ?? (grouped=="statusDetailed" ? new float[]{150,65,80,80,75,106,106,125,125,125}
+            var weights = customWidths ?? (grouped=="statusDetailed" ? new float[]{150,65,80,80,75,106,106,125,125,125}
                 : grouped=="status" ? new float[]{150,60,85,85,112,112,125,125,58}
                 : grouped=="indicatorCounts" ? new float[]{142,82,60,60,70,70,96,96,126,126,112,112,120}
                 : grouped=="location" || grouped=="indicator" ? new float[]{135,53,75,75,63,63,102,102,124,124,105,105,110}
@@ -1356,66 +1407,127 @@ public sealed partial class DashboardExportService : IDashboardExportService
                 : headers.Length == 11 ? new float[]{65,145,100,65,65,145,100,65,70,55,65}
                 : headers.Length == 9 ? new float[]{150,60,85,85,105,105,115,115,65}
                 : Enumerable.Repeat(1f,headers.Length).ToArray());
-            t.ColumnsDefinition(cols => { foreach(var width in widths) cols.RelativeColumn(width); });
+            var widths = PdfTableLayout.Allocate(PdfTableLayout.A3ContentWidth, weights, headers, formattedRows, fontSize);
+            // Use one readable size per numeric group, measured against the longest value.
+// Keep the current table width and row heights unchanged.
+float UniformNumberSize(bool financial)
+{
+    var sizes = formattedRows.SelectMany((row, rowIndex) => row.Select((value, column) =>
+        sourceRows[rowIndex][column] is decimal &&
+        ((grouped == "location" && (column >= 7) == financial) ||
+         (grouped == "sessions" && (column >= 9) == financial))
+            ? PdfTableLayout.Compose(value, widths[column] - 4f, 13.5f, atomic: true).FontSize
+            : 13.5f));
+    return sizes.DefaultIfEmpty(13.5f).Min();
+}
+var financialNumberSize = grouped is "location" or "sessions" ? UniformNumberSize(true) : 13.5f;
+var quantityNumberSize = grouped is "location" or "sessions" ? UniformNumberSize(false) : 13.5f;
+t.ColumnsDefinition(cols => { foreach(var width in widths) cols.RelativeColumn(width); });
             t.Header(h => {
                 h.Cell().ColumnSpan((uint)headers.Length).Background(InventoryPdfLayout.SectionColor)
                     .BorderBottom(0.5f).BorderColor(InventoryPdfLayout.FrameColor).PaddingVertical(7).PaddingHorizontal(8)
                     .Text(title).Bold().FontSize(compact?14:16).FontColor(Colors.Black);
                 if(note!=null) h.Cell().ColumnSpan((uint)headers.Length).PaddingVertical(5).PaddingHorizontal(4).Text(note).FontColor(Colors.Black);
-                void H(IContainer cell,string label){
-                    var header=compactIndicators
+                void H(IContainer cell, string label, int first, int span = 1)
+                {
+                    var header = compactIndicators || grouped is "status" or "statusDetailed"
                         ? cell.Background(InventoryPdfLayout.SectionColor).Border(.75f).BorderColor(InventoryPdfLayout.BorderColor).PaddingVertical(4).PaddingHorizontal(2.5f).AlignCenter().AlignMiddle()
                         : InventoryPdfLayout.TableHeader(cell);
-                    if(grouped=="indicatorCounts" && label==(ar?"الإجمالي":"Total"))
-                        header.Height(compactIndicators?24:30).ScaleToFit().Text(label).FontColor(Colors.Black).Bold().FontSize(fontSize);
-                    else header.Text(label).FontColor(Colors.Black).Bold().FontSize(fontSize);
+                    PdfTableLayout.DrawHeader(header, label, widths.Skip(first).Take(span).Sum(),
+                        grouped is "status" or "statusDetailed" ? 14f : fontSize);
                 }
                 var qty = ar?"الكميات":"Quantities";
                 var prices = ar?"مجموع أسعار المستهلك (د.ع)":"Consumer price sums (IQD)";
                 var money = ar?"القيم المالية (د.ع)":"Financial values (IQD)";
                 var prior=ar?"قبل الجرد":"Before"; var later=ar?"بعد الجرد":"After";
                 var increase=ar?"الزيادة":"Increase"; var decrease=ar?"النقص":"Decrease"; var diff=ar?"صافي الفرق":"Net difference";
-                if(grouped=="status"){
-                    H(h.Cell().RowSpan(2),headers[0]); H(h.Cell().RowSpan(2),headers[1]);
-                    H(h.Cell().ColumnSpan(2),qty); H(h.Cell().ColumnSpan(2),prices); H(h.Cell().ColumnSpan(2),money); H(h.Cell().RowSpan(2),headers[8]);
-                    foreach(var label in new[]{prior,later,prior,later,prior,later}) H(h.Cell(),label);
-                } else if(grouped=="statusDetailed"){
-                    H(h.Cell().RowSpan(2),headers[0]); H(h.Cell().RowSpan(2),headers[1]);
-                    H(h.Cell().ColumnSpan(2),qty); H(h.Cell().RowSpan(2),headers[4]); H(h.Cell().ColumnSpan(2),prices); H(h.Cell().ColumnSpan(3),money);
-                    foreach(var label in new[]{prior,later,prior,later,prior,later,headers[9]}) H(h.Cell(),label);
-                } else if(grouped=="indicatorCounts"){
-                    H(h.Cell().RowSpan(2),headers[0]); H(h.Cell().ColumnSpan(3),ar?"عدد الأصناف":"Item counts"); H(h.Cell().ColumnSpan(2),qty); H(h.Cell().ColumnSpan(2),prices); H(h.Cell().ColumnSpan(5),money);
-                    foreach(var label in new[]{ar?"الإجمالي":"Total",increase,decrease,prior,later,prior,later,prior,later,increase,decrease,diff}) H(h.Cell(),label);
-                } else if(grouped=="location" || grouped=="indicator" || grouped=="sessions"){
-                    var sessions=grouped=="sessions";
-                    for(var i=0;i<(sessions?4:2);i++) H(h.Cell().RowSpan(2),i==0&&!sessions?(grouped=="indicator"?(ar?"المؤشر":"Indicator"):(ar?"الفرع / المستودع":"Location")):headers[i]);
-                    H(h.Cell().ColumnSpan(4),qty);
-                    if(!sessions) H(h.Cell().ColumnSpan(2),prices);
-                    H(h.Cell().ColumnSpan(5),money);
-                    foreach(var label in new[]{prior,later,increase,decrease}) H(h.Cell(),label);
-                    if(!sessions){ H(h.Cell(),prior); H(h.Cell(),later); }
-                    foreach(var label in new[]{prior,later,increase,decrease,diff}) H(h.Cell(),label);
-                } else foreach(var header in headers) H(h.Cell(),header);
-            });
-            var any=false;
-            var rowIndex=0;
-            foreach(var values in rows){
-                any=true;
-                var total=string.Equals(values.FirstOrDefault()?.ToString(),ar?"الإجمالي":"Total",StringComparison.Ordinal);
-                for(var i=0;i<values.Length;i++){
-                    var value=values[i];
-                    if(value is decimal number){
-                        var text=ReportAmount(headers[i],number,ar);
-                        var available=1125f*widths[i]/widths.Sum()-7f;
-                        var size=Math.Min(fontSize,available/(Math.Max(1,text.Length)*(largeSummary?0.57f:0.68f)));
-                        var cell=InventoryPdfLayout.TableBody(t.Cell(),rowIndex%2==1,total,bodyPadding);
-                        if(InventoryPdfLayout.HighlightFor(headers[i]) is string fill) cell=cell.Background(fill);
-                        cell.ContentFromLeftToRight().Height(compactIndicators?24:largeSummary?30:22).ScaleToFit().AlignMiddle().Text(text).FontSize(Math.Max(largeSummary?12f:9f,size)).Bold().FontColor(Colors.Black);
-                    } else PdfCell(t,value is decimal other ? N(other) : value?.ToString() ?? "—",largeSummary,fontSize,bodyPadding,rowIndex%2==1,total);
+                if (grouped == "status")
+                {
+                    H(h.Cell().RowSpan(2), headers[0], 0);
+                    H(h.Cell().RowSpan(2), headers[1], 1);
+                    H(h.Cell().ColumnSpan(2), qty, 2, 2);
+                    H(h.Cell().ColumnSpan(2), prices, 4, 2);
+                    H(h.Cell().ColumnSpan(2), money, 6, 2);
+                    H(h.Cell().RowSpan(2), headers[8], 8);
+                    var labels = new[] { prior, later, prior, later, prior, later };
+                    for (var i = 0; i < labels.Length; i++) H(h.Cell(), labels[i], i + 2);
                 }
-                rowIndex++;
+                else if (grouped == "statusDetailed")
+                {
+                    H(h.Cell().RowSpan(2), headers[0], 0);
+                    H(h.Cell().RowSpan(2), headers[1], 1);
+                    H(h.Cell().ColumnSpan(2), qty, 2, 2);
+                    H(h.Cell().RowSpan(2), headers[4], 4);
+                    H(h.Cell().ColumnSpan(2), prices, 5, 2);
+                    H(h.Cell().ColumnSpan(3), money, 7, 3);
+                    var labels = new[] { prior, later, prior, later, prior, later, headers[9] };
+                    var columns = new[] { 2, 3, 5, 6, 7, 8, 9 };
+                    for (var i = 0; i < labels.Length; i++) H(h.Cell(), labels[i], columns[i]);
+                }
+                else if (grouped == "indicatorCounts")
+                {
+                    H(h.Cell().RowSpan(2), headers[0], 0);
+                    H(h.Cell().ColumnSpan(3), ar ? "عدد الأصناف" : "Item counts", 1, 3);
+                    H(h.Cell().ColumnSpan(2), qty, 4, 2);
+                    H(h.Cell().ColumnSpan(2), prices, 6, 2);
+                    H(h.Cell().ColumnSpan(5), money, 8, 5);
+                    var labels = new[] { ar ? "الإجمالي" : "Total", increase, decrease, prior, later, prior, later, prior, later, increase, decrease, diff };
+                    for (var i = 0; i < labels.Length; i++) H(h.Cell(), labels[i], i + 1);
+                }
+                else if (grouped is "location" or "indicator" or "sessions")
+                {
+                    var sessions = grouped == "sessions";
+                    var first = sessions ? 4 : 2;
+                    for (var i = 0; i < first; i++)
+                        H(h.Cell().RowSpan(2), i == 0 && !sessions
+                            ? grouped == "indicator" ? (ar ? "المؤشر" : "Indicator") : (ar ? "الفرع / المستودع" : "Location")
+                            : headers[i], i);
+                    H(h.Cell().ColumnSpan(4), qty, first, 4);
+                    if (!sessions) H(h.Cell().ColumnSpan(2), prices, first + 4, 2);
+                    H(h.Cell().ColumnSpan(5), money, first + (sessions ? 4 : 6), 5);
+                    var labels = new List<string> { prior, later, increase, decrease };
+                    if (!sessions) labels.AddRange(new[] { prior, later });
+                    labels.AddRange(new[] { prior, later, increase, decrease, diff });
+                    for (var i = 0; i < labels.Count; i++) H(h.Cell(), labels[i], first + i);
+                }
+                else
+                {
+                    for (var i = 0; i < headers.Length; i++) H(h.Cell(), headers[i], i);
+                }
+            });
+            for (var rowIndex = 0; rowIndex < formattedRows.Length; rowIndex++)
+            {
+                var values = formattedRows[rowIndex];
+                var total = string.Equals(values[0], ar ? "الإجمالي" : "Total", StringComparison.Ordinal);
+                var blocks = PdfTableLayout.ComposeRow(values, widths, fontSize, headers: headers);
+                var height = PdfTableLayout.RowHeight(blocks, compactIndicators ? 20f : largeSummary ? 24f : 20f);
+
+                for (var i = 0; i < blocks.Length; i++)
+                {
+                    var cell = InventoryPdfLayout.TableBody(t.Cell(), rowIndex % 2 == 1, total, bodyPadding);
+                    var highlight = sourceRows[rowIndex][i] is decimal
+                        ? InventoryPdfLayout.HighlightFor(headers[i])
+                        : null;
+                    if (grouped == "statusDetailed" &&
+                        headers[i] == T("ValueDifference", ar) &&
+                        sourceRows[rowIndex][i] is decimal)
+                    {
+                        highlight = InventoryStatusHighlight(values[0], ar) ?? highlight;
+                    }
+
+                    var isNumber = (grouped is "location" or "sessions") && sourceRows[rowIndex][i] is decimal;
+var financial = grouped == "location" ? i >= 7 : i >= 9;
+var numericBlock = isNumber
+    ? PdfTableLayout.Compose(values[i], widths[i] - 4f,
+        financial ? financialNumberSize : quantityNumberSize, atomic: true)
+    : blocks[i];
+PdfTableLayout.Draw(cell, numericBlock, height, highlight: highlight);
+                }
             }
-            if(!any) t.Cell().ColumnSpan((uint)headers.Length).Padding(5).Text(T("NoData",ar));
+
+            if (formattedRows.Length == 0)
+                t.Cell().ColumnSpan((uint)headers.Length).Padding(5).Text(T("NoData", ar));
+
         });
     }
     private static readonly string[] StatusNumberKeys = {"count","quantityBefore","quantityAfter","priceSumBefore","priceSumAfter","valueBefore","valueAfter"};
@@ -1452,7 +1564,13 @@ public sealed partial class DashboardExportService : IDashboardExportService
     }
     private static void PdfStatusTable(ColumnDescriptor c,JsonElement categories,decimal[] totals,bool ar,bool newPage=false,bool detailed=false,bool matchedCountOnly=false){
         if(newPage) c.Item().PageBreak();
-        if(!detailed){c.Item().ShowEntire().Column(block=>PdfData(block,T("Statuses",ar),StatusHeaders(ar),StatusRows(categories,totals,ar),ar,newPage:false,grouped:"status"));return;}
+        if (!detailed)
+        {
+            // The complete individual table can exceed one page. Keep only each row
+            // together and repeat the header, rather than constraining the entire table.
+            PdfData(c,T("Statuses",ar),StatusHeaders(ar),StatusRows(categories,totals,ar),ar,newPage:false,grouped:"status");
+            return;
+        }
         var original=StatusHeaders(ar);
         var headers=new[]{original[0],original[1],original[2],original[3],ar?"نسبة عدد الأصناف (%)":"Item count (%)",original[4],original[5],original[6],original[7],T("ValueDifference",ar)};
         var rows=StatusRows(categories,totals,ar,matchedCountOnly:matchedCountOnly).Select(r=>new object?[]{r[0],r[1],r[2],r[3],r[8],r[4],r[5],r[6],r[7],r[7] is decimal after && r[6] is decimal before ? (object)(after-before) : null});
@@ -1468,8 +1586,10 @@ public sealed partial class DashboardExportService : IDashboardExportService
         static IContainer Cell(IContainer container) => container.Border(0.5f).BorderColor(InventoryPdfLayout.BorderColor).PaddingVertical(5).PaddingHorizontal(8).AlignMiddle();
         void Metric(IContainer container,string label,decimal value){
             Cell(container).Column(col=>{
-                col.Item().AlignCenter().Text(label).FontSize(14).Bold().FontColor(Colors.Black);
-                col.Item().PaddingTop(3).AlignCenter().Text(t=>{var span=t.Span(ReportAmount(label,value,ar)).FontSize(17).Bold().FontColor(Colors.Black); if(highlight && label==T("QuantityDifference",ar)) span.BackgroundColor(InventoryPdfLayout.HighlightYellow);});
+                const float width = PdfTableLayout.A3ContentWidth / 3f - 18f;
+                PdfTableLayout.DrawText(col.Item(), label, width, 14f);
+                PdfTableLayout.DrawText(col.Item().PaddingTop(3), ReportAmount(label,value,ar), width, 17f,
+                    highlight && label == T("QuantityDifference",ar) ? InventoryPdfLayout.HighlightYellow : null);
             });
         }
         PdfBlock(c,T("Quantity",ar),ar,block=>block.Item().Table(table=>{
@@ -1509,8 +1629,10 @@ public sealed partial class DashboardExportService : IDashboardExportService
                 (string Label,string Value) second = i + 1 < pairs.Length ? pairs[i + 1] : (Label:"",Value:"");
                 foreach(var pair in new[]{first,second}){
                     t.Cell().Border(0.5f).BorderColor(InventoryPdfLayout.BorderColor).PaddingVertical(5).PaddingHorizontal(8).Column(col=>{
-                        col.Item().AlignCenter().Text(pair.Label).Bold().FontColor(Colors.Black).FontSize(13);
-                        InventoryPdfLayout.MetricText(col.Item().PaddingTop(3).AlignCenter(),pair.Value,pair.Label,13);
+                        const float width = PdfTableLayout.A3ContentWidth / 2f - 18f;
+                        PdfTableLayout.DrawText(col.Item(), pair.Label, width, 13f);
+                        PdfTableLayout.DrawText(col.Item().PaddingTop(3), pair.Value, width, 15f,
+                            InventoryPdfLayout.HighlightFor(pair.Label));
                     });
                 }
             }
@@ -1518,31 +1640,34 @@ public sealed partial class DashboardExportService : IDashboardExportService
     }
     private static void PdfThreeColumn(ColumnDescriptor c,string title,bool ar,string a,string b,string d,List<(string,string,string)> rows)
     {
-        c.Item().Table(t =>
+        var headers = new[] { a, b, d };
+        var values = rows.Select(row => new[] { row.Item1, row.Item2, row.Item3 }).ToArray();
+        if (values.Length == 0)
+            values = new[] { new[] { "—", "—", "—" } };
+
+        var widths = PdfTableLayout.Allocate(PdfTableLayout.A3ContentWidth, new float[] { 2, 4, 2 }, headers, values, 14f);
+        c.Item().Table(table =>
         {
-            t.ColumnsDefinition(cols => { cols.RelativeColumn(2); cols.RelativeColumn(4); cols.RelativeColumn(2); });
-            t.Header(h => {
-                PdfSectionCell(h.Cell().ColumnSpan(3)).Text(title).Bold().FontSize(16).FontColor(Colors.Black);
-                foreach(var label in new[]{a,b,d}) InventoryPdfLayout.TableHeader(h.Cell()).Text(label).Bold().FontColor(Colors.Black).FontSize(14);
+            table.ColumnsDefinition(cols =>
+            {
+                foreach (var width in widths) cols.RelativeColumn(width);
             });
-            var rowIndex=0;
-            foreach(var item in rows)
+            table.Header(header =>
             {
-                var alternate=rowIndex++%2==1;
-                PdfCell(t,item.Item1,false,alternate:alternate); PdfCell(t,item.Item2,false,alternate:alternate); PdfCell(t,item.Item3,false,alternate:alternate);
-            }
-            if(rows.Count == 0)
+                PdfSectionCell(header.Cell().ColumnSpan(3)).Text(title).Bold().FontSize(16).FontColor(Colors.Black);
+                for (var i = 0; i < headers.Length; i++)
+                    PdfTableLayout.DrawHeader(InventoryPdfLayout.TableHeader(header.Cell()), headers[i], widths[i], 14f);
+            });
+            for (var rowIndex = 0; rowIndex < values.Length; rowIndex++)
             {
-                PdfCell(t,"—",false); PdfCell(t,"—",false); PdfCell(t,"—",false);
+                var blocks = PdfTableLayout.ComposeRow(values[rowIndex], widths, 14f);
+                var height = PdfTableLayout.RowHeight(blocks);
+                foreach (var block in blocks)
+                    PdfTableLayout.Draw(InventoryPdfLayout.TableBody(table.Cell(), rowIndex % 2 == 1), block, height);
             }
         });
     }
     private static void PdfHeader(TableDescriptor table,string text) => table.Cell().Background("#" + Pale)
         .Padding(6).AlignCenter().Text(text).Bold().FontColor(Colors.Black).FontSize(14);
-    private static void PdfCell(TableDescriptor t,string text,bool label,float fontSize=14,float padding=7,bool alternate=false,bool total=false)
-    {
-        var cell = InventoryPdfLayout.TableBody(t.Cell(),alternate,total,padding);
-        if(label || total) cell.Text(text).Bold().FontSize(fontSize);
-        else cell.Text(text).FontColor(Colors.Black).FontSize(fontSize).Bold();
-    }
+
 }

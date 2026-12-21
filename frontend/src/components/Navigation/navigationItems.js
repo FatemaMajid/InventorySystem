@@ -43,6 +43,12 @@ export const navigationGroups = [
                 permission: "Attention.View",
             },
             {
+                key: "itemAnalysis",
+                path: "/item-analysis",
+                icon: "dashboard",
+                permission: "Comparison.View",
+            },
+            {
                 key: "reports",
                 path: "/reports",
                 icon: "reports",

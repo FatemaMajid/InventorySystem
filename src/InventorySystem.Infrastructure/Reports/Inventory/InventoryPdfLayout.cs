@@ -104,10 +104,13 @@ internal static class InventoryPdfLayout {
                 table.ColumnsDefinition(cols => { cols.RelativeColumn(); cols.RelativeColumn(); });
                 for (var i = 0; i < fields.Length; i++) {
                     var field = fields[i];
-                    table.Cell().ColumnSpan((uint)(i == fields.Length - 1 && fields.Length % 2 == 1 ? 2 : 1))
+                    var span = i == fields.Length - 1 && fields.Length % 2 == 1 ? 2 : 1;
+                    var width = PdfTableLayout.A3ContentWidth * span / 2f - 18f;
+                    table.Cell().ColumnSpan((uint)span)
                         .Border(0.75f).BorderColor(BorderColor).PaddingVertical(6).PaddingHorizontal(8).Column(cell => {
-                            cell.Item().AlignCenter().Text(field.Label).FontSize(15).Bold().FontColor(Colors.Black);
-                            cell.Item().PaddingTop(3).AlignCenter().Text(t => { var span = t.Span(field.Value).FontSize(18).Bold().FontColor(Colors.Black); if(highlight && HighlightFor(field.Label) is string color) span.BackgroundColor(color); });
+                            PdfTableLayout.DrawText(cell.Item(), field.Label, width, 15f);
+                            PdfTableLayout.DrawText(cell.Item().PaddingTop(3), field.Value, width, 18f,
+                                highlight ? HighlightFor(field.Label) : null);
                         });
                 }
             });

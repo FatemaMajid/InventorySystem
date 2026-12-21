@@ -4,7 +4,7 @@ import Icon from "../../../../../components/UI/Icon/Icon";
 
 import styles from "./ReportActions.module.css";
 
-function ReportActions({ loading = false, onExport, recommendations = false }) {
+function ReportActions({ loading = false, onExport, recommendations = false, filteredComparison = false }) {
   const { translations, direction } = useLanguage();
   const t = translations.reports.actions;
 
@@ -15,7 +15,13 @@ function ReportActions({ loading = false, onExport, recommendations = false }) {
         <span>{t.excel}</span>
       </button>
 
-      <PdfExportMenu label={t.pdf} disabled={loading} onExport={onExport} recommendations={recommendations}/>
+      <PdfExportMenu
+        label={t.pdf}
+        disabled={loading}
+        onExport={onExport}
+        recommendations={recommendations}
+        filteredComparison={filteredComparison}
+      />
 
       <button type="button" disabled={loading} onClick={() => window.print()}>
         <Icon name="eye" size={17} />

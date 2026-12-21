@@ -1,0 +1,631 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+  color: var(--color-text-primary);
+  font: var(--font-size-md)/1.55 var(--font-family);
+}
+
+.page h2,
+.page h3,
+.page h4,
+.page p {
+  margin: 0;
+}
+
+.page h2 { font-size: var(--font-size-2xl); }
+.page h3 { font-size: var(--font-size-lg); }
+.subtitle { color: var(--color-text-secondary); font-size: var(--font-size-sm); }
+
+.head,
+.buttons {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+
+.head { justify-content: space-between; }
+.head h3,
+.filterGroup h4 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.panel,
+.results,
+.card {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  min-width: 0;
+}
+
+.panel { padding: 16px; }
+
+.buttons button,
+.reviewFilters button,
+.field > select,
+.searchBox input,
+.picker summary,
+.menu button,
+.menu input[type="search"],
+.panel form :is(input, select, textarea),
+.panel > .buttons :is(input, select) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font: inherit;
+  color: inherit;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  min-height: 38px;
+  padding: 6px 11px;
+  max-width: 100%;
+}
+
+.buttons button,
+.reviewFilters button,
+.menu button,
+.picker summary { cursor: pointer; }
+.buttons button:hover,
+.reviewFilters button:hover,
+.menu button:hover { background: var(--color-surface-secondary); }
+
+.page button.active {
+  background: var(--color-primary-dark);
+  border-color: var(--color-primary-dark);
+  color: var(--color-on-accent);
+}
+
+.page button:disabled { opacity: .5; cursor: default; }
+.page :is(button, input, select, summary, textarea):focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Filters: separate inventory, catalog and location groups. */
+.filters { display: grid; gap: 14px; }
+.filterGrid {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 16px;
+}
+
+.filterGroup {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.filterGroup:not(:last-child) {
+  border-inline-end: 1px solid var(--color-border-light);
+  padding-inline-end: 16px;
+}
+
+.filterGroup h4 {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.fieldGrid,
+.threeFields,
+.extraFilters {
+  display: grid;
+  gap: 9px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.threeFields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.extraFilters {
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border-light);
+  grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+}
+
+.field {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.field > select,
+.field .picker > summary {
+  width: 100%;
+  min-width: 0;
+  background: var(--color-background);
+  color: var(--color-text-primary);
+  text-align: start;
+}
+
+.searchBox {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  padding-inline: 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.searchBox input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  padding-inline: 0;
+  background: transparent;
+}
+
+.guideGroupPicker{min-width:230px;max-width:min(100%,380px)}
+
+/* Summary cards: before count is the primary metric. */
+.cards {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1fr) repeat(2, minmax(0, 1.18fr));
+  gap: 12px;
+}
+
+.card { padding: 13px; }
+.metricHead,
+.metricFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+.metricHead { font-weight: var(--font-weight-semibold); }
+.metricIcon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 30px;
+  height: 30px;
+  border-radius: var(--radius-md);
+  background: var(--color-primary-soft);
+  color: var(--color-primary-dark);
+}
+.metricNumber {
+  display: block;
+  font-size: clamp(16px, 1.6vw, 26px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  margin-block: 6px 10px;
+  white-space: nowrap;
+  overflow-x: auto;
+}
+.metricFoot {
+  border-top: 1px solid var(--color-border-light);
+  padding-top: 8px;
+  flex-wrap: wrap;
+}
+.metricFoot bdi { color: var(--color-text-primary); font-weight: 700; }
+.metrics > p { margin-top: 7px; }
+
+/* Results and the system's standard table treatment. */
+.results { overflow: hidden; }
+.resultNav,
+.resultHead,
+.summaryActions {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 15px;
+  flex-wrap: wrap;
+}
+
+.resultNav { border-bottom: 1px solid var(--color-border); padding-block: 0; }
+.resultHead { display: grid; }
+.resultHead h3 { overflow-wrap: anywhere; }
+
+.tabs {
+  display: flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 48px;
+  color: var(--color-text-secondary);
+  font: inherit;
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  padding: 8px;
+  cursor: pointer;
+}
+.tabs button.selectedTab {
+  color: var(--color-primary-dark);
+  border-bottom-color: var(--color-primary);
+  font-weight: 700;
+}
+.reviewFilters { display: flex; gap: 8px; flex-wrap: wrap; }
+.reviewFilters button { font-size: var(--font-size-sm); }
+.reviewFilters bdi { font-weight: 700; margin-inline-start: 3px; }
+
+.summaryActions {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  padding-top: 0;
+}
+
+.scroll {
+  width: 100%;
+  overflow-x: auto;
+  scrollbar-width: auto;
+  scrollbar-color: var(--color-border) var(--color-surface);
+}
+
+.scroll::-webkit-scrollbar { height: 12px; }
+.scroll::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 8px; }
+
+.scroll table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
+  text-align: center;
+}
+
+.scroll th,
+.scroll td {
+  text-align: center;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--color-border-light);
+  padding: 8px 12px;
+  white-space: nowrap;
+}
+.scroll th {
+  background: var(--color-surface-secondary);
+  color: var(--color-text-secondary);
+  font-weight: var(--font-weight-semibold);
+  border-bottom-color: var(--color-border);
+  height: 48px;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+.scroll td { height: 46px; color: var(--color-text-secondary); }
+.scroll tbody tr:hover { background: var(--color-surface-secondary); }
+.scroll tfoot td {
+  background: var(--color-primary-soft);
+  color: var(--color-text-primary);
+  font-weight: 700;
+  border-top: 2px solid var(--color-border);
+}
+.scroll .positive, .positive { color: var(--color-success-dark); font-weight: 700; }
+.scroll .negative, .negative { color: var(--color-danger-dark); font-weight: 700; }
+
+.detailTable { min-width: 1460px; }
+.summaryTable { min-width: 1080px; }
+.groupHeader th { height: 34px; padding: 7px 8px; }
+.groupHeader th[colspan] { border-inline-start: 1px solid var(--color-border-light); }
+.scroll .location { text-align: start; min-width: 170px; white-space: normal; }
+.scroll .wrap {
+  min-width: 138px;
+  max-width: 260px;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+.scroll .nameCell { min-width: 225px; text-align: start; }
+.reviewNote {
+  display: grid;
+  gap: 4px;
+  margin-top: 5px;
+  color: var(--color-warning-dark);
+  font-size: 12px;
+  font-weight: var(--font-weight-semibold);
+  white-space: normal;
+}
+.reviewCell { display: grid; justify-items: center; gap: 5px; }
+.status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 90px;
+  min-height: 27px;
+  padding: 3px 8px;
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+}
+.matched { background: var(--color-success-light); color: var(--color-success-dark); }
+.needsReview { background: var(--color-warning-light); color: var(--color-warning-dark); }
+
+.link,
+.expandButton {
+  background: transparent;
+  border: 0;
+  font: inherit;
+  color: var(--color-success-dark);
+  cursor: pointer;
+  font-weight: 700;
+  padding: 3px;
+}
+.expandButton {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: start;
+  color: var(--color-text-primary);
+}
+.disclosure {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  background: var(--color-primary-soft);
+  border: 1px solid var(--color-border);
+  border-radius: 5px;
+  color: var(--color-primary-dark);
+}
+.child { background: var(--color-background); }
+.child td:first-child { padding-inline-start: 36px; }
+
+.guideForm {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 12px;
+  margin: 12px 0;
+}
+.guideForm label { display: grid; gap: 6px; }
+.panel form textarea { width: 100%; }
+
+@media (max-width: 1250px) {
+  .filterGrid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); }
+  .filterGroup:last-child { grid-column: 1 / -1; }
+  .filterGroup:nth-child(2) { padding-inline-end: 0; border: 0; }
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 850px) {
+  .filterGrid { grid-template-columns: 1fr; gap: 12px; }
+  .filterGroup:not(:last-child) { border-inline-end: 0; padding-inline-end: 0; }
+  .menu,
+  .filterGroup:last-child .menu,
+  .extraFilters > :last-child .menu { position: fixed; inset: 20% 5% auto; width: 90%; }
+  .resultNav { align-items: stretch; padding-block-end: 8px; }
+  .extraFilters { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+}
+
+@media (max-width: 550px) {
+  .panel { padding: 11px; }
+  .fieldGrid, .threeFields, .extraFilters { grid-template-columns: 1fr; }
+  .cards { grid-template-columns: 1fr; gap: 8px; }
+  .card { padding: 9px; }
+  .metricHead, .metricFoot { font-size: 11px; }
+  .metricNumber { font-size: 15px; }
+  .metricIcon { display: none; }
+  .tabs { gap: 3px; }
+  .tabs button { font-size: 12px; padding-inline: 5px; }
+}
+
+.guideHint { padding-block: 12px; color: var(--color-text-secondary); }
+
+/* The comparison-table component supplies all base table dimensions and colors. */
+.scroll .detailTable td.wrap,
+.scroll .detailTable td.nameCell,
+.scroll .detailTable td .reviewNote {white-space:normal;overflow-wrap:break-word;word-break:normal;line-height:1.6}
+.scroll .detailTable td.nameCell {min-width:230px;max-width:370px}
+.scroll .detailTable td .reviewNote {font-size:12px;max-width:360px}
+.scroll .summaryTable td.location {white-space:normal;min-width:190px}
+/* Keep the selected filters alongside the existing system fields. */
+.filterGroup .field{min-width:0}
+.filterGroup .field > :last-child{width:100%}
+
+/* Compact comparison-style layout, scoped to ItemAnalysis. */
+.filters {gap:12px;box-shadow:none;overflow:visible;}
+.filterGrid {grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;}
+.filterGroup,.filterGroup:not(:last-child),.filterGroup:last-child {display:contents;}
+.filterGroup h4 {display:none;}
+.fieldGrid,.threeFields {display:contents;}
+.extraFilters {grid-template-columns:minmax(0,3fr) minmax(0,1fr);border:0;padding-top:0;gap:10px;}
+.field > select {height:42px;min-height:42px;background:var(--color-background);box-sizing:border-box;}
+.searchBox {height:42px;box-sizing:border-box;background:var(--color-background);}
+.searchBox input {border:0;box-shadow:none;outline-offset:0;min-height:0;height:100%;background:transparent;}
+.searchBox:focus-within {outline:2px solid var(--color-primary);outline-offset:1px;}
+.searchBox input:focus-visible {outline:none;}
+.metrics {border:1px solid var(--color-border);border-radius:var(--radius-lg);background:var(--color-surface);padding:12px 16px;}
+.cards {grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;}
+.card {background:var(--color-surface-secondary);box-shadow:none;border-radius:var(--radius-md);text-align:center;padding:12px;}
+.metricIcon {display:none;}
+.metricHead,.metricFoot {justify-content:center;flex-direction:column;gap:4px;font-weight:400;}
+.metricNumber {font-size:var(--font-size-lg);margin:5px 0 8px;}
+.metricFoot {padding-top:8px;}
+.results {box-shadow:none;}
+.scroll th,.scroll td {text-align:center;}
+.scroll .nameCell,.scroll .location {text-align:center;}
+@media(max-width:1250px){.filterGrid{grid-template-columns:repeat(4,minmax(0,1fr));}.cards{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:850px){.filterGrid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:550px){.filterGrid,.extraFilters,.cards{grid-template-columns:1fr;}}
+
+/* Compact review modal; isolate native controls from global form styles. */
+.page .reviewDialog { box-sizing: border-box; width: min(520px, 92vw); max-height: 90vh; overflow: auto; margin: auto; border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 20px; color: var(--color-text-primary); background: var(--color-surface); box-shadow: var(--shadow-sm); }
+.reviewDialog::backdrop { background: rgb(0 0 0 / 45%); }
+.page .reviewDialog form { display: grid; gap: 12px; margin: 0; }
+.page .reviewDialog h3 { font-size: var(--font-size-lg); }
+.page .reviewDialog p { overflow-wrap: anywhere; }
+.page .reviewDialog fieldset { display: grid; gap: 5px; border: 0; padding: 0; margin: 0; min-width: 0; }
+.page .reviewDialog legend { padding: 0; margin-bottom: 6px; font-weight: 600; }
+.page .reviewDialog fieldset > label { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 10px; margin: 0; padding: 5px 10px; min-height: 34px; border: 1px solid var(--color-border); border-radius: var(--radius-md); cursor: pointer; text-align: start; }
+.page .reviewDialog fieldset > label:has(input:checked) { border-color: var(--color-primary); background: var(--color-surface-secondary); }
+.page .reviewDialog input[type="radio"] { appearance: auto; display: inline-block; box-sizing: border-box; flex: 0 0 17px; width: 17px; height: 17px; min-width: 17px; min-height: 17px; max-width: 17px; max-height: 17px; padding: 0; margin: 0; accent-color: var(--color-primary-dark); cursor: pointer; }
+.page .reviewDialog form > label { display: grid; gap: 6px; text-align: start; margin: 0; }
+.page .reviewDialog textarea { box-sizing: border-box; width: 100%; min-height: 68px; padding: 8px 10px; font: inherit; color: inherit; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); resize: vertical; }
+.page .reviewDialog .buttons { justify-content: flex-end; padding-top: 8px; border-top: 1px solid var(--color-border); }
+
+
+/* V8.10 — ItemAnalysis summary tables: same visual rhythm as comparison tables.
+   Presentation only; no calculations, filters, data or exports are modified. */
+.scroll .summaryTable {
+  width: 100%;
+  min-width: 1180px;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: auto;
+  font-variant-numeric: tabular-nums;
+}
+.scroll .summaryTable thead th {
+  height: 46px;
+  padding: 10px 12px;
+  background: var(--color-surface-secondary);
+  color: var(--color-text-primary);
+  font-weight: 700;
+  font-size: var(--font-size-sm);
+  border-bottom: 1px solid var(--color-border);
+  border-inline-start: 0;
+  white-space: normal;
+  vertical-align: middle;
+}
+.scroll .summaryTable tbody td,
+.scroll .summaryTable tfoot td {
+  height: 46px;
+  padding: 10px 12px;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border-light);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  vertical-align: middle;
+}
+.scroll .summaryTable tbody tr:hover td {
+  background: var(--color-surface-secondary);
+}
+.scroll .summaryTable tbody tr.child td {
+  background: var(--color-background);
+}
+.scroll .summaryTable tbody tr.child:hover td {
+  background: var(--color-surface-secondary);
+}
+.scroll .summaryTable tfoot td {
+  background: var(--color-primary-soft);
+  color: var(--color-text-primary);
+  font-weight: 700;
+  border-top: 1px solid var(--color-border);
+}
+.scroll .summaryTable .location {
+  min-width: 220px;
+  max-width: 340px;
+  text-align: start;
+  white-space: normal;
+  font-weight: 600;
+}
+.scroll .summaryTable .expandButton {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  width: 100%;
+  min-height: 32px;
+  padding: 2px 4px;
+  color: var(--color-text-primary);
+  text-align: start;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-md);
+}
+.scroll .summaryTable .expandButton:hover {
+  background: var(--color-surface-secondary);
+}
+.scroll .summaryTable .disclosure {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  border: 1px solid var(--color-border);
+  border-radius: 5px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary-dark);
+  font-weight: 700;
+}
+.scroll .summaryTable .positive { color: var(--color-success-dark); font-weight: 700; }
+.scroll .summaryTable .negative { color: var(--color-danger-dark); font-weight: 700; }
+.scroll .summaryTable td bdi { font-variant-numeric: tabular-nums; }
+
+
+/* V8.11 — Flat, compact summary table, aligned with ComparisonTable.
+   Scoped to the ItemAnalysis summary; detail table is untouched. */
+.scroll .summaryTable {
+  min-width: 1120px;
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: auto;
+}
+.scroll .summaryTable thead th {
+  height: 44px;
+  padding: 10px 9px;
+  background: var(--color-surface-secondary);
+  color: var(--color-text-primary);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+  vertical-align: middle;
+  white-space: normal;
+  border-bottom: 1px solid var(--color-border);
+}
+.scroll .summaryTable tbody td,
+.scroll .summaryTable tfoot td {
+  height: 44px;
+  padding: 9px 10px;
+  vertical-align: middle;
+  font-size: 13px;
+  line-height: 1.45;
+  border-bottom: 1px solid var(--color-border-light);
+}
+.scroll .summaryTable tbody tr:hover td {
+  background: var(--color-surface-secondary);
+}
+.scroll .summaryTable td.location {
+  min-width: 190px;
+  text-align: start;
+  font-weight: 600;
+}
+.scroll .summaryTable .expandButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  width: 100%;
+  padding: 2px 3px;
+  text-align: start;
+  border: none;
+  background: transparent;
+  color: inherit;
+}
+.scroll .summaryTable .disclosure {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  border-radius: 5px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary-dark);
+}
+.scroll .summaryTable tfoot td {
+  font-weight: 700;
+  background: var(--color-primary-soft);
+}
+
+
+
+/* QA item-analysis four balanced cards: records, quantity, value, net difference */
+.page .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1100px) { .page .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .page .cards { grid-template-columns: 1fr; } }

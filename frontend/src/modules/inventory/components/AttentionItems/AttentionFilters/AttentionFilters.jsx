@@ -1,3 +1,5 @@
+import ClassificationReviewToggle from "../../ClassificationReviewToggle/ClassificationReviewToggle";
+import MerchandiseTypeSelect from "../../MerchandiseTypeSelect/MerchandiseTypeSelect";
 import { useLanguage } from "../../../../../context/useLanguage";
 import Icon from "../../../../../components/UI/Icon/Icon";
 import styles from "./AttentionFilters.module.css";
@@ -50,10 +52,19 @@ function AttentionFilters({
         </label>
 
 
+        <label className={styles.field}>
+          <span>{translations.dashboard.comparisonResults.merchandiseType}</span>
+          <MerchandiseTypeSelect value={filters.merchandiseType} onChange={value => onChange?.("merchandiseType", value)} />
+        </label>
+
         <div className={styles.actions}>
-        <button type="button" className={styles.clear} onClick={onClear}>
-          {t.filters.clear}
-        </button>
+          <ClassificationReviewToggle
+            value={filters.reviewOnly}
+            onChange={value => onChange?.("reviewOnly", value)}
+          />
+          <button type="button" className={styles.clear} onClick={onClear}>
+            {t.filters.clear}
+          </button>
         </div>
       </div>
     </section>

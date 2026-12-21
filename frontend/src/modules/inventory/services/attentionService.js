@@ -6,6 +6,8 @@ export async function getAttentionItems({
   pageSize = 20,
   itemCode = "",
   attentionType = "",
+  merchandiseType = "All",
+  reviewOnly = false,
   categoryId = null,
   unitId = null,
   sortBy = "ItemCode",
@@ -17,6 +19,8 @@ export async function getAttentionItems({
 
   const params = new URLSearchParams();
 
+  if (merchandiseType !== "All") params.set("merchandiseType", merchandiseType);
+  if (reviewOnly) params.set("reviewOnly", "true");
   params.set("pageNumber", pageNumber);
   params.set("pageSize", pageSize);
   params.set("sortBy", sortBy);

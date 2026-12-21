@@ -27,6 +27,8 @@ const EMPTY_FILTERS = {
     search: "",
     status: "All",
     unit: "All",
+    merchandiseType: "All",
+    reviewOnly: false,
 };
 
 function ComparisonResults() {
@@ -93,6 +95,8 @@ function ComparisonResults() {
                         itemName: filters.search,
                         unitId: filters.unit === "All" || filters.unit === "WithoutUnit" ? null : filters.unit,
                         withoutUnit: filters.unit === "WithoutUnit",
+                        merchandiseType: filters.merchandiseType,
+                        reviewOnly: filters.reviewOnly,
 
                         status:
                             filters.status === "All"
@@ -144,6 +148,8 @@ function ComparisonResults() {
             filters.search,
             filters.status,
             filters.unit,
+            filters.merchandiseType,
+            filters.reviewOnly,
             t.loadError,
         ]);
 

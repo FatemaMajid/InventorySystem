@@ -28,7 +28,7 @@ public sealed partial class DashboardExportService
             valueBefore=d.Financial.TotalValueBefore,valueAfter=d.Financial.TotalValueAfter,valueDifference=d.Financial.TotalDifference,
             valueIncrease=details.Sum(x=>Math.Max(0m,x.ValueDelta)),valueDecrease=details.Sum(x=>Math.Max(0m,-x.ValueDelta))
         });
-        var notes=HasDataNotice(d.Session.DataState)?new[]{names.Store+": "+DataStateText(d.Session.DataState,ar)}:Array.Empty<string>();
+        var notes=HasDataNotice(d.Session.DataState)?new[]{names.Branch+" — "+names.Store+": "+DataStateText(d.Session.DataState,ar)}:Array.Empty<string>();
         return ExecutivePdf(ar,d.Session.InventoryDate.Year,Label(d.Session.InventoryType,ar),Date(d.Session.InventoryDate).Replace('/','-'),names,1,1,totals,Json(d.CategoryTotals!),new[]{(names.Store,totals)},notes);
     }
 
@@ -61,8 +61,8 @@ public sealed partial class DashboardExportService
         // Rev11.4: a single A4 landscape format and fixed physical header/footer.
         // Keep the chart page scale fixed; only unusually long comparison tables may need a smaller body scale.
         const float headerScale=.70f, firstScale=.70f;
-        var scales=new[]{.63f,.60f,.57f,.54f,.51f,.48f,.45f,.42f};
-        byte[] Render(float secondScale,int onlyPart=0)=>Document.Create(root=>{
+        var scales=new[]{.69f,.66f,.63f,.60f,.57f};
+        byte[] Render(float secondScale,int onlyPart=0,bool flowNotes=false)=>Document.Create(root=>{
             for(var part=1;part<=2;part++){
                 if(onlyPart!=0 && onlyPart!=part) continue;
                 var section=part;
@@ -104,7 +104,10 @@ public sealed partial class DashboardExportService
                 // Reserve the same header height for all types, including combined inventory.
                 c.Item().Height(19).ScaleToFit().AlignCenter().AlignMiddle().Text(type==CombinedTypeLabel(ar)?CombinedNotice(ar):" ").FontSize(12).Bold().FontColor(Colors.Black);
             });
-            page.Content().PaddingTop(3).ShowEntire().Scale(scale).Column(c=>{
+            var body = page.Content().PaddingTop(3);
+            if (section == 1 || !flowNotes)
+                body = body.ShowEntire();
+            body.Scale(scale).Column(c=>{
                 c.Spacing(3);
                 if(section==1){
                 c.Item().Row(row=>{
@@ -116,7 +119,7 @@ public sealed partial class DashboardExportService
                 });
                 c.Item().Row(row=>{
                     row.Spacing(6);
-                    row.RelativeItem(1.25f).Border(ExecutiveSectionBorderWidth).BorderColor(ExecutiveSectionBorder).Padding(5).Column(panel=>{
+                    row.RelativeItem(1.15f).Border(ExecutiveSectionBorderWidth).BorderColor(ExecutiveSectionBorder).Padding(5).Column(panel=>{
                         panel.Item().Height(36).ScaleToFit().AlignCenter().Text(L("حالة الأصناف","Item status")).FontSize(19).Bold();
                         panel.Item().AlignCenter().Width(160).Height(160).Layers(layers=>{
                             layers.PrimaryLayer().Svg(StatusDonut(status.Select(x=>(x.Count,x.Color)).ToArray()));
@@ -128,21 +131,30 @@ public sealed partial class DashboardExportService
                         foreach(var entry in status){
                             panel.Item().Height(27).PaddingVertical(0.5f).Row(line=>{
                                 line.ConstantItem(9).AlignMiddle().Height(9).Background(entry.Color);
-                                line.RelativeItem().PaddingHorizontal(2).ScaleToFit().AlignMiddle().Text(entry.Name).FontSize(15).Bold().FontColor(Colors.Black);
+                                line.RelativeItem().PaddingHorizontal(2).ScaleToFit().AlignMiddle().Text(text =>
+                                {
+                                    text.Span(entry.Name).FontSize(15).Bold().FontColor(Colors.Black);
+                                });
                                 line.ConstantItem(60).ScaleToFit().AlignMiddle().ContentFromLeftToRight().AlignCenter().Text(N(entry.Count)).FontSize(17).Bold().FontColor(Colors.Black);
                                 line.ConstantItem(60).ScaleToFit().AlignMiddle().ContentFromLeftToRight().AlignCenter().Text(count==0?"—":P(100m*entry.Count/count)).FontSize(17).Bold().FontColor(Colors.Black);
                             });
                         }
                     });
-                    row.RelativeItem(2.25f).Element(x=>ExecutiveVarianceDonut(x,totals,locations,ar,(841.89f-36f-6f*firstScale)/firstScale*2.25f/3.5f-22f,L("تحليل الفروقات المالية (د.ع)","Financial variance analysis (IQD)"),L("صافي الفرق","Net difference"),money));
+                    row.RelativeItem(2.35f).Element(x=>ExecutiveVarianceDonut(x,totals,locations,ar,(841.89f-36f-6f*firstScale)/firstScale*2.35f/3.5f-22f,L("تحليل الفروقات المالية (د.ع)","Financial variance analysis (IQD)"),L("صافي الفرق","Net difference"),money));
                 });
                 // Rev11.1: inventory totals belong with the charts on page one.
                 c.Item().Table(t=>{
-                    t.ColumnsDefinition(cols=>{cols.RelativeColumn(1.3f);for(var i=0;i<5;i++)cols.RelativeColumn();});
+                    var weights = new[] { 1.3f, 1f, 1f, 1f, 1f, 1f };
+                    var widths = weights.Select(weight => (841.89f - 36f) / scale * weight / weights.Sum()).ToArray();
+                    t.ColumnsDefinition(cols => { foreach (var width in widths) cols.RelativeColumn(width); });
+                    var cellIndex = 0;
                     void Cell(string text,bool header=false,string? highlight=null){
-                        var cell=t.Cell().Background(header?InventoryPdfLayout.SectionColor:Colors.White).Border(ExecutiveSectionBorderWidth).BorderColor(ExecutiveSectionBorder).PaddingHorizontal(3).PaddingVertical(2).Height(28).ScaleToFit().AlignCenter().AlignMiddle();
-                        if(!header)cell=cell.ContentFromLeftToRight();
-                        cell.Text(tx=>{var span=tx.Span(text).FontSize(header?13:15).Bold().FontColor(Colors.Black);if(highlight!=null)span.BackgroundColor(highlight);});
+                        var cell = t.Cell().Background(header ? InventoryPdfLayout.SectionColor : Colors.White)
+                            .Border(ExecutiveSectionBorderWidth).BorderColor(ExecutiveSectionBorder)
+                            .PaddingHorizontal(3).PaddingVertical(2);
+                        var width = widths[cellIndex++ % widths.Length] - 8f;
+                        PdfTableLayout.DrawFixed(cell, text, width, 28f, header ? 13f : 15f,
+                            numeric: !header, highlight: highlight);
                     }
                     foreach(var header in new[]{L("ملخص المخزون","Inventory totals"),L("قبل الجرد","Before"),L("بعد الجرد","After"),L("الزيادة","Increase"),L("النقص","Decrease"),L("صافي الفرق","Net difference")})Cell(header,true);
                     Cell(L("الكميات","Quantity"),true);Cell(N(V("quantityBefore")));Cell(N(V("quantityAfter")));Cell(DirectionalAmount(V("quantityIncrease"),1),highlight:InventoryPdfLayout.HighlightGreen);Cell(DirectionalAmount(V("quantityDecrease"),-1),highlight:"#F8D9D9");Cell(Signed(quantityNet),highlight:InventoryPdfLayout.HighlightYellow);
@@ -160,13 +172,19 @@ public sealed partial class DashboardExportService
                 } else {
                 c.Item().Height(26).ScaleToFit().Text(L("المقارنة — الفرع / المستودع","Comparison — Branch / Warehouse")).FontSize(15).Bold().FontColor(Colors.Black);
                 c.Item().Table(t=>{
-                    t.ColumnsDefinition(cols=>{cols.RelativeColumn(1.35f);for(var i=0;i<4;i++)cols.RelativeColumn(.8f);for(var i=0;i<3;i++)cols.RelativeColumn(1.3f);});
+                    var weights = new[] { 1.35f, .8f, .8f, .8f, .8f, 1.3f, 1.3f, 1.3f };
+                    var widths = weights.Select(weight => (841.89f - 36f) / scale * weight / weights.Sum()).ToArray();
+                    t.ColumnsDefinition(cols => { foreach (var width in widths) cols.RelativeColumn(width); });
+                    var cellIndex = 0;
                     void Cell(string text,bool heading=false,bool total=false,bool netColumn=false,bool numeric=false,decimal netValue=0m){
                         // Rev11.2: only the signed amount receives a directional text highlight; the total keeps its green row background and has no text highlight.
                         var fill=heading?InventoryPdfLayout.SectionColor:total?"#E4EBDD":Colors.White;
-                        var cell=t.Cell().Background(fill).Border(.8f).BorderColor(ExecutiveSectionBorder).PaddingHorizontal(2).PaddingVertical(.5f).Height(heading||total?28:24).ScaleToFit().AlignCenter().AlignMiddle();
-                        if(numeric)cell=cell.ContentFromLeftToRight();
-                        cell.Text(tx=>{var span=tx.Span(text).FontSize(heading?13:total&&netColumn?19:15).Bold().FontColor(Colors.Black);if(netColumn && !heading && !total && NetComparisonHighlight(netValue) is string highlight)span.BackgroundColor(highlight);});
+                        var cell = t.Cell().Background(fill).Border(.8f).BorderColor(ExecutiveSectionBorder)
+                            .PaddingHorizontal(2).PaddingVertical(.5f);
+                        var width = widths[cellIndex++ % widths.Length] - 6f;
+                        var highlight = netColumn && !heading && !total ? NetComparisonHighlight(netValue) : null;
+                        PdfTableLayout.DrawFixed(cell, text, width, heading ? 36f : total ? 28f : locations.Length <= 7 ? 44f : 24f,
+                            heading ? 15f : total && netColumn ? 19f : 15f, numeric, highlight);
                     }
                     var fields=new[]{"quantityBefore","quantityAfter","quantityIncrease","quantityDecrease","valueBefore","valueAfter","valueDifference"};
                     foreach(var h in new[]{L("الفرع / المستودع","Branch / Warehouse"),L("الكمية قبل","Qty before"),L("الكمية بعد","Qty after"),L("الكمية الزائدة","Qty increase"),L("الكمية الناقصة","Qty decrease"),L("القيمة قبل","Value before"),L("القيمة بعد","Value after"),L("صافي الفرق المالي","Net value variance")})Cell(h,true);
@@ -179,15 +197,7 @@ public sealed partial class DashboardExportService
                     foreach(var item in new[]{("priceChanged",L("تغير سعر المستهلك","Consumer price changed")),("offsetting",L("الأصناف المتقابلة","Offsetting items")),("doubled",L("الأصناف المضاعفة","Doubled items")),("unitNotDefined",L("وحدة غير معرفة","Undefined unit"))})
                         Kpi(row.RelativeItem(),item.Item2,N(C(item.Item1)),C(item.Item1)>0?InventoryPdfLayout.HighlightYellow:null,audit:true);
                 });
-                if(notes.Length>0){
-                    // Keep exception notes concise on the second executive page.
-                    // Full location-by-location notices remain in the full report.
-                    var visible=notes.Length<=3?string.Join(" | ",notes):L($"{notes.Length} مستودعات بحالات استثنائية؛ التفاصيل في التقرير الكامل.",$"{notes.Length} warehouses have exceptional data states; see the full report.");
-                    c.Item().Background(InventoryPdfLayout.HighlightGreen).Border(1.1f).BorderColor(ExecutiveSectionBorder).Padding(5).Height(57).ScaleToFit().Text(t=>{
-                        t.Span(L("ملاحظات الجرد: ","Inventory notes: ")).FontSize(16).Bold().FontColor(Colors.Black);
-                        t.Span(visible).FontSize(15).Bold().FontColor(Colors.Black);
-                    });
-                }
+                ExecutiveInventoryNotes(c, notes, ar);
                 } // page 2: location comparison, indicators, notes
             });
             page.Footer().BorderTop(0.75f).BorderColor(InventoryPdfLayout.FrameColor).PaddingTop(4).ContentFromLeftToRight().Row(row=>{
@@ -204,15 +214,51 @@ public sealed partial class DashboardExportService
                 });
             }
         }).GeneratePdf();
-        float SelectScale(int part){
-            for(var i=0;i<scales.Length;i++){
-                try { _=Render(scales[i],part); return scales[i]; }
-                catch(DocumentLayoutException) when(i+1<scales.Length) { /* Retry at the next bounded scale. */ }
+        float? SelectScale(int part)
+        {
+            foreach (var candidate in scales)
+            {
+                try { _ = Render(candidate, part); return candidate; }
+                catch (DocumentLayoutException) { /* Try the next readable scale. */ }
             }
-            throw new InvalidOperationException("Executive report layout scale selection failed.");
+
+            return null;
         }
-        return Render(SelectScale(2));
+
+        // Prefer the original two-page structure. If all notes do not fit at a
+        // readable scale, allow the second section to continue in the SAME PDF.
+        var fittedScale = SelectScale(2);
+        return fittedScale.HasValue
+            ? Render(fittedScale.Value)
+            : Render(.66f, flowNotes: true);
     }
+
+    private static void ExecutiveInventoryNotes(ColumnDescriptor content, string[] notes, bool ar)
+    {
+        if (notes.Length == 0)
+            return;
+
+        void Note(IContainer cell, string note) =>
+            cell.Background(InventoryPdfLayout.HighlightGreen)
+                .Border(.7f).BorderColor(ExecutiveSectionBorder)
+                .PaddingVertical(3).PaddingHorizontal(6)
+                .Text(note).FontSize(15).Bold().FontColor(Colors.Black);
+
+        // Never leave the heading on its own page. Each following note is
+        // indivisible and the section can flow to the next page if needed.
+        content.Item().ShowEntire().Column(first =>
+        {
+            first.Item().Background(InventoryPdfLayout.SectionColor)
+                .Border(.7f).BorderColor(ExecutiveSectionBorder).Padding(4)
+                .Text(ar ? "ملاحظات الجرد" : "Inventory notes")
+                .FontSize(16).Bold().FontColor(Colors.Black);
+            Note(first.Item(), notes[0]);
+        });
+
+        foreach (var note in notes.Skip(1))
+            Note(content.Item().ShowEntire(), note);
+    }
+
     private static string ExecutiveTitleRibbonSvg(int width){
         const int svgHeight=36;
         return $"<svg xmlns='http://www.w3.org/2000/svg' width='{width}' height='{svgHeight}' viewBox='0 0 {width} {svgHeight}'><path d='M 12 0 H {width-12} L {width} {svgHeight/2} L {width-12} {svgHeight} H 12 L 0 {svgHeight/2} Z' fill='#E4EBDD'/></svg>";

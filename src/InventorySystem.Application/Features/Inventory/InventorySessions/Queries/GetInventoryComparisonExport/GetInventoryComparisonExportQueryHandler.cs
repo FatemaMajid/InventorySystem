@@ -11,11 +11,13 @@ public class GetInventoryComparisonExportQueryHandler
         IReadOnlyList<InventoryComparisonExportItem>>
 {
     private readonly IApplicationDbContext _context;
+    private readonly InventorySystem.Application.Features.Inventory.ItemAnalysis.Catalog.ICatalogContext _catalog;
 
     public GetInventoryComparisonExportQueryHandler(
-        IApplicationDbContext context)
+        IApplicationDbContext context, InventorySystem.Application.Features.Inventory.ItemAnalysis.Catalog.ICatalogContext catalog)
     {
         _context = context;
+        _catalog = catalog;
     }
 
     public async Task<IReadOnlyList<InventoryComparisonExportItem>> Handle(
@@ -28,6 +30,9 @@ public class GetInventoryComparisonExportQueryHandler
                 x.InventorySessionId == request.SessionId &&
                 !x.InventorySession!.IsDeleted &&
                 !x.Item!.IsDeleted);
+
+        query = MerchandiseTypeFilter.Apply(query, request.MerchandiseType);
+        query = await CatalogSelectionFilter.ApplyAsync(query, request.CatalogSelection, _catalog, cancellationToken);
 
         if (!string.IsNullOrWhiteSpace(request.ItemCode) && string.Equals(request.ItemCode.Trim(), request.ItemName?.Trim(), StringComparison.OrdinalIgnoreCase)){
             var value = request.ItemCode.Trim();
@@ -81,12 +86,15 @@ public class GetInventoryComparisonExportQueryHandler
             }
         }
 
+        query = await ClassificationReviewFilter.ApplyAsync(
+            query, request.ReviewOnly, cancellationToken);
+
         query = ApplySorting(
             query,
             request.SortBy,
             request.Descending);
 
-        
+
 
         return await query
             .Select(x => new InventoryComparisonExportItem
@@ -97,6 +105,8 @@ public class GetInventoryComparisonExportQueryHandler
                 ItemName1 = x.Item.ItemName1,
                 ItemName2 = x.Item.ItemName2,
                 CategoryId = x.Item.CategoryId,
+                ReviewCategoryArabic = x.Item.Category != null ? x.Item.Category.CategoryNameArabic : null,
+                ReviewCategoryEnglish = x.Item.Category != null ? x.Item.Category.CategoryNameEnglish : null,
                 CategoryName = x.Item.Category != null
                     ? (request.Language == "en" ? x.Item.Category.CategoryNameEnglish : x.Item.Category.CategoryNameArabic)
                     : string.Empty,
@@ -167,6 +177,19 @@ public class GetInventoryComparisonExportQueryHandler
                 ? query.OrderByDescending(x => (x.QuantityAfter ?? 0m) - (x.QuantityBefore ?? 0m)).ThenBy(x => x.Id)
                 : query.OrderBy(x => (x.QuantityAfter ?? 0m) - (x.QuantityBefore ?? 0m)).ThenBy(x => x.Id),
 
+            "consumerpricebefore" => descending
+                ? query.OrderByDescending(x => x.ConsumerPriceBefore).ThenBy(x => x.Id)
+                : query.OrderBy(x => x.ConsumerPriceBefore).ThenBy(x => x.Id),
+            "consumerpriceafter" => descending
+                ? query.OrderByDescending(x => x.ConsumerPriceAfter).ThenBy(x => x.Id)
+                : query.OrderBy(x => x.ConsumerPriceAfter).ThenBy(x => x.Id),
+            "consumerpricedifference" => descending
+                ? query.OrderByDescending(x => (x.ConsumerPriceAfter ?? 0m) - (x.ConsumerPriceBefore ?? 0m)).ThenBy(x => x.Id)
+                : query.OrderBy(x => (x.ConsumerPriceAfter ?? 0m) - (x.ConsumerPriceBefore ?? 0m)).ThenBy(x => x.Id),
+            "differencepercentage" => descending
+                ? query.OrderByDescending(x => x.QuantityBefore.HasValue && x.QuantityBefore != 0m ? ((x.QuantityAfter ?? 0m) - x.QuantityBefore.Value) * 100m / x.QuantityBefore.Value : 0m).ThenBy(x => x.Id)
+                : query.OrderBy(x => x.QuantityBefore.HasValue && x.QuantityBefore != 0m ? ((x.QuantityAfter ?? 0m) - x.QuantityBefore.Value) * 100m / x.QuantityBefore.Value : 0m).ThenBy(x => x.Id),
+
             "beforevalue" => descending
                 ? query.OrderByDescending(x => x.BeforeValue)
                 : query.OrderBy(x => x.BeforeValue),
@@ -197,6 +220,16 @@ public class InventoryComparisonExportItem
     public string ItemCode { get; init; } = string.Empty;
     public string ItemName1 { get; init; } = string.Empty;
     public string? ItemName2 { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string? ReviewCategoryArabic { get; init; }
+
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string? ReviewCategoryEnglish { get; init; }
+
+    public string? MerchandiseReviewReason =>
+        MerchandiseClassificationReview.GetReason(
+            ItemCode, ItemName1, ItemName2,
+            ReviewCategoryArabic, ReviewCategoryEnglish);
     public int? CategoryId { get; init; }
     public string CategoryName { get; init; } = string.Empty;
     public int? UnitId { get; init; }

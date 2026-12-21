@@ -39,6 +39,16 @@ public class InventoryComparisonItem
     public string ItemCode { get; init; } = string.Empty;
     public string ItemName1 { get; init; } = string.Empty;
     public string? ItemName2 { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string? ReviewCategoryArabic { get; init; }
+
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string? ReviewCategoryEnglish { get; init; }
+
+    public string? MerchandiseReviewReason =>
+        MerchandiseClassificationReview.GetReason(
+            ItemCode, ItemName1, ItemName2,
+            ReviewCategoryArabic, ReviewCategoryEnglish);
 
     public int? CategoryId { get; init; }
     public string CategoryName { get; init; } = string.Empty;

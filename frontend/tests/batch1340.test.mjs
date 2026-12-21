@@ -23,5 +23,6 @@ check(dashboard.includes('getConsolidatedDashboard(consolidatedExportScope(year,
 check(dashboard.includes('<InventoryRecommendations result={result}/>')&&dashboard.includes('displayedResult(results,combinedAnalysis,selectedTypes)'),'Avoid repeated analysis for both types');
 check(handler.includes('Take(3)')&&handler.includes('x.ItemCode'),'Real sample records');
 check(model.includes('≥ 80%')&&model.includes('≥ 90%')&&model.includes('< 5%'),'Initial and later goals');
-check(pdf.includes('t.Header(')&&!pdf.includes('.ShowEntire()'),'Paginated tables with repeated headers');
+const table=pdf.slice(pdf.indexOf('void Table('),pdf.indexOf('QuestPDF.Settings.License'));
+check(table.includes('table.Header(')&&!table.includes('.ShowEntire()')&&table.includes('PdfTableLayout.Draw('),'Paginated tables with repeated headers and indivisible rows');
 console.log(`Batch13.40 shared model and interface: ${n}/${n} source checks PASS`);

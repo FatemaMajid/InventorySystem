@@ -33,7 +33,10 @@ export async function getInventoryComparison({
   pageSize = 20,
   itemCode = "",
   itemName = "",
+  merchandiseType = "All",
+  reviewOnly = false,
   categoryId = null,
+  catalogSelection = "",
   unitId = null,
   withoutUnit = false,
   status = "",
@@ -50,7 +53,10 @@ export async function getInventoryComparison({
   const params = new URLSearchParams({language});
   if(scope){params.set("sessionId", "0");Object.entries(scope).forEach(([k,v])=>{if(v!==""&&v!=null)params.set(k,v);});}
 
+  if (catalogSelection) params.set("catalogSelection", catalogSelection);
   if (pairView) params.set("pairView", "true");
+  if (merchandiseType !== "All") params.set("merchandiseType", merchandiseType);
+  if (reviewOnly) params.set("reviewOnly", "true");
   params.set("pageNumber", pageNumber);
   params.set("pageSize", pageSize);
   params.set("sortBy", sortBy);

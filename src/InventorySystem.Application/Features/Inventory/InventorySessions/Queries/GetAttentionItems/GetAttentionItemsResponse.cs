@@ -1,3 +1,4 @@
+using InventorySystem.Application.Features.InventorySessions.Queries;
 using InventorySystem.Application.Features.InventorySessions.Queries.GetInventoryDashboard;
 using InventorySystem.Application.Features.InventorySessions.Queries.GetPotentialMatches;
 
@@ -34,6 +35,16 @@ public class AttentionItem
     public string ItemName1 { get; init; } = string.Empty;
 
     public string? ItemName2 { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string? ReviewCategoryArabic { get; init; }
+
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string? ReviewCategoryEnglish { get; init; }
+
+    public string? MerchandiseReviewReason =>
+        MerchandiseClassificationReview.GetReason(
+            ItemCode, ItemName1, ItemName2,
+            ReviewCategoryArabic, ReviewCategoryEnglish);
 
     public int? CategoryId { get; init; }
 

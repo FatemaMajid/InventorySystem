@@ -11,5 +11,7 @@ public record GetAttentionItemsQuery(
     int PageNumber = 1,
     int PageSize = 20,
     string SortBy = "ItemCode",
-    bool Descending = false
+    bool Descending = false,
+    string? MerchandiseType = null,
+    bool ReviewOnly = false
 ) : IRequest<GetAttentionItemsResponse>;

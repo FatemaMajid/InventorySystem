@@ -1,49 +1,66 @@
 import { getToken } from "./authService";
 
-function getPermissions() {
+const ROLE_CLAIM =
+    "http://schemas.microsoft.com/ws/2008/06/identity/claims/role";
+
+function getTokenPayload() {
     const token = getToken();
 
     if (!token) {
-        return [];
+        return null;
     }
 
     try {
-        const payload = JSON.parse(
-            atob(token.split(".")[1])
+        const encoded = token.split(".")[1]
+            .replace(/-/g, "+")
+            .replace(/_/g, "/");
+
+        const padded = encoded.padEnd(
+            Math.ceil(encoded.length / 4) * 4,
+            "="
         );
 
-        const permissions = payload.permission || [];
+        const bytes = Uint8Array.from(
+            atob(padded),
+            character => character.charCodeAt(0)
+        );
 
-        return Array.isArray(permissions)
-            ? permissions
-            : [permissions];
+        const payload = JSON.parse(
+            new TextDecoder().decode(bytes)
+        );
+
+        if (
+            typeof payload.exp !== "number" ||
+            payload.exp * 1000 <= Date.now()
+        ) {
+            return null;
+        }
+
+        return payload;
     } catch {
-        return [];
+        return null;
     }
 }
 
-function getRole() {
-    const token = getToken();
-
-    if (!token) {
-        return null;
+function normalizeClaims(value) {
+    if (!value) {
+        return [];
     }
 
-    try {
-        const payload = JSON.parse(
-            atob(token.split(".")[1])
-        );
+    return Array.isArray(value)
+        ? value
+        : [value];
+}
 
-        const role = payload.role;
+function getPermissions(payload) {
+    return normalizeClaims(payload?.permission);
+}
 
-        if (Array.isArray(role)) {
-            return role[0] || null;
-        }
-
-        return role || null;
-    } catch {
-        return null;
-    }
+function getRoles(payload) {
+    return [
+        ...normalizeClaims(payload?.role),
+        ...normalizeClaims(payload?.[ROLE_CLAIM]),
+    ];
 }
 
 export function hasPermission(permission) {
@@ -51,21 +68,29 @@ export function hasPermission(permission) {
         return true;
     }
 
-    if (String(getRole()).toLowerCase() === "manager") {
+    const payload = getTokenPayload();
+
+    if (!payload) {
+        return false;
+    }
+
+    const isManager = getRoles(payload).some(
+        role => String(role).toLowerCase() === "manager"
+    );
+
+    if (isManager) {
         return true;
     }
 
-    const permissions = getPermissions();
-
-    return permissions.some(
-        (userPermission) =>
+    return getPermissions(payload).some(
+        userPermission =>
             String(userPermission).toLowerCase() ===
-            permission.toLowerCase()
+            String(permission).toLowerCase()
     );
 }
 
 export function hasAnyPermission(permissions = []) {
-    return permissions.some((permission) =>
-        hasPermission(permission)
+    return permissions.some(
+        permission => hasPermission(permission)
     );
 }

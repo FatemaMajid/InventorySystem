@@ -151,7 +151,7 @@ public static class ArabicResources
         [LocalizationKeys.Report.NoData] = "لا توجد بيانات لعرض التقرير.",
         [LocalizationKeys.Report.GenerationFailed] = "فشل إنشاء التقرير.",
         [LocalizationKeys.Report.Generated] = "تم إنشاء التقرير بنجاح.",
-        
+
 
         // Roles
         [LocalizationKeys.Role.Required] = "الدور مطلوب.",

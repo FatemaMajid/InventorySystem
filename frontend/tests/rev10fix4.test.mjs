@@ -15,6 +15,7 @@ assert.ok(pdfData.includes('t.Header(h =>'));
 assert.ok(!pdfData.includes('ShowEntire()'));
 assert.ok(smoke.includes('actualRows.Count==7'));
 assert.ok(smoke.includes('pageCount>=2'));
-assert.ok(smoke.includes('statusTable.Invoke(null,new object[]{c,statusFixture,statusNumbers,ar,false,true,true})'));
+assert.ok(smoke.includes('foreach (var detailed in new[] { true, false })') &&
+    smoke.includes('statusTable.Invoke(null,new object[]{c,statusFixture,statusNumbers,ar,false,detailed,detailed})'));
 assert.ok(read('../index.html').includes('Batch13.41 Rev3'));
 console.log('Fix4 pagination source checks: 11/11 PASS');

@@ -11,11 +11,13 @@ public class GetInventoryComparisonQueryHandler
     : IRequestHandler<GetInventoryComparisonQuery, GetInventoryComparisonResponse>
 {
     private readonly IApplicationDbContext _context;
+    private readonly InventorySystem.Application.Features.Inventory.ItemAnalysis.Catalog.ICatalogContext _catalog;
 
     public GetInventoryComparisonQueryHandler(
-        IApplicationDbContext context)
+        IApplicationDbContext context, InventorySystem.Application.Features.Inventory.ItemAnalysis.Catalog.ICatalogContext catalog)
     {
         _context = context;
+        _catalog = catalog;
     }
 
     public async Task<GetInventoryComparisonResponse> Handle(
@@ -49,10 +51,19 @@ public class GetInventoryComparisonQueryHandler
         var hasItemsWithoutUnit = await query
             .AnyAsync(x => !x.Item!.UnitId.HasValue, cancellationToken);
 
+        query = MerchandiseTypeFilter.Apply(query, request.MerchandiseType);
+        query = await CatalogSelectionFilter.ApplyAsync(query, request.CatalogSelection, _catalog, cancellationToken);
+
         // Pair view supports paginated UI requests and unpaginated exports.
         if (request.PairView && string.Equals(request.Status?.Trim(), "Offsetting", StringComparison.OrdinalIgnoreCase))
         {
-            var matchingIds = (await ApplyFilters(query, request).Select(x => x.Id).ToListAsync(cancellationToken)).ToHashSet();
+            var matchingQuery = await ClassificationReviewFilter.ApplyAsync(
+                ApplyFilters(query, request), request.ReviewOnly, cancellationToken);
+            var matchingIds = (await matchingQuery.Select(x => x.Id)
+                .ToListAsync(cancellationToken)).ToHashSet();
+            var seasonalIds = MerchandiseTypeFilter.IsActive(request.MerchandiseType)
+                ? (await query.Select(x => x.Id).ToListAsync(cancellationToken)).ToHashSet()
+                : null;
             var pairs = new List<PotentialMatchPair>();
             var handler = new GetPotentialMatchesQueryHandler(_context);
             var locations = sessions.ToDictionary(x => x.Id);
@@ -60,6 +71,7 @@ public class GetInventoryComparisonQueryHandler
             {
                 foreach (var pair in await handler.GetAllAsync(id, cancellationToken))
                 {
+                    if (seasonalIds != null && (!seasonalIds.Contains(pair.SurplusDetailId) || !seasonalIds.Contains(pair.DeficitDetailId))) continue;
                     if (!matchingIds.Contains(pair.SurplusDetailId) && !matchingIds.Contains(pair.DeficitDetailId)) continue;
                     if (locations.TryGetValue(id, out var session))
                     {
@@ -71,7 +83,7 @@ public class GetInventoryComparisonQueryHandler
             }
             // Preserve existing filtered item totals; partners shown for context do not bypass the search.
             var pairIds = pairs.SelectMany(x => new[] { x.SurplusDetailId, x.DeficitDetailId }).Distinct().ToArray();
-            var pairRows = pairIds.Length == 0 ? new List<GetConsolidatedDashboardQueryHandler.Row>() : await ApplyFilters(query, request).Where(x => EF.Constant(pairIds).Contains(x.Id)).Select(x => new GetConsolidatedDashboardQueryHandler.Row(x.Id,x.InventorySessionId,x.ItemId,x.QuantityBefore,x.QuantityAfter,x.ConsumerPriceBefore,x.ConsumerPriceAfter,x.BeforeValue,x.AfterValue,x.Item!.UnitId)).ToListAsync(cancellationToken);
+            var pairRows = pairIds.Length == 0 ? new List<GetConsolidatedDashboardQueryHandler.Row>() : await matchingQuery.Where(x => EF.Constant(pairIds).Contains(x.Id)).Select(x => new GetConsolidatedDashboardQueryHandler.Row(x.Id,x.InventorySessionId,x.ItemId,x.QuantityBefore,x.QuantityAfter,x.ConsumerPriceBefore,x.ConsumerPriceAfter,x.BeforeValue,x.AfterValue,x.Item!.UnitId)).ToListAsync(cancellationToken);
             var orderedPairs = request.SortBy.Equals("Difference", StringComparison.OrdinalIgnoreCase)
                 ? (request.Descending ? pairs.OrderByDescending(x => x.QuantityGap) : pairs.OrderBy(x => x.QuantityGap)).ThenBy(x => x.SurplusDetailId).ThenBy(x => x.DeficitDetailId).ToList()
                 : pairs;
@@ -91,8 +103,32 @@ public class GetInventoryComparisonQueryHandler
             };
         }
 
-        query = await InventoryIndicators.FilterAsync(_context, query, sessionIds, request.Status, cancellationToken);
+        if (MerchandiseTypeFilter.IsActive(request.MerchandiseType) &&
+            string.Equals(request.Status?.Trim(), "Offsetting", StringComparison.OrdinalIgnoreCase))
+        {
+            var seasonalIds = (await query.Select(x => x.Id).ToListAsync(cancellationToken)).ToHashSet();
+            var matchedIds = new HashSet<int>();
+            var handler = new GetPotentialMatchesQueryHandler(_context);
+            foreach (var id in sessionIds)
+            {
+                foreach (var pair in await handler.GetAllAsync(id, cancellationToken))
+                {
+                    if (!seasonalIds.Contains(pair.SurplusDetailId) || !seasonalIds.Contains(pair.DeficitDetailId))
+                        continue;
+                    matchedIds.Add(pair.SurplusDetailId);
+                    matchedIds.Add(pair.DeficitDetailId);
+                }
+            }
+            var ids = matchedIds.ToArray();
+            query = ids.Length == 0 ? query.Where(x => false) : query.Where(x => EF.Constant(ids).Contains(x.Id));
+        }
+        else
+        {
+            query = await InventoryIndicators.FilterAsync(_context, query, sessionIds, request.Status, cancellationToken);
+        }
         query = ApplyFilters(query, request);
+        query = await ClassificationReviewFilter.ApplyAsync(
+            query, request.ReviewOnly, cancellationToken);
 
         var totalCount =
             await query.CountAsync(cancellationToken);
@@ -127,6 +163,8 @@ public class GetInventoryComparisonQueryHandler
         ItemName1 = x.Item.ItemName1,
         ItemName2 = x.Item.ItemName2,
         CategoryId = x.Item.CategoryId,
+        ReviewCategoryArabic = x.Item.Category != null ? x.Item.Category.CategoryNameArabic : null,
+        ReviewCategoryEnglish = x.Item.Category != null ? x.Item.Category.CategoryNameEnglish : null,
         CategoryName = x.Item.Category != null
             ? (request.Language == "en" ? x.Item.Category.CategoryNameEnglish ?? x.Item.Category.CategoryNameArabic : x.Item.Category.CategoryNameArabic)
             : string.Empty,
@@ -280,6 +318,19 @@ public class GetInventoryComparisonQueryHandler
             "difference" => request.Descending
                 ? query.OrderByDescending(x => (x.QuantityAfter ?? 0m) - (x.QuantityBefore ?? 0m)).ThenBy(x => x.Id)
                 : query.OrderBy(x => (x.QuantityAfter ?? 0m) - (x.QuantityBefore ?? 0m)).ThenBy(x => x.Id),
+
+            "consumerpricebefore" => request.Descending
+                ? query.OrderByDescending(x => x.ConsumerPriceBefore).ThenBy(x => x.Id)
+                : query.OrderBy(x => x.ConsumerPriceBefore).ThenBy(x => x.Id),
+            "consumerpriceafter" => request.Descending
+                ? query.OrderByDescending(x => x.ConsumerPriceAfter).ThenBy(x => x.Id)
+                : query.OrderBy(x => x.ConsumerPriceAfter).ThenBy(x => x.Id),
+            "consumerpricedifference" => request.Descending
+                ? query.OrderByDescending(x => (x.ConsumerPriceAfter ?? 0m) - (x.ConsumerPriceBefore ?? 0m)).ThenBy(x => x.Id)
+                : query.OrderBy(x => (x.ConsumerPriceAfter ?? 0m) - (x.ConsumerPriceBefore ?? 0m)).ThenBy(x => x.Id),
+            "differencepercentage" => request.Descending
+                ? query.OrderByDescending(x => x.QuantityBefore.HasValue && x.QuantityBefore != 0m ? ((x.QuantityAfter ?? 0m) - x.QuantityBefore.Value) * 100m / x.QuantityBefore.Value : 0m).ThenBy(x => x.Id)
+                : query.OrderBy(x => x.QuantityBefore.HasValue && x.QuantityBefore != 0m ? ((x.QuantityAfter ?? 0m) - x.QuantityBefore.Value) * 100m / x.QuantityBefore.Value : 0m).ThenBy(x => x.Id),
 
             "beforevalue" => request.Descending
                 ? query.OrderByDescending(x => x.BeforeValue)

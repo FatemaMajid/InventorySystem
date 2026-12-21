@@ -25,11 +25,51 @@ public sealed partial class DashboardExportService {
         string L(string a,string e)=>ar?a:e;
         const string green="#28543E", pale="#E8EFE4", line="#A7B2A5";
         void Heading(IContainer b,string title)=>b.Background(pale).PaddingVertical(2).PaddingHorizontal(5).Text(title).FontSize(12).Bold().FontColor(green);
-        void Table(IContainer b,AnalysisSection section){
-            b.Table(t=>{
-                t.ColumnsDefinition(cols=>{for(int i=0;i<section.Headers.Length;i++)cols.RelativeColumn(section.Key switch{"indicators"=>i==1?.53f:i>=2?2.2f:1.15f,"warehouses"=>i==0?1.2f:i==1?2.3f:2f,"plan"=>i==1?2.8f:i==3?1.5f:i==0?.75f:1.4f,"branches"=>i==0?1.2f:i==1||i==3?1.3f:.85f,"examples"=>i==2?2f:1f,_=>1f});});
-                t.Header(h=>{foreach(var label in section.Headers)h.Cell().Background(pale).Border(.5f).BorderColor(line).PaddingVertical(2).PaddingHorizontal(3).AlignMiddle().AlignCenter().Text(label).FontSize(10f).Bold();});
-                int rowIndex=0;foreach(var row in section.Rows){int i=0;foreach(var value in row){var cell=t.Cell().Background(rowIndex%2==0?Colors.White:"#F6F8F4").Border(.5f).BorderColor(line).PaddingVertical(2).PaddingHorizontal(3).AlignMiddle();if((section.Key=="plan"&&i>0)||(section.Key=="warehouses"&&i>=1)||(section.Key=="indicators"&&i>=2))cell.Text(value).FontSize(10f);else {if(System.Text.RegularExpressions.Regex.IsMatch(value,@"^[+−-]?[\d,.]+%?$"))cell=cell.ContentFromLeftToRight();cell.AlignCenter().Text(value).FontSize(10f).Bold();}i++;}rowIndex++;}
+        void Table(IContainer container, AnalysisSection section)
+        {
+            const float width = 551f; // A4 portrait, 22pt margins
+            const float fontSize = 10f;
+            var weights = Enumerable.Range(0, section.Headers.Length).Select(i => section.Key switch
+            {
+                "indicators" => i == 1 ? .53f : i >= 2 ? 2.2f : 1.15f,
+                "warehouses" => i == 0 ? 1.2f : i == 1 ? 2.3f : 2f,
+                "plan" => i == 1 ? 2.8f : i == 3 ? 1.5f : i == 0 ? .75f : 1.4f,
+                "branches" => i == 0 ? 1.2f : i == 1 || i == 3 ? 1.3f : .85f,
+                "examples" => i == 2 ? 2f : 1f,
+                _ => 1f
+            }).ToArray();
+            var widths = PdfTableLayout.Allocate(width, weights, section.Headers, section.Rows, fontSize);
+
+            container.Table(table =>
+            {
+                table.ColumnsDefinition(columns =>
+                {
+                    foreach (var columnWidth in widths) columns.RelativeColumn(columnWidth);
+                });
+                table.Header(header =>
+                {
+                    for (var i = 0; i < section.Headers.Length; i++)
+                    {
+                        var cell = header.Cell().Background(pale).Border(.5f).BorderColor(line)
+                            .PaddingVertical(2).PaddingHorizontal(3).AlignMiddle().AlignCenter();
+                        PdfTableLayout.DrawHeader(cell, section.Headers[i], widths[i], fontSize);
+                    }
+                });
+
+                for (var rowIndex = 0; rowIndex < section.Rows.Length; rowIndex++)
+                {
+                    var blocks = PdfTableLayout.ComposeRow(section.Rows[rowIndex], widths, fontSize);
+                    var height = PdfTableLayout.RowHeight(blocks);
+                    for (var i = 0; i < blocks.Length; i++)
+                    {
+                        var prose = (section.Key == "plan" && i > 0)
+                            || (section.Key == "warehouses" && i >= 1)
+                            || (section.Key == "indicators" && i >= 2);
+                        var cell = table.Cell().Background(rowIndex % 2 == 0 ? Colors.White : "#F6F8F4")
+                            .Border(.5f).BorderColor(line).PaddingVertical(2).PaddingHorizontal(3);
+                        PdfTableLayout.Draw(cell, blocks[i], height, bold: !prose, center: !prose);
+                    }
+                }
             });
         }
         QuestPDF.Settings.License=LicenseType.Community;InventoryPdfLayout.EnsureFont();
@@ -64,7 +104,7 @@ public sealed partial class DashboardExportService {
                 }
                 c.Item().Text(L("التوصية النهائية: معالجة أسباب الفروقات قبل تسوية الأرصدة، وتوحيد الإجراءات وقياس التحسن بجرد لاحق.","Final recommendation: resolve variance causes before adjustments, standardize procedures, and verify improvement at a later count.")).FontSize(10).Bold();
                 c.Item().Text(model.Note).FontSize(9);
-                if(model.Decisions.Length>0)c.Item().EnsureSpace(85).Table(t=>{t.ColumnsDefinition(col=>{for(int i=0;i<3;i++)col.RelativeColumn();});foreach(var label in new[]{L("إعداد","Prepared by"),L("تدقيق","Reviewed by"),L("اعتماد","Approved by")})t.Cell().Border(.5f).BorderColor(line).Column(col=>{col.Item().Background(pale).Padding(2).AlignCenter().Text(label).Bold();col.Item().Padding(3).Text(L("الاسم:\nالتوقيع:\nالتاريخ:","Name:\nSignature:\nDate:"));});});
+                if(model.Decisions.Length>0)c.Item().EnsureSpace(85).ShowEntire().Table(t=>{t.ColumnsDefinition(col=>{for(int i=0;i<3;i++)col.RelativeColumn();});foreach(var label in new[]{L("إعداد","Prepared by"),L("تدقيق","Reviewed by"),L("اعتماد","Approved by")})t.Cell().Border(.5f).BorderColor(line).Column(col=>{col.Item().Background(pale).Padding(2).AlignCenter().Text(label).Bold();col.Item().Padding(3).Text(L("الاسم:\nالتوقيع:\nالتاريخ:","Name:\nSignature:\nDate:"));});});
             });
             page.Footer().BorderTop(.5f).BorderColor(line).PaddingTop(3).Row(row=>{
                 row.RelativeItem().AlignCenter().Text(InventoryPdfLayout.FooterDate(DateTimeOffset.UtcNow,ar)).FontSize(9).Bold();

@@ -1,3 +1,4 @@
+import MerchandiseReviewNote from "../../MerchandiseReviewNote/MerchandiseReviewNote";
 import { useLanguage } from "../../../../../context/useLanguage";
 
 import LoadingState from "../../../../../components/UI/Loading/LoadingState/LoadingState";
@@ -273,6 +274,7 @@ function ComparisonTable({
                                                 item.itemName1 ||
                                                 "—"
                                             }
+                                            <MerchandiseReviewNote reason={item.merchandiseReviewReason} />
                                         </td>
                           <td>{item.itemName2 ?? ""}</td>
 

@@ -4,6 +4,7 @@ import PermissionRoute from "./PermissionRoute";
 import ProtectedRoute from "./ProtectedRoute";
 import Login from "../screens/Login/Login";
 import Home from "../modules/inventory/screens/Home/Home";
+import ItemAnalysis from "../modules/inventory/screens/ItemAnalysis/ItemAnalysis";
 import Dashboard from "../modules/inventory/screens/Dashboard/Dashboard";
 import InventorySessions from "../modules/inventory/screens/InventorySessions/InventorySessions";
 import NewInventorySession from "../modules/inventory/screens/NewInventorySession/NewInventorySession";
@@ -23,6 +24,13 @@ function AppRoutes() {
       <Route element={<ProtectedRoute />}>
         <Route element={<Layout />}>
           <Route path="/" element={<Home />} />
+
+          <Route
+            path="/item-analysis"
+            element={<PermissionRoute permission="Comparison.View" />}
+          >
+            <Route index element={<ItemAnalysis />} />
+          </Route>
 
           <Route
             path="/dashboard"

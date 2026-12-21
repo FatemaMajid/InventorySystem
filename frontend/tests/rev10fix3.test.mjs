@@ -15,11 +15,11 @@ check(smoke.includes('GetMethod("RenderConsolidatedPdf"'),'Full report renderer 
 check(smoke.includes('new[]{"annual","semiannual","combined"}'),'All types exercised');
 check(smoke.includes('new[]{0,1,6,11,14}'),'All branch densities exercised');
 const pageWidth=841.89,scale=.70;
-const panel=(pageWidth-36-6*scale)/scale*2.25/3.5,w=panel-22;
+const panel=(pageWidth-36-6*scale)/scale*2.35/3.5,w=panel-22;
 check(w+13<=panel,'Chart leaves inner padding/borders plus safety');
 check(w*.14>Math.min(98,w*.135),'Leader path stays out of callout band');
 check(645<(pageWidth-36)/scale,'Title fits available width');
 check(555<(pageWidth-36)/scale,'Logo fits available width');
 check(exec.includes('span.BackgroundColor(highlight)'),'Preserve requested highlight');
-check(chart.includes('nameFont=source.Length<=8?12f:10f'),'Moderate callout fonts');
+check(chart.includes('nameFont=source.Length<=8?16f:14f'),'Larger branch callout fonts');
 console.log(`Rev10 Fix3 source and geometry: ${n}/${n} PASS`);
