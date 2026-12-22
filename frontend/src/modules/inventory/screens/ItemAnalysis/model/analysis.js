@@ -57,7 +57,7 @@ export function prepare(data, t) {
         ...map.get(item.session),
       };
       const check = audit(row);
-      const linkIssue = locationStatus && locationStatus !== "Linked";
+      const linkIssue = ["MissingLocation", "StoreMismatch", "Stale"].includes(locationStatus);
       const reviewed = parseReview(decision);
       const state = reviewState(reviewed, check.result, linkIssue);
       const issue = ["review", "unknown", "missing", "pending", "followup"].includes(state);
@@ -69,7 +69,6 @@ export function prepare(data, t) {
           MissingLocation: t("الصنف غير مربوط بموقع الجرد", "Item location missing"),
           StoreMismatch: t("المستودع لا يتبع فرع الجلسة", "Branch and store conflict"),
           Stale: t("ربط الدليل يحتاج تحديث", "Refresh catalog link"),
-          Unlinked: t("تفصيل الجرد غير مربوط", "Missing detail link"),
         };
         notes.push(reasons[locationStatus] || t("راجعي الموقع", "Check location"));
       }

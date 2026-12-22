@@ -14,14 +14,14 @@ export default function ReviewFilters({ rows, status, text, change, t }) {
           {text.states[key]} <bdi>{number(counts[key])}</bdi>
         </button>
       ))}
-      <select aria-label={t("نتيجة المراجعة", "Review outcome")}
+      {/* <select aria-label={t("نتيجة المراجعة", "Review outcome")}
         value={reviewOptions.slice(3).includes(status) ? status : ""}
         onChange={event => change(event.target.value || "all")}>
         <option value="">{t("نتيجة المراجعة", "Review outcome")}</option>
         {reviewOptions.slice(3).map(key => (
           <option key={key} value={key}>{text.states[key]} ({number(counts[key])})</option>
         ))}
-      </select>
+      </select> */}
     </div>
   );
 }

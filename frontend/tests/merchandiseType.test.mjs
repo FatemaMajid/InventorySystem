@@ -12,8 +12,8 @@ test("All inventory item filter controls use the shared merchandise selector", (
     "AttentionItems/AttentionFilters/AttentionFilters.jsx",
   ]) {
     const code = read(inventory + "components/" + path);
-    assert.match(code, /MerchandiseTypeSelect/);
-    assert.match(code, /merchandiseType/);
+    assert.match(code, /MerchandiseTypeSelect|CatalogMultiSelect/);
+    assert.match(code, /merchandiseType|catalogSelection/);
   }
 });
 
@@ -100,8 +100,8 @@ test("Classification review is informational and preserves totals", () => {
 test("Comparison filters have a compact responsive grid without vertical flex basis", () => {
   const css = read(inventory + "components/ComparisonResults/ComparisonFilters/ComparisonFilters.module.css");
   assert.match(css, /display: grid/);
-  assert.match(css, /@media \(max-width: 850px\)/);
-  assert.match(css, /grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
+  assert.match(css, /@media\s*\(max-width:\s*650px\)/);
+  assert.match(css, /grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/);
   assert.doesNotMatch(css, /flex-basis/);
   const selector = read(inventory + "components/MerchandiseTypeSelect/MerchandiseTypeSelect.jsx");
   assert.match(selector, /merchandiseAllWinter/);

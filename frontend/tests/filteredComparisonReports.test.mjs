@@ -59,7 +59,7 @@ test("Filtered summary sends the same comparison filters for individual and cons
 test("Individual comparison renders filtered totals before the page break and detail table", () => {
   const source = read(reportsPath + "ComparisonExportService.cs");
   const pdf = source.slice(source.indexOf("public async Task<byte[]> ExportPdfAsync"));
-  assert.match(pdf, /GetData\([\s\S]*merchandiseType,reviewOnly\);/);
+  assert.match(pdf, /GetData\([\s\S]*merchandiseType,reviewOnly,catalogSelection\);/);
   assert.match(pdf, /FilteredComparisonPdf\.Totals\(content, ar, BuildPdfMetrics\(data, language\)\);\s*if \(!summaryOnly && data.Count > 0\)\s*\{\s*content.Item\(\).PageBreak\(\);\s*RenderPdfRows/);
 });
 

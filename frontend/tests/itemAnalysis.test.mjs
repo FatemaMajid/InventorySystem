@@ -117,8 +117,13 @@ test("all filtered detail rows exported beyond the first page", async () => {
     title: "test",
     subtitle: "scope",
   });
-  assert.equal(matrix.length, 45);
+  // Export groups identical item codes per inventory type without losing quantities.
+  assert.equal(matrix.length, 4);
   assert.equal(matrix[3].length, matrix[2].length);
+  assert.equal(matrix[3][7], 42 * model.lines[0].before);
+  assert.equal(matrix[3][8], 42 * model.lines[0].remaining);
+  assert.equal(matrix[3][10], 42 * model.lines[0].beforeValue);
+  assert.equal(matrix[3][11], 42 * model.lines[0].remainingValue);
   assert.equal(await workbook(matrix, true).slice(0, 2).text(), "PK");
 });
 

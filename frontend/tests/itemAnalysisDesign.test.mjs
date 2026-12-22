@@ -96,10 +96,14 @@ test("detail exports retain every reason and use the same review labels", () => 
   const rows = model.lines.filter((row) => statusMatches(row, "issues"));
   const matrix = createReport({ mode: "details", t: ar, text: labels(ar),
     title: "test", subtitle: "scope", rows });
-  assert.equal(matrix.length, 3 + rows.length);
-  rows.forEach((row, index) => {
-    assert.equal(matrix[index + 3].at(-1), "تحتاج مراجعة • " + row.reason);
-  });
+  // Grouped export must retain all distinct review causes, even across records.
+  assert.equal(matrix.length, 4);
+  const exportedReasons = matrix.slice(3).map(row => String(row.at(-1))).join(" • ");
+  for (const row of rows) {
+    for (const note of row.notes?.length ? row.notes : [row.reason]) {
+      assert.ok(exportedReasons.includes(note), `Missing review cause: ${note}`);
+    }
+  }
 });
 
 test("shared pagination is used for actual detail and guide tables", () => {

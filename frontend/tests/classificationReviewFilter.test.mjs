@@ -60,7 +60,7 @@ test("Filtered exports retain review selection in metadata and filenames", () =>
   const individual = read(root + "ComparisonExportService.cs");
   const consolidated = read(root + "DashboardExportService.cs");
   assert.match(individual, /reviewOnly\) parts.Add\(ClassificationReviewFilter.Label/);
-  assert.match(individual, /language,merchandiseType,reviewOnly\);/);
+  assert.match(individual, /language,merchandiseType,reviewOnly,catalogSelection\);/);
   assert.match(consolidated, /filters.ReviewOnly\) parts.Add\(ClassificationReviewFilter.Label/);
   assert.match(consolidated, /query.ReviewOnly\) fields.Add/);
 });

@@ -41,7 +41,7 @@ export default function GuideEditor({ kind, item, guide, t, cancel, reload }) {
     } catch {
       setError(
         t(
-          "لم يُحفظ التعديل. تحققي من الرقم والتكرار والتصنيف ثم حدّثي الصفحة.",
+          "لم يُحفظ التعديل. تحقق من الرقم والتكرار والتصنيف ثم حدّثي الصفحة.",
           "Save failed. Check the prefix, duplicates and current record.",
         ),
       );

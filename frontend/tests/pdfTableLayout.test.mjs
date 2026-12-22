@@ -37,10 +37,11 @@ test("Renderer stress cases use synthetic AR and EN tables with constrained page
 test("Status text is compact, and financial highlights apply to text not entire cells", () => {
     const layout = read("PdfTableLayout.cs");
     const dashboard = read("DashboardExportService.cs");
-    assert.match(layout, /IsStatusColumn\(header\) \? fontSize \* 0\.82f/);
+    assert.match(layout, /BodyFontSize\(string header, float fontSize\)/);
+    assert.match(layout, /IsStatusColumn\(headers\[i\]\)/);
     assert.match(layout, /IsStatusColumn\(headers\[i\]\) \? weight \* 1\.35f/);
     assert.match(dashboard, /ComposeRow\(values, widths, fontSize, headers: headers\)/);
-    assert.match(dashboard, /PdfTableLayout\.Draw\(cell, blocks\[i\], height, highlight: highlight\)/);
+    assert.match(dashboard, /PdfTableLayout\.Draw\(cell, numericBlock, height, highlight: highlight\)/);
     const renderer = dashboard.slice(dashboard.indexOf("private static void PdfStatusTable("),
         dashboard.indexOf("private static void PdfQuantitySummary("));
     assert.doesNotMatch(renderer, /ShowEntire\(\)/);

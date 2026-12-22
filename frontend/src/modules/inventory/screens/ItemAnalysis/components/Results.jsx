@@ -46,7 +46,7 @@ export function Details({
       setSelected(null);
       reload();
     } catch {
-      setError(t("تعذّر حفظ المراجعة. تحققي من البيانات.", "Unable to save review."));
+      setError(t("تعذّر حفظ المراجعة. تحقق من البيانات.", "Unable to save review."));
     } finally {
       setBusy(false);
     }

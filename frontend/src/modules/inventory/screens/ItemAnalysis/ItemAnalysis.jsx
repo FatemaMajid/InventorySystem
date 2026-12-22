@@ -63,7 +63,7 @@ export default function ItemAnalysis() {
         reload={reload}
         error={snapshot?.error && (
           <ErrorState
-            message={t("تعذّر تحميل بيانات التحليل. تحققي من الاتصال.", "Unable to load analysis. Check the connection.")}
+            message={t("تعذّر تحميل بيانات التحليل. تحقق من الاتصال.", "Unable to load analysis. Check the connection.")}
             onRetry={reload}
           />
         )}

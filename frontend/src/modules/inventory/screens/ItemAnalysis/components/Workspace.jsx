@@ -22,6 +22,7 @@ import { createReport, download, exportPdf } from "../services/reports";
 import PdfExportMenu from "../../../../../components/UI/PdfExportMenu/PdfExportMenu";
 import Icon from "../../../../../components/UI/Icon/Icon";
 import Filters from "./Filters";
+import ReviewFilters from "./ReviewFilters";
 import { Details, Summary } from "./Results";
 import Totals from "./Totals";
 import s from "../ItemAnalysis.module.css";
@@ -233,6 +234,13 @@ export default function Workspace({
                 )}
               </div>
             </div>
+            <ReviewFilters
+              rows={base}
+              status={filters.status}
+              text={text}
+              change={(value) => changeFilter("status", value)}
+              t={t}
+            />
             {mode === "details" ? (
               <Details
                 rows={items}
