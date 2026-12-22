@@ -32,6 +32,7 @@ export default function ItemAnalysis() {
       year={year}
       type={type}
       types={labels(t, translations).types}
+      strings={translations.itemAnalysisPeriodFields}
       setYear={setYear}
       setType={setType}
     />

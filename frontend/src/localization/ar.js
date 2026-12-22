@@ -22,6 +22,11 @@ const ar = {
     changeLanguageToArabic: "تغيير اللغة إلى العربية",
   },
 
+  itemAnalysisPeriodFields: {
+    year: "السنة",
+    inventoryType: "نوع الجرد",
+    selectedTypes: "الأنواع المحددة",
+  },
   itemAnalysisPicker: { search: "بحث…", done: "تم" },
 
   itemAnalysisTotals: {

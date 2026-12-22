@@ -22,6 +22,11 @@ const en = {
     arabic: "Arabic",
   },
 
+  itemAnalysisPeriodFields: {
+    year: "Year",
+    inventoryType: "Inventory type",
+    selectedTypes: "Types selected",
+  },
   itemAnalysisPicker: { search: "Search…", done: "Done" },
 
   itemAnalysisTotals: {
