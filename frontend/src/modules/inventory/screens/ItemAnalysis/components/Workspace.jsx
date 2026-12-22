@@ -241,6 +241,7 @@ export default function Workspace({
               text={text}
               change={(value) => changeFilter("status", value)}
               t={t}
+              strings={translations.itemAnalysisReviewFilters}
             />
             {mode === "details" ? (
               <Details

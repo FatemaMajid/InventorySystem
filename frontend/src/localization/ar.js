@@ -34,6 +34,10 @@ const ar = {
     mixedUnitNotice: "اختاري وحدة واحدة لجمع الكميات المختلفة.",
   },
 
+  itemAnalysisReviewFilters: {
+    status: "حالة المراجعة",
+  },
+
   itemAnalysisReviewDialog: {
     title: "مراجعة الصنف",
     record: "سجل الجرد",
