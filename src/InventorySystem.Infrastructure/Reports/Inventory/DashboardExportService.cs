@@ -1407,7 +1407,9 @@ public sealed partial class DashboardExportService : IDashboardExportService
                 : headers.Length == 11 ? new float[]{65,145,100,65,65,145,100,65,70,55,65}
                 : headers.Length == 9 ? new float[]{150,60,85,85,105,105,115,115,65}
                 : Enumerable.Repeat(1f,headers.Length).ToArray());
-            var widths = PdfTableLayout.Allocate(PdfTableLayout.A3ContentWidth, weights, headers, formattedRows, fontSize);
+            var widths = grouped == "location"
+                ? new float[] { 90f, 42f, 43f, 43f, 43f, 43f, 118f, 118f, 118f, 118f, 118f, 118f, 118f }
+                : PdfTableLayout.Allocate(PdfTableLayout.A3ContentWidth, weights, headers, formattedRows, fontSize);
             // Fit each complete number to its own cell, without reducing every row to the longest value.
 t.ColumnsDefinition(cols => { foreach(var width in widths) cols.RelativeColumn(width); });
             t.Header(h => {
