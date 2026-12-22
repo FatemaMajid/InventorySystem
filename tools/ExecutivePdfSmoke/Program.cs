@@ -282,7 +282,7 @@ foreach(var ar in new[]{true,false}){
             if(ar)page.ContentFromRightToLeft();
             page.DefaultTextStyle(x=>x.FontFamily("Cairo","DejaVu Sans").FontSize(17).Bold());
             // Deliberately restrict each page to much less than a complete 7-row table.
-            page.Header().Height(480);
+            page.Header().Height(360);
             page.Footer().Height(60);
             page.Content().Column(c=>statusTable.Invoke(null,new object[]{c,statusFixture,statusNumbers,ar,false,detailed,detailed}));
         })).GeneratePdf();
