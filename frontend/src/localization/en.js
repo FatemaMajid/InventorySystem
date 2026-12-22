@@ -22,6 +22,21 @@ const en = {
     arabic: "Arabic",
   },
 
+  itemAnalysisFilters: {
+    all: "All",
+    selected: "Selected",
+    findByNumberOrName: "Find by number or name…",
+    title: "Analysis filters",
+    reset: "Reset",
+    itemSearchLabel: "Item number or either name",
+    search: "Search…",
+    mainCategory: "Main category",
+    subcategory: "Subcategory",
+    detailedCategory: "Detailed category",
+    branches: "Branches",
+    warehouses: "Warehouses",
+  },
+
   itemAnalysisPage: {
     title: "Item analysis",
     subtitle: "Item balances and classifications by inventory results",

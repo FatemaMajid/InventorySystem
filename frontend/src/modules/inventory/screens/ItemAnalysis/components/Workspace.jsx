@@ -32,6 +32,7 @@ export default function Workspace({
   loading,
   error,
   t,
+  translations,
   year,
   type,
   period,
@@ -164,7 +165,7 @@ export default function Workspace({
   return (
     <>
       <Filters
-        t={t}
+        strings={translations.itemAnalysisFilters}
         text={text}
         lists={lists}
         filters={filters}

@@ -22,6 +22,21 @@ const ar = {
     changeLanguageToArabic: "تغيير اللغة إلى العربية",
   },
 
+  itemAnalysisFilters: {
+    all: "الكل",
+    selected: "المحدد",
+    findByNumberOrName: "بحث بالرقم أو الاسم…",
+    title: "فلاتر التحليل",
+    reset: "مسح",
+    itemSearchLabel: "رقم الصنف أو أحد الاسمين",
+    search: "بحث…",
+    mainCategory: "التصنيف الرئيسي",
+    subcategory: "التصنيف الثانوي",
+    detailedCategory: "التصنيف التفصيلي",
+    branches: "الفروع",
+    warehouses: "المستودعات",
+  },
+
   itemAnalysisPage: {
     title: "تحليل الأصناف",
     subtitle: "الأرصدة وتصنيفات الأصناف حسب نتائج الجرد",

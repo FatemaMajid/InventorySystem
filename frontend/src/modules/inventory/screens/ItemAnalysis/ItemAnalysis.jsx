@@ -57,6 +57,7 @@ export default function ItemAnalysis() {
         data={snapshot?.data ?? empty}
         loading={!snapshot}
         t={t}
+        translations={translations}
         year={year}
         type={type}
         period={period}

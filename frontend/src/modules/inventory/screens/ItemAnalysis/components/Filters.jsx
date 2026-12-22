@@ -4,7 +4,7 @@ import BranchMultiSelect from "../../../../../components/UI/BranchMultiSelect/Br
 import s from "../ItemAnalysis.module.css";
 import ui from "../AnalysisLayout.module.css";
 
-const Selector = memo(function Selector({ name, label, rows, selection, change, t }) {
+const Selector = memo(function Selector({ name, label, rows, selection, change, strings }) {
   const [limit, setLimit] = useState(0);
   const large = rows.length > 100;
   const { choices, ids } = useMemo(() => {
@@ -30,13 +30,13 @@ const Selector = memo(function Selector({ name, label, rows, selection, change, 
       }}>
       <BranchMultiSelect
         label={label}
-        allLabel={t("الكل", "All")}
-        selectedLabel={t("المحدد", "Selected")}
+        allLabel={strings.all}
+        selectedLabel={strings.selected}
         options={options}
         value={selection.join(",")}
         wideMenu
         searchable={rows.length > 12 || name === "detail" || name === "sub"}
-        searchPlaceholder={t("بحث بالرقم أو الاسم…", "Find by number or name…")}
+        searchPlaceholder={strings.findByNumberOrName}
         maxVisible={large ? limit : 100}
         onChange={csv => change(name, csv ? csv.split(",").map(id => ids.get(id)).filter(id => id !== undefined) : [])}
       />
@@ -44,34 +44,34 @@ const Selector = memo(function Selector({ name, label, rows, selection, change, 
   );
 });
 
-export default function Filters({ t, text, filters, lists, change, reset, period }) {
+export default function Filters({ text, filters, lists, change, reset, period, strings }) {
   const picker = (key, label = text.fields[key]) => (
-    <Selector name={key} label={label} rows={lists[key]} selection={filters[key]} change={change} t={t}/>
+    <Selector name={key} label={label} rows={lists[key]} selection={filters[key]} change={change} strings={strings}/>
   );
   return (
     <section className={s.panel}>
       <div className={ui.filterHeader}>
-        <h3><Icon name="filter" size={17}/>{t("فلاتر التحليل", "Analysis filters")}</h3>
+        <h3><Icon name="filter" size={17}/>{strings.title}</h3>
         <button type="button" className={ui.action} onClick={reset}>
-          <Icon name="refresh" size={16}/>{t("مسح", "Reset")}
+          <Icon name="refresh" size={16}/>{strings.reset}
         </button>
       </div>
       <div className={ui.controls}>
         <label className={ui.searchField}>
-          <span>{t("رقم الصنف أو أحد الاسمين", "Item number or either name")}</span>
+          <span>{strings.itemSearchLabel}</span>
           <div className={ui.search}>
             <Icon name="search" size={17}/>
-            <input type="search" value={filters.q} placeholder={t("بحث…", "Search…")}
+            <input type="search" value={filters.q} placeholder={strings.search}
               onChange={event => change("q", event.target.value)}/>
           </div>
         </label>
         {period}
         {picker("unit")}
-        {picker("main", t("التصنيف الرئيسي", "Main category"))}
-        {picker("sub", t("التصنيف الثانوي", "Subcategory"))}
-        {picker("detail", t("التصنيف التفصيلي", "Detailed category"))}
-        {picker("branch", t("الفروع", "Branches"))}
-        {picker("store", t("المستودعات", "Warehouses"))}
+        {picker("main", strings.mainCategory)}
+        {picker("sub", strings.subcategory)}
+        {picker("detail", strings.detailedCategory)}
+        {picker("branch", strings.branches)}
+        {picker("store", strings.warehouses)}
       </div>
     </section>
   );
