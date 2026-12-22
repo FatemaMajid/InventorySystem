@@ -22,6 +22,18 @@ const ar = {
     changeLanguageToArabic: "تغيير اللغة إلى العربية",
   },
 
+  itemAnalysisTotals: {
+    records: "سجلات الأصناف",
+    recordsFoot: "إجمالي سجلات الفروع والمستودعات",
+    quantityBefore: "الكمية قبل الجرد",
+    remaining: "المتبقي",
+    valueBefore: "القيمة قبل الجرد (د.ع)",
+    remainingValue: "قيمة المتبقي",
+    netValueDifference: "صافي فرق القيمة (د.ع)",
+    quantityDifference: "فرق الكمية",
+    mixedUnitNotice: "اختاري وحدة واحدة لجمع الكميات المختلفة.",
+  },
+
   itemAnalysisPresentation: {
     modes: {
       details: "تفاصيل الأصناف",

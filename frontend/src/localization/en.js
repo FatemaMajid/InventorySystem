@@ -22,6 +22,18 @@ const en = {
     arabic: "Arabic",
   },
 
+  itemAnalysisTotals: {
+    records: "Item records",
+    recordsFoot: "Total branch and store records",
+    quantityBefore: "Quantity before",
+    remaining: "Remaining",
+    valueBefore: "Value before (IQD)",
+    remainingValue: "Remaining value",
+    netValueDifference: "Net value difference (IQD)",
+    quantityDifference: "Quantity difference",
+    mixedUnitNotice: "Select one unit to calculate quantity totals.",
+  },
+
   itemAnalysisPresentation: {
     modes: {
       details: "Items",

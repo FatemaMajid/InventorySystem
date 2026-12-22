@@ -2,35 +2,35 @@ import Icon from "../../../../../components/UI/Icon/Icon";
 import { number } from "../model/analysis";
 import s from "../ItemAnalysis.module.css";
 
-export default function Totals({ stats: x, t, mixed }) {
+export default function Totals({ stats: x, t, mixed, strings }) {
   const qty = (n) => (mixed ? "—" : number(n));
   const cards = [
 
     {
-      title: t("سجلات الأصناف", "Item records"),
+      title: (strings?.records ?? t("سجلات الأصناف", "Item records")),
       value: number(x.records),
-      foot: t("إجمالي سجلات الفروع والمستودعات", "Total branch and store records"),
+      foot: (strings?.recordsFoot ?? t("إجمالي سجلات الفروع والمستودعات", "Total branch and store records")),
       secondary: "",
       icon: "totalItems",
     },
     {
-      title: t("الكمية قبل الجرد", "Quantity before"),
+      title: (strings?.quantityBefore ?? t("الكمية قبل الجرد", "Quantity before")),
       value: qty(x.before),
-      foot: t("المتبقي", "Remaining"),
+      foot: (strings?.remaining ?? t("المتبقي", "Remaining")),
       secondary: qty(x.remaining),
       icon: "inventory",
     },
     {
-      title: t("القيمة قبل الجرد (د.ع)", "Value before (IQD)"),
+      title: (strings?.valueBefore ?? t("القيمة قبل الجرد (د.ع)", "Value before (IQD)")),
       value: number(x.amount),
-      foot: t("قيمة المتبقي", "Remaining value"),
+      foot: (strings?.remainingValue ?? t("قيمة المتبقي", "Remaining value")),
       secondary: number(x.value),
       icon: "priceChange",
     },
     {
-      title: t("صافي فرق القيمة (د.ع)", "Net value difference (IQD)"),
+      title: (strings?.netValueDifference ?? t("صافي فرق القيمة (د.ع)", "Net value difference (IQD)")),
       value: number(x.balance),
-      foot: t("فرق الكمية", "Quantity difference"),
+      foot: (strings?.quantityDifference ?? t("فرق الكمية", "Quantity difference")),
       secondary: qty(x.delta),
       icon: "comparison",
       color: x.balance > 0 ? s.positive : x.balance < 0 ? s.negative : "",
@@ -55,7 +55,7 @@ export default function Totals({ stats: x, t, mixed }) {
       </div>
       {mixed && (
         <p className={s.subtitle}>
-          {t("اختاري وحدة واحدة لجمع الكميات المختلفة.", "Select one unit to calculate quantity totals.")}
+          {(strings?.mixedUnitNotice ?? t("اختاري وحدة واحدة لجمع الكميات المختلفة.", "Select one unit to calculate quantity totals."))}
         </p>
       )}
     </div>

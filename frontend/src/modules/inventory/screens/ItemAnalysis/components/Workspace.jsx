@@ -178,7 +178,7 @@ export default function Workspace({
       />
       {loading ? <LoadingState message={t("جارٍ التحميل…", "Loading…")}/> : error || (
         <>
-          <Totals stats={stats} t={t} mixed={mixed} />
+          <Totals stats={stats} t={t} mixed={mixed} strings={translations.itemAnalysisTotals} />
           <section className={s.results}>
             <div className={s.resultNav + " " + ui.nav}>
               <div className={tabStyles.wrapper + " " + ui.tabs} role="group" aria-label={t("عرض النتائج", "Result view")}>
