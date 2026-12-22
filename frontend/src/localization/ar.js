@@ -22,6 +22,8 @@ const ar = {
     changeLanguageToArabic: "تغيير اللغة إلى العربية",
   },
 
+  itemAnalysisPicker: { search: "بحث…", done: "تم" },
+
   itemAnalysisTotals: {
     records: "سجلات الأصناف",
     recordsFoot: "إجمالي سجلات الفروع والمستودعات",

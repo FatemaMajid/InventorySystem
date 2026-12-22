@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useLanguage } from "../../../../../context/useLanguage";
 import { normalize } from "../model/matching";
 import styles from "../ItemAnalysis.module.css";
 export default function Picker({
@@ -10,6 +11,8 @@ export default function Picker({
   t,
   showCode,
 }) {
+  const { translations } = useLanguage();
+  const labels = translations?.itemAnalysisPicker;
   const [term, setTerm] = useState("");
   const [open, setOpen] = useState(false);
   const caption =
@@ -31,7 +34,7 @@ export default function Picker({
         <input
           type="search"
           value={term}
-          placeholder={t("بحث…", "Search…")}
+          placeholder={labels?.search ?? t("بحث…", "Search…")}
           aria-label={label}
           onChange={(e) => setTerm(e.target.value)}
         />
@@ -73,7 +76,7 @@ export default function Picker({
             setTerm("");
           }}
         >
-          {t("تم", "Done")}
+          {labels?.done ?? t("تم", "Done")}
         </button>
       </div>}
     </details>

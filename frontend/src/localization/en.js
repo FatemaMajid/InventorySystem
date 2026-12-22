@@ -22,6 +22,8 @@ const en = {
     arabic: "Arabic",
   },
 
+  itemAnalysisPicker: { search: "Search…", done: "Done" },
+
   itemAnalysisTotals: {
     records: "Item records",
     recordsFoot: "Total branch and store records",
