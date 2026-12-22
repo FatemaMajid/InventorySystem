@@ -330,6 +330,24 @@ const en = {
     },
 
     comparisonResults: {
+      sorting: {
+        sortBy: "Sort by",
+        toggleSortDirection: "Toggle sort direction",
+        descending: "Descending",
+        ascending: "Ascending",
+        default: "Default order",
+        QuantityBefore: "Quantity before",
+        QuantityAfter: "Quantity after",
+        Difference: "Quantity difference",
+        ConsumerPriceBefore: "Price before",
+        ConsumerPriceAfter: "Price after",
+        ConsumerPriceDifference: "Price difference",
+        DifferencePercentage: "Difference percentage",
+        BeforeValue: "Value before",
+        AfterValue: "Value after",
+        ValueDifference: "Value difference",
+      },
+
       merchandiseType: "Merchandise type",
       merchandiseReviewWinterCode: "Review: winter code, summer name",
       merchandiseReviewSummerCode: "Review: summer code, winter name",

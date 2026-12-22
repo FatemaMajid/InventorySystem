@@ -17,19 +17,19 @@ function ComparisonFilters({
   const { translations, direction } = useLanguage();
   const styles = showQuantitySort ? reportStyles : comparisonStyles;
   const t = translations.dashboard.comparisonResults;
-  const ar = direction === "rtl";
+  const sorting = t.sorting;
   const sortOptions = [
-    ["default", ar ? "الترتيب الافتراضي" : "Default order"],
-    ["QuantityBefore", ar ? "الكمية قبل الجرد" : "Quantity before"],
-    ["QuantityAfter", ar ? "الكمية بعد الجرد" : "Quantity after"],
-    ["Difference", ar ? "فرق الكمية" : "Quantity difference"],
-    ["ConsumerPriceBefore", ar ? "السعر قبل الجرد" : "Price before"],
-    ["ConsumerPriceAfter", ar ? "السعر بعد الجرد" : "Price after"],
-    ["ConsumerPriceDifference", ar ? "فرق السعر" : "Price difference"],
-    ["DifferencePercentage", ar ? "نسبة الفرق" : "Difference percentage"],
-    ["BeforeValue", ar ? "القيمة قبل الجرد" : "Value before"],
-    ["AfterValue", ar ? "القيمة بعد الجرد" : "Value after"],
-    ["ValueDifference", ar ? "فرق القيمة" : "Value difference"],
+    ["default", sorting.default],
+    ["QuantityBefore", sorting.QuantityBefore],
+    ["QuantityAfter", sorting.QuantityAfter],
+    ["Difference", sorting.Difference],
+    ["ConsumerPriceBefore", sorting.ConsumerPriceBefore],
+    ["ConsumerPriceAfter", sorting.ConsumerPriceAfter],
+    ["ConsumerPriceDifference", sorting.ConsumerPriceDifference],
+    ["DifferencePercentage", sorting.DifferencePercentage],
+    ["BeforeValue", sorting.BeforeValue],
+    ["AfterValue", sorting.AfterValue],
+    ["ValueDifference", sorting.ValueDifference],
   ];
 
   return (
@@ -95,10 +95,10 @@ function ComparisonFilters({
 
         {showQuantitySort && (
           <div className={styles.field}>
-            <span className={styles.fieldLabel}>{ar ? "ترتيب حسب" : "Sort by"}</span>
+            <span className={styles.fieldLabel}>{sorting.sortBy}</span>
             <div className={styles.sortControls}>
               <select
-                aria-label={ar ? "ترتيب حسب" : "Sort by"}
+                aria-label={sorting.sortBy}
                 value={filters.sortField || "default"}
                 onChange={event => onChange?.("sortField", event.target.value)}
               >
@@ -107,8 +107,8 @@ function ComparisonFilters({
               <button
                 type="button"
                 className={styles.sortDirection}
-                aria-label={ar ? "تغيير اتجاه الفرز" : "Toggle sort direction"}
-                title={(filters.sortDirection || "desc") === "desc" ? (ar ? "من الأعلى للأدنى" : "Descending") : (ar ? "من الأدنى للأعلى" : "Ascending")}
+                aria-label={sorting.toggleSortDirection}
+                title={(filters.sortDirection || "desc") === "desc" ? sorting.descending : sorting.ascending}
                 onClick={() => onChange?.("sortDirection", (filters.sortDirection || "desc") === "desc" ? "asc" : "desc")}
               >
                 {(filters.sortDirection || "desc") === "desc" ? "↓" : "↑"}

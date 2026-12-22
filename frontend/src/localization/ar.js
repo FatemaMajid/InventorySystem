@@ -329,6 +329,24 @@ const ar = {
     },
 
     comparisonResults: {
+      sorting: {
+        sortBy: "ترتيب حسب",
+        toggleSortDirection: "تغيير اتجاه الفرز",
+        descending: "من الأعلى للأدنى",
+        ascending: "من الأدنى للأعلى",
+        default: "الترتيب الافتراضي",
+        QuantityBefore: "الكمية قبل الجرد",
+        QuantityAfter: "الكمية بعد الجرد",
+        Difference: "فرق الكمية",
+        ConsumerPriceBefore: "السعر قبل الجرد",
+        ConsumerPriceAfter: "السعر بعد الجرد",
+        ConsumerPriceDifference: "فرق السعر",
+        DifferencePercentage: "نسبة الفرق",
+        BeforeValue: "القيمة قبل الجرد",
+        AfterValue: "القيمة بعد الجرد",
+        ValueDifference: "فرق القيمة",
+      },
+
       merchandiseType: "نوع البضاعة",
       merchandiseReviewWinterCode: "تحتاج مراجعة: رقم صنف شتوي واسم صيفي",
       merchandiseReviewSummerCode: "تحتاج مراجعة: رقم صنف صيفي واسم شتوي",
