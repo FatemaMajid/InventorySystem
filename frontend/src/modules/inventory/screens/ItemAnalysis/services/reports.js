@@ -7,6 +7,13 @@ import {
   groupRow,
 } from "../model/presentation.js";
 
+const notesBesideClassification = values => {
+  const cells = [...values];
+  if (cells.length !== 13) throw new Error("Unexpected item-analysis detail column count");
+  cells.splice(6, 0, cells.pop());
+  return cells;
+};
+
 export function createReport({
   mode,
   t,
@@ -20,12 +27,12 @@ export function createReport({
 }) {
   const withPeriod = (values, type, date) => [...values.slice(0,-1), type, date, values.at(-1)];
   if (mode === "details" && Array.isArray(rows) && groupedExcelRows) {
-    return [[title], [subtitle], detailHeaders(t), ...groupedExcelRows(rows, text)];
+    return [[title], [subtitle], notesBesideClassification(detailHeaders(t)), ...groupedExcelRows(rows, text).map(notesBesideClassification)];
   }
   const table =
     mode === "details"
-      ? [withPeriod(detailHeaders(t), t("نوع الجرد", "Count type"), t("تاريخ الجرد", "Count date")),
-        ...rows.map(i => withPeriod(detailRow(i, text), text.types?.[i.inventoryType] ?? "", i.date?.slice(0, 10) ?? ""))]
+      ? [withPeriod(notesBesideClassification(detailHeaders(t)), t("نوع الجرد", "Count type"), t("تاريخ الجرد", "Count date")),
+        ...rows.map(i => withPeriod(notesBesideClassification(detailRow(i, text)), text.types?.[i.inventoryType] ?? "", i.date?.slice(0, 10) ?? ""))]
       : [
           groupHeaders(t, mode),
           ...groups.flatMap((g) => [

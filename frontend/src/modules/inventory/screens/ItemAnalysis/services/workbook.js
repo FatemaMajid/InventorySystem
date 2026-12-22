@@ -23,12 +23,13 @@ const logoBase64 = "iVBORw0KGgoAAAANSUhEUgAAA4QAAADyCAYAAAAV3Qt6AAEAAElEQVR42uxd
 const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <styleSheet xmlns="${NS}">
 <numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0.00;[Red](#,##0.00);–"/></numFmts>
-<fonts count="5">
+<fonts count="6">
 <font><b/><sz val="14"/><name val="Cairo"/><color rgb="FF000000"/></font>
 <font><b/><sz val="18"/><name val="Cairo"/><color rgb="FF000000"/></font>
 <font><b/><sz val="14"/><name val="Cairo"/><color rgb="FF000000"/></font>
 <font><b/><sz val="14"/><name val="Cairo"/><color rgb="FFFFFFFF"/></font>
 <font><b/><sz val="14"/><name val="Cairo"/><color rgb="FFB43333"/></font>
+<font><b/><sz val="16"/><name val="Cairo"/><color rgb="FF000000"/></font>
 </fonts>
 <fills count="7">
 <fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>
@@ -39,7 +40,7 @@ const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <fill><patternFill patternType="solid"><fgColor rgb="FF5F844F"/><bgColor indexed="64"/></patternFill></fill></fills>
 <borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FF000000"/></left><right style="thin"><color rgb="FF000000"/></right><top style="thin"><color rgb="FF000000"/></top><bottom style="thin"><color rgb="FF000000"/></bottom><diagonal/></border></borders>
 <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
-<cellXfs count="10">
+<cellXfs count="12">
 <xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
 <xf numFmtId="0" fontId="2" fillId="3" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
 <xf numFmtId="0" fontId="3" fillId="6" borderId="1" xfId="0" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
@@ -50,6 +51,8 @@ const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <xf numFmtId="164" fontId="4" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
 <xf numFmtId="164" fontId="4" fillId="4" borderId="1" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
 <xf numFmtId="0" fontId="2" fillId="5" borderId="1" xfId="0" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="5" fillId="0" borderId="1" xfId="0" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="5" fillId="4" borderId="1" xfId="0" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
 </cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
 </styleSheet>`;
 
@@ -83,6 +86,8 @@ export function workbook(matrix, rtl) {
   const last = col(ncol - 1);
   const header = Array.isArray(rows[2]) ? rows[2] : [];
   const isArabic = Boolean(rtl);
+  const detailSheet = header.some(h => /التصنيف حسب تصنيف الأصناف|Category by item classification/i.test(String(h)));
+  const detailNoteIndex = header.findIndex(h => /^(الملاحظة|Notes)$/i.test(String(h).trim()));
   const title = rows[0]?.[0] ?? (isArabic ? "تقرير تحليل الأصناف" : "Item Analysis Report");
   const subtitle = rows[1]?.[0] ?? "";
   const generated = new Date().toLocaleString(isArabic ? "ar-IQ" : "en-GB");
@@ -106,7 +111,7 @@ export function workbook(matrix, rtl) {
   }
   sheetRows.push('<row r="12" ht="15" customHeight="1"/>');
   const headingCells = header.map((value,index) => cell(`${col(index)}${headerRow}`,value,2));
-  sheetRows.push(`<row r="${headerRow}" ht="56" customHeight="1">${headingCells.join("")}</row>`);
+  sheetRows.push(`<row r="${headerRow}" ht="${detailSheet ? 64 : 56}" customHeight="1">${headingCells.join("")}</row>`);
   for (let i = 3; i < rows.length; i++) {
     const values = Array.isArray(rows[i]) ? rows[i] : [];
     const rowNumber = i + 11;
@@ -114,9 +119,12 @@ export function workbook(matrix, rtl) {
       const numeric = typeof value === "number" && Number.isFinite(value);
       const negative = numeric && value < 0;
       const style = numeric ? (negative ? (i % 2 ? 8 : 7) : (i % 2 ? 6 : 5)) : (i % 2 ? 4 : 3);
-      return cell(`${col(index)}${rowNumber}`,value,style);
+      return cell(`${col(index)}${rowNumber}`,value,detailSheet && !numeric ? (i % 2 ? 11 : 10) : style);
     });
-    sheetRows.push(`<row r="${rowNumber}" ht="35" customHeight="1">${cells.join("")}</row>`);
+    const note = detailNoteIndex >= 0 ? String(values[detailNoteIndex] ?? "") : "";
+    const estimatedLines = Math.max(1, Math.ceil(note.length / 54));
+    const rowHeight = detailSheet ? Math.min(120, Math.max(52, estimatedLines * 20 + 12)) : 35;
+    sheetRows.push(`<row r="${rowNumber}" ht="${rowHeight}" customHeight="1">${cells.join("")}</row>`);
   }
   const widths = Array.from({ length: ncol }, (_, i) => {
     const h = String(header[i] ?? "");

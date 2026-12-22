@@ -1388,7 +1388,7 @@ public sealed partial class DashboardExportService : IDashboardExportService
     private static void PdfData(ColumnDescriptor c,string title,string[] headers,IEnumerable<object?[]> rows,bool ar,string? note=null,bool compact=false,bool newPage=true,string? grouped=null,float[]? customWidths=null){
         var largeSummary = grouped is "status" or "statusDetailed" or "indicator" or "indicatorCounts";
         var compactIndicators=compact && grouped=="indicatorCounts";
-        var fontSize = compactIndicators ? 13.5f : largeSummary ? 16f : grouped == "location" ? 16f : headers.Length >= 16 ? 12f : compact ? 13f : headers.Length >= 13 ? 13.5f : 15f;
+        var fontSize = compactIndicators ? 13.5f : largeSummary ? 16f : grouped is "location" or "sessions" ? 16f : headers.Length >= 16 ? 12f : compact ? 13f : headers.Length >= 13 ? 13.5f : 15f;
         var bodyPadding = compactIndicators ? 3f : largeSummary ? 5f : 4f;
         var sourceRows = rows.ToArray();
         var formattedRows = sourceRows.Select(values => values.Select((value, i) =>
@@ -1409,6 +1409,8 @@ public sealed partial class DashboardExportService : IDashboardExportService
                 : Enumerable.Repeat(1f,headers.Length).ToArray());
             var widths = grouped == "location"
                 ? new float[] { 90f, 42f, 43f, 43f, 43f, 43f, 118f, 118f, 118f, 118f, 118f, 118f, 118f }
+                : grouped == "sessions"
+                ? new float[] { 70f, 80f, 63f, 40f, 43f, 43f, 43f, 43f, 141f, 141f, 141f, 141f, 141f }
                 : PdfTableLayout.Allocate(PdfTableLayout.A3ContentWidth, weights, headers, formattedRows, fontSize);
             // Fit each complete number to its own cell, without reducing every row to the longest value.
 t.ColumnsDefinition(cols => { foreach(var width in widths) cols.RelativeColumn(width); });
@@ -1508,7 +1510,7 @@ t.ColumnsDefinition(cols => { foreach(var width in widths) cols.RelativeColumn(w
 var financial = grouped == "location" ? i >= 7 : i >= 9;
 var numericBlock = isNumber
     ? PdfTableLayout.Compose(values[i], widths[i] - 4f,
-        grouped == "location" ? 16f : 13.5f, atomic: true)
+        grouped is "location" or "sessions" ? 16f : 13.5f, atomic: true)
     : blocks[i];
 PdfTableLayout.Draw(cell, numericBlock, height, highlight: highlight);
                 }
