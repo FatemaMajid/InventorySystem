@@ -18,7 +18,7 @@ const arabic = (ar) => ar;
 const english = (_, en) => en;
 
 export default function ItemAnalysis() {
-  const { language } = useLanguage();
+  const { language, translations } = useLanguage();
   const t = language === "ar" ? arabic : english;
   const current = new Date().getFullYear();
   const [year, setYear] = useState(current);
@@ -41,15 +41,15 @@ export default function ItemAnalysis() {
     <div className={s.page}>
       <div className={s.head}>
         <div>
-          <h2>{t("تحليل الأصناف", "Item analysis")}</h2>
+          <h2>{translations.itemAnalysisPage.title}</h2>
           <p className={s.subtitle}>
-            {t("الأرصدة وتصنيفات الأصناف حسب نتائج الجرد", "Item balances and classifications by inventory results")}
+            {translations.itemAnalysisPage.subtitle}
           </p>
         </div>
         <div className={s.buttons}>
           <button className={ui.action} disabled={!snapshot} onClick={reload}>
             <Icon name="refresh" size={16} />
-            {t("تحديث البيانات", "Refresh")}
+            {translations.itemAnalysisPage.refresh}
           </button>
         </div>
       </div>
@@ -63,7 +63,7 @@ export default function ItemAnalysis() {
         reload={reload}
         error={snapshot?.error && (
           <ErrorState
-            message={t("تعذّر تحميل بيانات التحليل. تحقق من الاتصال.", "Unable to load analysis. Check the connection.")}
+            message={translations.itemAnalysisPage.loadError}
             onRetry={reload}
           />
         )}

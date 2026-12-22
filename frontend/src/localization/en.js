@@ -22,6 +22,13 @@ const en = {
     arabic: "Arabic",
   },
 
+  itemAnalysisPage: {
+    title: "Item analysis",
+    subtitle: "Item balances and classifications by inventory results",
+    refresh: "Refresh",
+    loadError: "Unable to load analysis. Check the connection.",
+  },
+
   navigation: {
     itemAnalysis: "Item analysis",
     home: 'Home',

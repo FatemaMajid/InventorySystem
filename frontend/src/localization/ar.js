@@ -22,6 +22,13 @@ const ar = {
     changeLanguageToArabic: "تغيير اللغة إلى العربية",
   },
 
+  itemAnalysisPage: {
+    title: "تحليل الأصناف",
+    subtitle: "الأرصدة وتصنيفات الأصناف حسب نتائج الجرد",
+    refresh: "تحديث البيانات",
+    loadError: "تعذّر تحميل بيانات التحليل. تحقق من الاتصال.",
+  },
+
   navigation: {
     itemAnalysis: "تحليل الأصناف",
     home: 'الصفحة الرئيسية',
