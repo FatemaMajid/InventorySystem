@@ -56,7 +56,7 @@ builder.Services.AddScoped<
     ApplicationDbContext>();
 
 builder.Services.AddDbContext<InventorySystem.Infrastructure.Persistence.ItemAnalysis.CatalogContext>(
-    options => options.UseSqlServer(builder.Configuration.GetConnectionString("CatalogConnection")));
+    options => options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 builder.Services.AddScoped<
     InventorySystem.Application.Features.Inventory.ItemAnalysis.Catalog.ICatalogContext,
     InventorySystem.Infrastructure.Persistence.ItemAnalysis.CatalogContext>();

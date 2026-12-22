@@ -1388,7 +1388,7 @@ public sealed partial class DashboardExportService : IDashboardExportService
     private static void PdfData(ColumnDescriptor c,string title,string[] headers,IEnumerable<object?[]> rows,bool ar,string? note=null,bool compact=false,bool newPage=true,string? grouped=null,float[]? customWidths=null){
         var largeSummary = grouped is "status" or "statusDetailed" or "indicator" or "indicatorCounts";
         var compactIndicators=compact && grouped=="indicatorCounts";
-        var fontSize = compactIndicators ? 13.5f : largeSummary ? 16f : headers.Length >= 16 ? 12f : compact ? 13f : headers.Length >= 13 ? 13.5f : 15f;
+        var fontSize = compactIndicators ? 13.5f : largeSummary ? 16f : grouped == "location" ? 16f : headers.Length >= 16 ? 12f : compact ? 13f : headers.Length >= 13 ? 13.5f : 15f;
         var bodyPadding = compactIndicators ? 3f : largeSummary ? 5f : 4f;
         var sourceRows = rows.ToArray();
         var formattedRows = sourceRows.Select(values => values.Select((value, i) =>
@@ -1408,20 +1408,7 @@ public sealed partial class DashboardExportService : IDashboardExportService
                 : headers.Length == 9 ? new float[]{150,60,85,85,105,105,115,115,65}
                 : Enumerable.Repeat(1f,headers.Length).ToArray());
             var widths = PdfTableLayout.Allocate(PdfTableLayout.A3ContentWidth, weights, headers, formattedRows, fontSize);
-            // Use one readable size per numeric group, measured against the longest value.
-// Keep the current table width and row heights unchanged.
-float UniformNumberSize(bool financial)
-{
-    var sizes = formattedRows.SelectMany((row, rowIndex) => row.Select((value, column) =>
-        sourceRows[rowIndex][column] is decimal &&
-        ((grouped == "location" && (column >= 7) == financial) ||
-         (grouped == "sessions" && (column >= 9) == financial))
-            ? PdfTableLayout.Compose(value, widths[column] - 4f, 13.5f, atomic: true).FontSize
-            : 13.5f));
-    return sizes.DefaultIfEmpty(13.5f).Min();
-}
-var financialNumberSize = grouped is "location" or "sessions" ? UniformNumberSize(true) : 13.5f;
-var quantityNumberSize = grouped is "location" or "sessions" ? UniformNumberSize(false) : 13.5f;
+            // Fit each complete number to its own cell, without reducing every row to the longest value.
 t.ColumnsDefinition(cols => { foreach(var width in widths) cols.RelativeColumn(width); });
             t.Header(h => {
                 h.Cell().ColumnSpan((uint)headers.Length).Background(InventoryPdfLayout.SectionColor)
@@ -1519,7 +1506,7 @@ t.ColumnsDefinition(cols => { foreach(var width in widths) cols.RelativeColumn(w
 var financial = grouped == "location" ? i >= 7 : i >= 9;
 var numericBlock = isNumber
     ? PdfTableLayout.Compose(values[i], widths[i] - 4f,
-        financial ? financialNumberSize : quantityNumberSize, atomic: true)
+        grouped == "location" ? 16f : 13.5f, atomic: true)
     : blocks[i];
 PdfTableLayout.Draw(cell, numericBlock, height, highlight: highlight);
                 }
