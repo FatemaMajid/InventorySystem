@@ -53,6 +53,37 @@ const en = {
     types: ["All types", "Semiannual", "Annual"],
   },
 
+  itemAnalysisHeaders: {
+    detailHeaders: {
+      "code": "Item no.",
+      "name": "Name",
+      "alias": "Other name",
+      "location": "Branch / store",
+      "treeCategory": "Category by item tree",
+      "classificationCategory": "Category by item classification",
+      "unit": "Unit",
+      "before": "Before",
+      "remaining": "Remaining",
+      "quantityChange": "Change",
+      "beforeValue": "Value before",
+      "remainingValue": "Value remaining",
+      "notes": "Notes"
+    },
+    groupHeaders: {
+      "branches": "Branch / store",
+      "categories": "Category",
+      "items": "Items",
+      "before": "Before",
+      "remaining": "Remaining",
+      "quantityChange": "Change",
+      "remainingRatio": "Remaining %",
+      "beforeValue": "Value before",
+      "remainingValue": "Value remaining",
+      "valueChange": "Value change",
+      "review": "Review"
+    },
+  },
+
   itemAnalysisFilters: {
     all: "All",
     selected: "Selected",

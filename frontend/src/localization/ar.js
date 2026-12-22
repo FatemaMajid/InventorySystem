@@ -53,6 +53,37 @@ const ar = {
     types: ["كل الأنواع", "نصف سنوي", "سنوي"],
   },
 
+  itemAnalysisHeaders: {
+    detailHeaders: {
+      "code": "رقم الصنف",
+      "name": "اسم الصنف",
+      "alias": "اسم الصنف الثاني",
+      "location": "الفرع والمستودع",
+      "treeCategory": "التصنيف حسب شجرة الأصناف",
+      "classificationCategory": "التصنيف حسب تصنيف الأصناف",
+      "unit": "الوحدة",
+      "before": "قبل الجرد",
+      "remaining": "المتبقي",
+      "quantityChange": "فرق الكمية",
+      "beforeValue": "القيمة قبل الجرد",
+      "remainingValue": "قيمة المتبقي",
+      "notes": "الملاحظة"
+    },
+    groupHeaders: {
+      "branches": "الفرع / المستودع",
+      "categories": "القسم / الصنف",
+      "items": "الأصناف",
+      "before": "قبل الجرد",
+      "remaining": "المتبقي",
+      "quantityChange": "فرق الكمية",
+      "remainingRatio": "نسبة المتبقي",
+      "beforeValue": "القيمة قبل الجرد",
+      "remainingValue": "قيمة المتبقي",
+      "valueChange": "فرق القيمة",
+      "review": "للمراجعة"
+    },
+  },
+
   itemAnalysisFilters: {
     all: "الكل",
     selected: "المحدد",

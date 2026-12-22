@@ -120,7 +120,7 @@ export default function Workspace({
     setExporting(true);
     try {
       if (format === "excel") {
-        const matrix = createReport({ mode, t, text, title, subtitle, rows, groups, stats, expanded });
+        const matrix = createReport({ mode, t, text, title, subtitle, rows, groups, stats, expanded, translations });
         download(matrix, t(true, false));
         return;
       }
@@ -244,6 +244,7 @@ export default function Workspace({
             />
             {mode === "details" ? (
               <Details
+                translations={translations}
                 rows={items}
                 page={Math.min(page, Math.max(0, Math.ceil(items.length / pageSize) - 1))}
                 pageSize={pageSize}
@@ -259,6 +260,7 @@ export default function Workspace({
               />
             ) : (
               <Summary
+                translations={translations}
                 mode={mode}
                 t={t}
                 groups={groups}

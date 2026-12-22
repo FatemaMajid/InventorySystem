@@ -32,7 +32,7 @@ function Header({ columns }) {
 }
 
 export function Details({
-  rows, t, text, page, pageSize, onPage, onPageSize, canManage, reload,
+  rows, t, text, translations, page, pageSize, onPage, onPageSize, canManage, reload,
 }) {
   const [busy, setBusy] = useState(false);
 
@@ -52,10 +52,10 @@ export function Details({
     }
   }
 
-  const headers = detailHeaders(t);
-  const columns = [headers[0], headers[1], t("التصنيف حسب شجرة الأصناف", "Category by item tree"),
-    headers[5], t("الملاحظة", "Notes"),
-    ...headers.slice(6, 12), t("فرق القيمة", "Value change")];
+  const headers = detailHeaders(t, translations);
+  const columns = [headers[0], headers[1], headers[4],
+    headers[5], headers[12],
+    ...headers.slice(6, 12), groupHeaders(t, "sections", translations)[8]];
   const start = page * pageSize;
   const shown = rows.slice(start, start + pageSize);
   return (
@@ -101,7 +101,7 @@ function SummaryHeader({ columns }) {
   );
 }
 
-export function Summary({ mode, t, groups, expanded, setExpanded, open, stats }) {
+export function Summary({ mode, t, translations, groups, expanded, setExpanded, open, stats }) {
   const toggle = (id) => setExpanded(
     expanded.includes(id) ? expanded.filter((key) => key !== id) : [...expanded, id],
   );
@@ -156,7 +156,7 @@ export function Summary({ mode, t, groups, expanded, setExpanded, open, stats })
       </div>
       <div className={`${tableStyles.tableWrapper} ${s.scroll}`}>
         <table className={`${tableStyles.table} ${s.summaryTable}`}>
-          <SummaryHeader columns={groupHeaders(t, mode)} t={t} />
+          <SummaryHeader columns={groupHeaders(t, mode, translations)} t={t} />
           <tbody>
             {groups.flatMap((group) => [
               row(group),

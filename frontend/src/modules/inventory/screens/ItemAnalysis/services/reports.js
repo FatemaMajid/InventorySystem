@@ -18,6 +18,7 @@ export function createReport({
   mode,
   t,
   text,
+  translations,
   title,
   subtitle,
   rows,
@@ -27,14 +28,14 @@ export function createReport({
 }) {
   const withPeriod = (values, type, date) => [...values.slice(0,-1), type, date, values.at(-1)];
   if (mode === "details" && Array.isArray(rows) && groupedExcelRows) {
-    return [[title], [subtitle], notesBesideClassification(detailHeaders(t)), ...groupedExcelRows(rows, text).map(notesBesideClassification)];
+    return [[title], [subtitle], notesBesideClassification(detailHeaders(t, translations)), ...groupedExcelRows(rows, text).map(notesBesideClassification)];
   }
   const table =
     mode === "details"
-      ? [withPeriod(notesBesideClassification(detailHeaders(t)), t("نوع الجرد", "Count type"), t("تاريخ الجرد", "Count date")),
+      ? [withPeriod(notesBesideClassification(detailHeaders(t, translations)), t("نوع الجرد", "Count type"), t("تاريخ الجرد", "Count date")),
         ...rows.map(i => withPeriod(notesBesideClassification(detailRow(i, text)), text.types?.[i.inventoryType] ?? "", i.date?.slice(0, 10) ?? ""))]
       : [
-          groupHeaders(t, mode),
+          groupHeaders(t, mode, translations),
           ...groups.flatMap((g) => [
             groupRow(g, t),
             ...(!expanded.includes(g.id)

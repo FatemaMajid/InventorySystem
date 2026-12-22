@@ -36,7 +36,9 @@ export function labels(t, translations) {
     ],
   };
 }
-export function detailHeaders(t) {
+export function detailHeaders(t, translations) {
+  const h = translations?.itemAnalysisHeaders?.detailHeaders;
+  if (h) return [h.code, h.name, h.alias, h.location, h.treeCategory, h.classificationCategory, h.unit, h.before, h.remaining, h.quantityChange, h.beforeValue, h.remainingValue, h.notes];
   return [
     t("رقم الصنف", "Item no."),
     t("اسم الصنف", "Name"),
@@ -70,7 +72,9 @@ export function detailRow(i) {
     i.reason || "—",
   ];
 }
-export function groupHeaders(t, mode) {
+export function groupHeaders(t, mode, translations) {
+  const h = translations?.itemAnalysisHeaders?.groupHeaders;
+  if (h) return [mode === "branches" ? h.branches : h.categories, h.items, h.before, h.remaining, h.quantityChange, h.remainingRatio, h.beforeValue, h.remainingValue, h.valueChange, h.review];
   return [
     mode === "branches"
       ? t("الفرع / المستودع", "Branch / store")
