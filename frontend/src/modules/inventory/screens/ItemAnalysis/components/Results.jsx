@@ -77,7 +77,7 @@ export function Details({
       ) : (
         <EmptyState message={t("لا توجد نتائج", "No results")} />
       )}
-      {selected && <ReviewDialog t={t} records={selected} text={text} busy={busy} error={error} save={review} close={() => setSelected(null)} />}
+      {selected && <ReviewDialog t={t} records={selected} text={text} strings={translations?.itemAnalysisReviewDialog} busy={busy} error={error} save={review} close={() => setSelected(null)} />}
       <Pager
         page={page}
         total={rows.length}

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { reviewKinds, reviewLabels } from "../model/review.js";
 import s from "../ItemAnalysis.module.css";
 
-export default function ReviewDialog({ t, records, text, busy, error, save, close }) {
+export default function ReviewDialog({ t, records, text, strings, busy, error, save, close }) {
   const dialog = useRef(null);
   const [location, setLocation] = useState(records.length === 1 ? "0" : "");
   const row = records[location];
@@ -16,16 +16,16 @@ export default function ReviewDialog({ t, records, text, busy, error, save, clos
   return (
     <dialog ref={dialog} className={s.reviewDialog} onCancel={(event) => { event.preventDefault(); if (!busy) close(); }}>
       <form onSubmit={(event) => { event.preventDefault(); if (row && kind && (!required || note.trim()) && !busy) save(row, kind, note.trim()); }}>
-        <h3>{t("مراجعة الصنف", "Review item")}</h3>
+        <h3>{(strings?.title ?? t("مراجعة الصنف", "Review item"))}</h3>
         <p><bdi>{item.code} – {item.name}</bdi></p>
         {records.length === 1 ? <p>{label(item)}</p> : (
-          <label>{t("سجل الجرد", "Inventory record")}
+          <label>{(strings?.record ?? t("سجل الجرد", "Inventory record"))}
             <select required value={location} disabled={busy} onChange={event => {
               setLocation(event.target.value);
               setKind("");
               setNote("");
             }}>
-              <option value="">{t("اختاري الفرع والمستودع", "Choose branch and warehouse")}</option>
+              <option value="">{(strings?.chooseLocation ?? t("اختاري الفرع والمستودع", "Choose branch and warehouse"))}</option>
               {records.map((line, i) => (
                 <option key={line.detailId} value={i}>{label(line)} · #{line.detailId}</option>
               ))}
@@ -34,16 +34,16 @@ export default function ReviewDialog({ t, records, text, busy, error, save, clos
         )}
         {row?.reason && <p>{row.reason}</p>}
         <fieldset disabled={busy || !row}>
-          <legend>{t("نتيجة المراجعة", "Review outcome")}</legend>
+          <legend>{(strings?.outcome ?? t("نتيجة المراجعة", "Review outcome"))}</legend>
           {reviewKinds.map((value) => <label key={value}><input type="radio" name="outcome" value={value} checked={kind === value} onChange={() => setKind(value)} required />{labels[value]}</label>)}
         </fieldset>
-        <label>{t("ملاحظات المراجعة", "Review notes")}
+        <label>{(strings?.notes ?? t("ملاحظات المراجعة", "Review notes"))}
           <textarea value={note} onChange={(event) => setNote(event.target.value)} maxLength={380} required={required} disabled={busy || !row} rows={3} />
         </label>
         {error && <p role="alert">{error}</p>}
         <div className={s.buttons}>
-          <button type="submit" className={s.active} disabled={busy || !row || !kind || (required && !note.trim())}>{t("حفظ المراجعة", "Save review")}</button>
-          <button type="button" disabled={busy} onClick={close}>{t("إلغاء", "Cancel")}</button>
+          <button type="submit" className={s.active} disabled={busy || !row || !kind || (required && !note.trim())}>{(strings?.save ?? t("حفظ المراجعة", "Save review"))}</button>
+          <button type="button" disabled={busy} onClick={close}>{(strings?.cancel ?? t("إلغاء", "Cancel"))}</button>
         </div>
       </form>
     </dialog>

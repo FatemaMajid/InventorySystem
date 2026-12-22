@@ -34,6 +34,15 @@ const ar = {
     mixedUnitNotice: "اختاري وحدة واحدة لجمع الكميات المختلفة.",
   },
 
+  itemAnalysisReviewDialog: {
+    title: "مراجعة الصنف",
+    record: "سجل الجرد",
+    chooseLocation: "اختاري الفرع والمستودع",
+    outcome: "نتيجة المراجعة",
+    notes: "ملاحظات المراجعة",
+    save: "حفظ المراجعة",
+    cancel: "إلغاء",
+  },
   itemAnalysisPresentation: {
     modes: {
       details: "تفاصيل الأصناف",

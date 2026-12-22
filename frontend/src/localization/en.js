@@ -34,6 +34,15 @@ const en = {
     mixedUnitNotice: "Select one unit to calculate quantity totals.",
   },
 
+  itemAnalysisReviewDialog: {
+    title: "Review item",
+    record: "Inventory record",
+    chooseLocation: "Choose branch and warehouse",
+    outcome: "Review outcome",
+    notes: "Review notes",
+    save: "Save review",
+    cancel: "Cancel",
+  },
   itemAnalysisPresentation: {
     modes: {
       details: "Items",
