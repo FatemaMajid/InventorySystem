@@ -22,6 +22,37 @@ const ar = {
     changeLanguageToArabic: "تغيير اللغة إلى العربية",
   },
 
+  itemAnalysisPresentation: {
+    modes: {
+      details: "تفاصيل الأصناف",
+      sections: "ملخص الأقسام",
+      branches: "مقارنة الفروع",
+    },
+    fields: {
+      main: "الصنف الرئيسي",
+      sub: "الصنف الثانوي",
+      detail: "التصنيف التفصيلي",
+      branch: "فرع الجرد",
+      store: "المستودع",
+      unit: "الوحدة",
+    },
+    states: {
+      all: "الكل",
+      matched: "مطابق",
+      issues: "تحتاج مراجعة",
+      match: "مطابقة تامة",
+      parent: "تطابق الرئيسي فقط",
+      review: "تعارض",
+      unknown: "غير محسومة",
+      missing: "بلا تصنيف",
+      exception: "استثناء معتمد",
+      accepted: "تمت المراجعة – حالة مبررة",
+      followup: "تمت المراجعة – يتطلب معالجة",
+      pending: "بانتظار مراجعة إضافية",
+    },
+    types: ["كل الأنواع", "نصف سنوي", "سنوي"],
+  },
+
   itemAnalysisFilters: {
     all: "الكل",
     selected: "المحدد",

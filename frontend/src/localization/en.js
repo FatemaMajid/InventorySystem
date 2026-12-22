@@ -22,6 +22,37 @@ const en = {
     arabic: "Arabic",
   },
 
+  itemAnalysisPresentation: {
+    modes: {
+      details: "Items",
+      sections: "Categories",
+      branches: "Branches",
+    },
+    fields: {
+      main: "Main category",
+      sub: "Subcategory",
+      detail: "Detailed category",
+      branch: "Branch",
+      store: "Store",
+      unit: "Unit",
+    },
+    states: {
+      all: "All",
+      matched: "Matched",
+      issues: "Needs review",
+      match: "Matched",
+      parent: "Main only",
+      review: "Conflict",
+      unknown: "Uncertain",
+      missing: "Missing",
+      exception: "Exception",
+      accepted: "Reviewed – justified",
+      followup: "Reviewed – action required",
+      pending: "Further review pending",
+    },
+    types: ["All types", "Semiannual", "Annual"],
+  },
+
   itemAnalysisFilters: {
     all: "All",
     selected: "Selected",

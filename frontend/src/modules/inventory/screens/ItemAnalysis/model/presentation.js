@@ -1,5 +1,6 @@
 import { number } from "./analysis.js";
-export function labels(t) {
+export function labels(t, translations) {
+  if (translations?.itemAnalysisPresentation) return translations.itemAnalysisPresentation;
   return {
     modes: {
       details: t("تفاصيل الأصناف", "Items"),

@@ -45,7 +45,7 @@ export default function Workspace({
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(20);
   const [previous, remember] = useState(null);
-  const text = labels(t);
+  const text = labels(t, translations);
   const model = useMemo(() => prepare(data, t), [data, t]);
   const base = useMemo(
     () => filterLines(model.lines, filters),

@@ -31,7 +31,7 @@ export default function ItemAnalysis() {
       current={current}
       year={year}
       type={type}
-      types={labels(t).types}
+      types={labels(t, translations).types}
       setYear={setYear}
       setType={setType}
     />
