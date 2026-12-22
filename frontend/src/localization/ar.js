@@ -297,6 +297,7 @@ const ar = {
     header: {
       title: 'لوحة تحكم الجرد',
       session: 'الجلسة',
+      status: 'الحالة',
       statuses: {
         completed: 'مكتملة',
         inProgress: 'قيد التنفيذ',
@@ -490,6 +491,7 @@ const ar = {
       sortDescending: "تنازلي",
 
       searchPlaceholder: "بحث...",
+      holder: "بحث...",
       category: "التصنيف",
       unit: "الوحدة",
       withoutUnit: 'بدون وحدة',

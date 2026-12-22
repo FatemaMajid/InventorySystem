@@ -307,6 +307,7 @@ const en = {
       exportPdf: 'Export PDF',
       statuses: {
         completed: 'Completed',
+        inProgress: 'In Progress',
       },
       inventoryTypes: {
         semiAnnual: 'Semi-Annual Inventory',
@@ -881,6 +882,7 @@ const en = {
       Dashboard: "Dashboard",
       InventorySession: "Inventory Sessions",
       Attention: "Attention Items",
+      Comparison: "Comparison",
       Report: "Reports",
       Branch: "Branches",
       Store: "Stores",
@@ -895,7 +897,12 @@ const en = {
       "InventorySession.View": "View Inventory Sessions",
       "InventorySession.Create": "Create Inventory Session",
       "Attention.View": "View Attention Items",
+      "Attention.Export": "Export Attention Items",
+      "Comparison.View": "View Comparison Results",
+      "Comparison.Export": "Export Comparison Results",
       "Report.View": "View Reports",
+      "Report.Create": "Create Reports",
+      "Report.Export": "Export Reports",
       "Branch.View": "View Branches",
       "Branch.Create": "Create Branch",
       "Branch.Edit": "Edit Branch",
