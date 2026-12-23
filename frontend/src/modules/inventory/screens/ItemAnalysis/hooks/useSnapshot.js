@@ -6,7 +6,7 @@ export default function useSnapshot(year, type) {
   const [revision, setRevision] = useState(0);
   const [result, setResult] = useState(null);
   const requests = useRef(new Map());
-  const key = year + "/" + typeIds(type).join(",");
+  const key = year + "/" + typeIds(type).join(",") + "/" + revision;
   useEffect(() => {
     let alive = true;
     const cache = requests.current;
