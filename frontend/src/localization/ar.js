@@ -22,6 +22,15 @@ const ar = {
     changeLanguageToArabic: "تغيير اللغة إلى العربية",
   },
 
+  itemAnalysisResults: {
+    collapse: "طي التفاصيل",
+    expand: "فتح التفاصيل",
+    hint: "تفاصيل الأقسام والفروع متاحة من أعداد الأصناف والكميات المتبقية.",
+    saveError: "تعذّر حفظ المراجعة. تحقق من البيانات.",
+    empty: "لا توجد نتائج",
+    total: "الإجمالي",
+  },
+
   itemAnalysisItemGroup: {
     mixedUnits: "وحدات مختلفة",
     branchesFor: "فروع الصنف ",

@@ -34,6 +34,7 @@ function Header({ columns }) {
 export function Details({
   rows, t, text, translations, page, pageSize, onPage, onPageSize, canManage, reload,
 }) {
+  const labels = translations?.itemAnalysisResults;
   const [busy, setBusy] = useState(false);
 
   const [selected, setSelected] = useState(null);
@@ -46,7 +47,7 @@ export function Details({
       setSelected(null);
       reload();
     } catch {
-      setError(t("تعذّر حفظ المراجعة. تحقق من البيانات.", "Unable to save review."));
+      setError(labels?.saveError ?? t("تعذّر حفظ المراجعة. تحقق من البيانات.", "Unable to save review."));
     } finally {
       setBusy(false);
     }
@@ -75,7 +76,7 @@ export function Details({
           </table>
         </div>
       ) : (
-        <EmptyState message={t("لا توجد نتائج", "No results")} />
+        <EmptyState message={labels?.empty ?? t("لا توجد نتائج", "No results")} />
       )}
       {selected && <ReviewDialog t={t} records={selected} text={text} strings={translations?.itemAnalysisReviewDialog} busy={busy} error={error} save={review} close={() => setSelected(null)} />}
       <Pager
@@ -102,6 +103,7 @@ function SummaryHeader({ columns }) {
 }
 
 export function Summary({ mode, t, translations, groups, expanded, setExpanded, open, stats }) {
+  const labels = translations?.itemAnalysisResults;
   const toggle = (id) => setExpanded(
     expanded.includes(id) ? expanded.filter((key) => key !== id) : [...expanded, id],
   );
@@ -149,10 +151,10 @@ export function Summary({ mode, t, translations, groups, expanded, setExpanded, 
         <div className={s.buttons}>
           <button onClick={() => setExpanded(expanded.length ? [] : groups.map((group) => group.id))}>
             <Icon name="chevronDown" size={16} />
-            {expanded.length ? t("طي التفاصيل", "Collapse") : t("فتح التفاصيل", "Expand")}
+            {expanded.length ? (labels?.collapse ?? t("طي التفاصيل", "Collapse")) : (labels?.expand ?? t("فتح التفاصيل", "Expand"))}
           </button>
         </div>
-        <span>{t("تفاصيل الأقسام والفروع متاحة من أعداد الأصناف والكميات المتبقية.", "Open details from item counts and remaining quantities.")}</span>
+        <span>{labels?.hint ?? t("تفاصيل الأقسام والفروع متاحة من أعداد الأصناف والكميات المتبقية.", "Open details from item counts and remaining quantities.")}</span>
       </div>
       <div className={`${tableStyles.tableWrapper} ${s.scroll}`}>
         <table className={`${tableStyles.table} ${s.summaryTable}`}>
@@ -165,7 +167,7 @@ export function Summary({ mode, t, translations, groups, expanded, setExpanded, 
                 : []),
             ])}
           </tbody>
-          <tfoot>{row({ id: "total", name: t("الإجمالي", "Total"), stats })}</tfoot>
+          <tfoot>{row({ id: "total", name: labels?.total ?? t("الإجمالي", "Total"), stats })}</tfoot>
         </table>
       </div>
     </>

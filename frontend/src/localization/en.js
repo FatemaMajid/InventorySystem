@@ -22,6 +22,15 @@ const en = {
     arabic: "Arabic",
   },
 
+  itemAnalysisResults: {
+    collapse: "Collapse",
+    expand: "Expand",
+    hint: "Open details from item counts and remaining quantities.",
+    saveError: "Unable to save review.",
+    empty: "No results",
+    total: "Total",
+  },
+
   itemAnalysisItemGroup: {
     mixedUnits: "Mixed units",
     branchesFor: "Branches for ",
