@@ -30,8 +30,8 @@ function harness() {
  a.reload();a=h.render(2026,'1');assert.equal(a.snapshot,null,'Refresh must hide old data');h.flushTimers();assert.equal(h.reads.length,2);
  h.reads[1].resolve({items:['new']});await h.settle();a=h.render(2026,'1');assert.deepEqual(Array.from(a.snapshot.data.items),['new']);console.log('PASS: refresh invalidates stale snapshot');
  h=harness();h.render(2026,'1');h.flushTimers();h.render(2026,'2');h.flushTimers();assert.equal(h.reads.length,2);
- h.reads[1].resolve({items:['current']});await h.settle();let b=h.render(2026,'2');assert.deepEqual(Array.from(b.snapshot.data.items),['current']);
- h.reads[0].resolve({items:['obsolete']});await h.settle();b=h.render(2026,'2');assert.deepEqual(Array.from(b.snapshot.data.items),['current']);console.log('PASS: stale scope response ignored');
+ h.reads[1].resolve({items:['current']});await h.settle();let b=h.render(2026,'2');assert.ok(b.snapshot, 'Current scope response must produce a snapshot');assert.deepEqual(Array.from(b.snapshot.data.items),['current']);
+ h.reads[0].resolve({items:['obsolete']});await h.settle();b=h.render(2026,'2');assert.ok(b.snapshot, 'Stale response must not clear the current snapshot');assert.deepEqual(Array.from(b.snapshot.data.items),['current']);console.log('PASS: stale scope response ignored');
  h=harness();h.render(2026,'1');h.flushTimers();h.reads[0].reject(new Error('network'));await h.settle();b=h.render(2026,'1');assert.equal(b.snapshot.error,true);b.reload();b=h.render(2026,'1');assert.equal(b.snapshot,null);h.flushTimers();h.reads[1].resolve({items:['recovered']});await h.settle();b=h.render(2026,'1');assert.deepEqual(Array.from(b.snapshot.data.items),['recovered']);console.log('PASS: failure and retry');
  h=harness();h.render(2026,'1,2');h.flushTimers();assert.equal(h.reads.length,2);h.reads[0].resolve({items:[1]});h.reads[1].resolve({items:[2]});await h.settle();b=h.render(2026,'1,2');assert.deepEqual(Array.from(b.snapshot.data.items),[1,2]);console.log('PASS: multi-scope merge');
 })().catch(e=>{console.error(e);process.exitCode=1;});
