@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:item-analysis": "node --test tests/itemAnalysis.test.mjs tests/itemAnalysisDesign.test.mjs tests/itemAnalysisSnapshotBehavior.test.mjs"
   },
   "dependencies": {
     "axios": "^1.19.0",
