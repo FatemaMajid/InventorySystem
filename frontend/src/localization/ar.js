@@ -22,6 +22,12 @@ const ar = {
     changeLanguageToArabic: "تغيير اللغة إلى العربية",
   },
 
+  itemAnalysisItemGroup: {
+    mixedUnits: "وحدات مختلفة",
+    branchesFor: "فروع الصنف ",
+    branches: "الفروع",
+  },
+
   itemAnalysisPeriodFields: {
     year: "السنة",
     inventoryType: "نوع الجرد",

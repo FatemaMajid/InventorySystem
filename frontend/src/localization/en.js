@@ -22,6 +22,12 @@ const en = {
     arabic: "Arabic",
   },
 
+  itemAnalysisItemGroup: {
+    mixedUnits: "Mixed units",
+    branchesFor: "Branches for ",
+    branches: "Branches",
+  },
+
   itemAnalysisPeriodFields: {
     year: "Year",
     inventoryType: "Inventory type",

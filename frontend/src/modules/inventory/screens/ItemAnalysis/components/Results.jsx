@@ -68,7 +68,7 @@ export function Details({
               {shown.map((row, index) => (
                 <ItemGroup key={row.id} group={row} columns={columns.length + 1} index={start + index + 1}
                   renderNote={row => <ReviewNote row={row} text={text}/>}
-                  text={text} t={t} busy={busy} canManage={canManage}
+                  text={text} t={t} strings={translations?.itemAnalysisItemGroup} busy={busy} canManage={canManage}
                   select={record => { setError(""); setSelected(record); }}/>
               ))}
             </tbody>
