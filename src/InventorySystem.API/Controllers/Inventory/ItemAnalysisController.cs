@@ -62,7 +62,13 @@ public sealed class ItemAnalysisController(IMediator mediator, IItemAnalysisPdfR
             if (!await mediator.Send(command, ct)) return BadRequest();
             return Ok(new { saved = true });
         }
-        catch (DbUpdateException)
+        catch (DbUpdateConcurrencyException)
+        {
+            return Conflict();
+        }
+        catch (DbUpdateException ex)
+            when (ex.InnerException is Microsoft.Data.SqlClient.SqlException sql &&
+                  (sql.Number == 2601 || sql.Number == 2627))
         {
             return Conflict();
         }
