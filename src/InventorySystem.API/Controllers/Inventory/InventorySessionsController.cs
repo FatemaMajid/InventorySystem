@@ -21,7 +21,7 @@ namespace InventorySystem.API.Controllers;
 [Route("api/[controller]")]
 public class InventorySessionsController : ControllerBase
 {
-    private const long MaxExcelFileSize = 50 * 1024 * 1024;
+    private const long MaxExcelFileSize = 20 * 1024 * 1024;
 
     private readonly IMediator _mediator;
     private readonly InventoryImportPreviewService _previewService;
@@ -63,7 +63,8 @@ public class InventorySessionsController : ControllerBase
 
     [HttpPut("{id:int}/excel")]
     [HasPermission(PermissionCodes.InventorySessionEdit)]
-    [RequestSizeLimit(110 * 1024 * 1024)]
+    [RequestSizeLimit(42 * 1024 * 1024)]
+    [RequestFormLimits(MultipartBodyLengthLimit = 21 * 1024 * 1024)]
     public async Task<IActionResult> ReplaceExcel(int id, IFormFile beforeFile, IFormFile afterFile, CancellationToken cancellationToken){
         if (id <= 0) return NotFound();
         if (beforeFile == null || afterFile == null || beforeFile.Length == 0 || afterFile.Length == 0 ||
@@ -117,6 +118,8 @@ public class InventorySessionsController : ControllerBase
     }
 
     [HttpPost("import/preview")]
+    [RequestSizeLimit(22 * 1024 * 1024)]
+    [RequestFormLimits(MultipartBodyLengthLimit = 21 * 1024 * 1024)]
     [HasPermission(PermissionCodes.InventorySessionCreate)]
     public async Task<IActionResult> Preview(IFormFile file)
     {
@@ -124,7 +127,7 @@ public class InventorySessionsController : ControllerBase
             return BadRequest("Excel file is required.");
 
         if (file.Length > MaxExcelFileSize)
-            return BadRequest("Excel file size cannot exceed 10 MB.");
+            return BadRequest("Excel file size cannot exceed 20 MB.");
 
         if (!string.Equals(
                 Path.GetExtension(file.FileName),
@@ -144,6 +147,8 @@ public class InventorySessionsController : ControllerBase
     }
 
     [HttpPost("import/confirm")]
+    [RequestSizeLimit(42 * 1024 * 1024)]
+    [RequestFormLimits(MultipartBodyLengthLimit = 21 * 1024 * 1024)]
     [HasPermission(PermissionCodes.InventorySessionCreate)]
     public async Task<IActionResult> Confirm(
         IFormFile beforeFile,
@@ -159,10 +164,10 @@ public class InventorySessionsController : ControllerBase
             return BadRequest("After inventory Excel file is required.");
 
         if (beforeFile.Length > MaxExcelFileSize)
-            return BadRequest("Before inventory Excel file size cannot exceed 10 MB.");
+            return BadRequest("Before inventory Excel file size cannot exceed 20 MB.");
 
         if (afterFile.Length > MaxExcelFileSize)
-            return BadRequest("After inventory Excel file size cannot exceed 10 MB.");
+            return BadRequest("After inventory Excel file size cannot exceed 20 MB.");
 
         if (!string.Equals(
                 Path.GetExtension(beforeFile.FileName),

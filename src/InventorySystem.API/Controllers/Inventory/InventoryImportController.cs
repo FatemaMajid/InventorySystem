@@ -23,6 +23,8 @@ public class InventoryImportController : ControllerBase
     }
 
     [HttpPost("preview")]
+    [RequestSizeLimit(22 * 1024 * 1024)]
+    [RequestFormLimits(MultipartBodyLengthLimit = 21 * 1024 * 1024)]
     [HasPermission(PermissionCodes.InventorySessionCreate)]
     [Consumes("multipart/form-data")]
     public ActionResult<InventoryImportPreviewResponse> Preview(
@@ -34,6 +36,11 @@ public class InventoryImportController : ControllerBase
             {
                 message = "يرجى اختيار ملف Excel."
             });
+        }
+
+        if (file.Length > 20L * 1024 * 1024)
+        {
+            return BadRequest(new { message = "Excel file size cannot exceed 20 MB." });
         }
 
         var extension =

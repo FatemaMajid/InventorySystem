@@ -138,7 +138,7 @@ function NewInventorySession() {
     } catch (err) {
       console.error("Before file preview failed:", err);
       setBeforeFile(null);
-      setError(`${t.beforeFile}: ${err?.message || t.previewError}`);
+      setError(`${t.beforeInventory}: ${err?.message || t.previewError}`);
     } finally {
       setPreviewingBefore(false);
     }
@@ -159,7 +159,7 @@ function NewInventorySession() {
     } catch (err) {
       console.error("After file preview failed:", err);
       setAfterFile(null);
-      setError(`${t.afterFile}: ${err?.message || t.previewError}`);
+      setError(`${t.afterInventory}: ${err?.message || t.previewError}`);
     } finally {
       setPreviewingAfter(false);
     }

@@ -13,16 +13,30 @@ public class InventoryImportPreviewService
     {
         ValidateFile(request);
 
-        var headerRow = DetectHeader(request.FileStream);
-        var rows = ReadExcel(request.FileStream);
+        int headerRow;
+        List<InventoryExcelRow> rows;
 
-        var validationResult =
-            ExcelValidator.Validate(rows, headerRow);
+        try
+        {
+            headerRow = DetectHeader(request.FileStream);
+            rows = ReadExcel(request.FileStream);
+        }
+        catch (DocumentFormat.OpenXml.Packaging.OpenXmlPackageException ex)
+        {
+            throw new InvalidOperationException(LocalizationKeys.Excel.InvalidFile, ex);
+        }
+        catch (System.IO.FileFormatException ex)
+        {
+            throw new InvalidOperationException(LocalizationKeys.Excel.InvalidFile, ex);
+        }
+        catch (System.IO.InvalidDataException ex)
+        {
+            throw new InvalidOperationException(LocalizationKeys.Excel.InvalidFile, ex);
+        }
 
-        var locationValidationResult =
-            InventoryLocationValidator.Validate(
-                rows,
-                headerRow);
+        var validationResult = ExcelValidator.Validate(rows, headerRow);
+
+        var locationValidationResult = InventoryLocationValidator.Validate(rows, headerRow);
 
         var preview = InventoryPreviewBuilder.Build(
             rows,
@@ -70,8 +84,7 @@ public class InventoryImportPreviewService
             throw new InvalidOperationException(
                 LocalizationKeys.Excel.NoWorksheet);
 
-        var (headerRow, _) =
-            ExcelHeaderDetector.Detect(worksheet);
+        var (headerRow, _) = ExcelHeaderDetector.Detect(worksheet);
 
         return headerRow;
     }
