@@ -9,7 +9,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test:item-analysis": "node --test tests/itemAnalysis.test.mjs tests/itemAnalysisDesign.test.mjs tests/itemAnalysisSnapshotBehavior.test.mjs",
-    "test:inventory-preview": "node --test tests/newInventorySessionPreviewRace.test.mjs"
+    "test:inventory-preview": "node --test tests/newInventorySessionPreviewRace.test.mjs tests/inventoryFileUploadValidation.test.mjs"
   },
   "dependencies": {
     "axios": "^1.19.0",

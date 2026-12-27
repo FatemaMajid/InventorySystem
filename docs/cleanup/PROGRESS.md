@@ -38,8 +38,9 @@ The following commits are reported as pushed and verified against `origin/featur
 | 08 | `446c382` | Localize current API Excel upload errors | .NET build passed; no direct AR/EN endpoint test |
 | 09 | `b5fb76e` | Localize legacy import responses | .NET build passed with three pre-existing nullable warnings; no direct endpoint test |
 | 10 | `f4bab87` | Handle nullable export labels and missing chart content root | .NET build passed without warnings; no runtime export test |
+| 11 | This commit | Add upload validation regression cases for invalid replacement and the 20 MiB boundary | Six Node tests, frontend lint and build passed locally; no browser interaction test |
 
-Current verified local/remote HEAD: `f4bab87642138bb406275627f0ea8069ea0ce773`. Tracked worktree clean at this checkpoint. Untracked local backups and reports remain and are not part of these commits.
+Verified local/remote HEAD before Batch 11: `b75469c53d33a5efc09b9825fd23c20b40f7b41e`. Confirm the new commit against origin after pushing. Untracked local backups and reports remain outside these commits.
 
 ## Next audit gates
 
