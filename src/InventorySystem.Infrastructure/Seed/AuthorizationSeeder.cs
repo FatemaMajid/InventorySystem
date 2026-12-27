@@ -389,31 +389,4 @@ public static class AuthorizationSeeder
 
         await context.SaveChangesAsync();
     }
-
-    // =====================================================
-    // ADD ROLE PERMISSION IF MISSING
-    // =====================================================
-
-    private static async Task AddRolePermissionIfMissing(
-        ApplicationDbContext context,
-        int roleId,
-        int permissionId)
-    {
-        var exists =
-            await context.RolePermissions
-                .AnyAsync(
-                    x =>
-                        x.RoleId == roleId &&
-                        x.PermissionId == permissionId);
-
-        if (!exists)
-        {
-            context.RolePermissions.Add(
-                new RolePermission
-                {
-                    RoleId = roleId,
-                    PermissionId = permissionId
-                });
-        }
-    }
 }

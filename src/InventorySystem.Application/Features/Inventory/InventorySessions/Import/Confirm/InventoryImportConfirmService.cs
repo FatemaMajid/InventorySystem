@@ -267,9 +267,6 @@ public class InventoryImportConfirmService
             throw new FluentValidation.ValidationException(new[] { new FluentValidation.Results.ValidationFailure(fileRole, LocalizationKeys.Store.NotMatch) });
     }
 
-    private static string NormalizeStoreName(string? name){
-        return string.Join(" ", (name ?? "").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
-    }
     private async Task<string>
         GenerateSessionNumberAsync(
             CancellationToken cancellationToken)

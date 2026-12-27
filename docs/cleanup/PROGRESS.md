@@ -41,9 +41,10 @@ The following commits are reported as pushed and verified against `origin/featur
 | 11 | `00fb2e3` | Add upload validation regression cases for invalid replacement and the 20 MiB boundary | Six Node tests, frontend lint and build passed locally; no browser interaction test |
 | 12 | `8aaf93c` | Return localized invalid-file error for failed confirmation row validation; remove dead comments | .NET build passed without warnings; HTTP response not directly tested |
 | 13 | `b9a3b6b` | Reject null row lists or null row elements in the legacy JSON import command | .NET build passed without warnings; HTTP response not directly tested |
-| 14 | This commit | Remove an unreferenced private Excel validation method | Reference search found only the definition; .NET build passed without warnings |
+| 14 | `f583bc4` | Remove an unreferenced private Excel validation method | Reference search found only the definition; .NET build passed without warnings |
+| 15 | This commit | Remove unreferenced store-name helper and role-permission seeder helper | Reference search found only their definitions; .NET build passed without warnings |
 
-Verified local/remote HEAD before Batch 14: `b9a3b6b330734d151ccde1a29f01e3e8b8a5635d`. Confirm the new commit against origin after pushing. Untracked local backups and reports remain outside these commits.
+Verified local/remote HEAD before Batch 15: `f583bc4d2d046137f5b87a3478893f36b29f032c`. Confirm the new commit against origin after pushing. Untracked local backups and reports remain outside these commits.
 
 Business guardrail: keep the current import validation and calculation behavior unchanged during cleanup. Blank quantity/price values are meaningful to the user, while the current Excel validator rejects them; this mismatch needs a separately scoped, tested behavior decision. The previously proposed required-value patch was withdrawn and never applied.
 
