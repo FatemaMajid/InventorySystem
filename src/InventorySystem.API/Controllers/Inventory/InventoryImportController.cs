@@ -1,9 +1,11 @@
 using InventorySystem.API.Authorization;
 using InventorySystem.Application.Common.Authorization;
+using InventorySystem.Application.Common.Localization;
 using InventorySystem.Application.Features.InventorySessions.Commands.ConfirmInventoryImport;
 using InventorySystem.Application.Features.InventorySessions.Import.Preview;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using System.Globalization;
 
 namespace InventorySystem.API.Controllers;
 
@@ -11,6 +13,9 @@ namespace InventorySystem.API.Controllers;
 [Route("api/inventory-import")]
 public class InventoryImportController : ControllerBase
 {
+    private static string ExcelMessage(string key) =>
+        LocalizationService.Get(key, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
+
     private readonly InventoryImportPreviewService _previewService;
     private readonly IMediator _mediator;
 
@@ -34,13 +39,13 @@ public class InventoryImportController : ControllerBase
         {
             return BadRequest(new
             {
-                message = "يرجى اختيار ملف Excel."
+                message = ExcelMessage(LocalizationKeys.Excel.LegacyPreviewFileRequired)
             });
         }
 
         if (file.Length > 20L * 1024 * 1024)
         {
-            return BadRequest(new { message = "Excel file size cannot exceed 20 MB." });
+            return BadRequest(new { message = ExcelMessage(LocalizationKeys.Excel.PreviewFileTooLarge) });
         }
 
         var extension =
@@ -55,9 +60,7 @@ public class InventoryImportController : ControllerBase
         {
             return BadRequest(new
             {
-                message =
-                    "صيغة الملف غير مدعومة. " +
-                    "يرجى رفع ملف Excel بصيغة .xlsx."
+                message = ExcelMessage(LocalizationKeys.Excel.LegacyPreviewFileMustBeXlsx)
             });
         }
 
@@ -91,7 +94,7 @@ public class InventoryImportController : ControllerBase
 
         return Ok(new
         {
-            message = "تم تأكيد الجرد وحفظه بنجاح.",
+            message = ExcelMessage(LocalizationKeys.Excel.LegacyImportConfirmed),
             sessionId
         });
     }

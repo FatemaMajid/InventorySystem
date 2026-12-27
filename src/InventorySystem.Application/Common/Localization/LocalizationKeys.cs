@@ -169,6 +169,9 @@ public static class LocalizationKeys
         public const string AfterFileTooLarge = "Excel.AfterFileTooLarge";
         public const string BeforeFileMustBeXlsx = "Excel.BeforeFileMustBeXlsx";
         public const string AfterFileMustBeXlsx = "Excel.AfterFileMustBeXlsx";
+        public const string LegacyPreviewFileRequired = "Excel.LegacyPreviewFileRequired";
+        public const string LegacyPreviewFileMustBeXlsx = "Excel.LegacyPreviewFileMustBeXlsx";
+        public const string LegacyImportConfirmed = "Excel.LegacyImportConfirmed";
         public const string MissingColumns = "Excel.MissingColumns";
         public const string BeforeFile = "Excel.BeforeFile";
         public const string AfterFile = "Excel.AfterFile";
