@@ -39,9 +39,10 @@ The following commits are reported as pushed and verified against `origin/featur
 | 09 | `b5fb76e` | Localize legacy import responses | .NET build passed with three pre-existing nullable warnings; no direct endpoint test |
 | 10 | `f4bab87` | Handle nullable export labels and missing chart content root | .NET build passed without warnings; no runtime export test |
 | 11 | `00fb2e3` | Add upload validation regression cases for invalid replacement and the 20 MiB boundary | Six Node tests, frontend lint and build passed locally; no browser interaction test |
-| 12 | This commit | Return localized invalid-file error for failed confirmation row validation; remove dead comments | .NET build passed without warnings; HTTP response not directly tested |
+| 12 | `8aaf93c` | Return localized invalid-file error for failed confirmation row validation; remove dead comments | .NET build passed without warnings; HTTP response not directly tested |
+| 13 | This commit | Reject null row lists or null row elements in the legacy JSON import command | .NET build passed without warnings; HTTP response not directly tested |
 
-Verified local/remote HEAD before Batch 12: `00fb2e3ac64f4eba5a5cb225cc3d02bb1a3dd420`. Confirm the new commit against origin after pushing. Untracked local backups and reports remain outside these commits.
+Verified local/remote HEAD before Batch 13: `8aaf93c2c91950ae5af17a0d9fb53bdde759ac24`. Confirm the new commit against origin after pushing. Untracked local backups and reports remain outside these commits.
 
 ## Next audit gates
 

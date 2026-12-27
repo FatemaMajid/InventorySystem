@@ -109,6 +109,13 @@ public class ConfirmInventoryImportCommandHandler
         ConfirmInventoryImportCommand request,
         CancellationToken ct)
     {
+        if (request.BeforeRows is null ||
+            request.AfterRows is null ||
+            request.BeforeRows.Any(row => row is null) ||
+            request.AfterRows.Any(row => row is null))
+            throw new InvalidOperationException(
+                LocalizationKeys.Excel.InvalidFile);
+
         if (!request.AllowEmptyFiles && (request.BeforeRows.Count == 0 || request.AfterRows.Count == 0))
             throw new InvalidOperationException(
                 LocalizationKeys.Inventory.NoData);
