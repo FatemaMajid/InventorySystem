@@ -3,7 +3,7 @@ import { useLanguage } from "../../../../../context/useLanguage";
 import Icon from "../../../../../components/UI/Icon/Icon";
 import styles from "./InventoryFileUpload.module.css";
 
-const MAX_FILE_SIZE = 50 * 1024 * 1024;
+const MAX_FILE_SIZE = 20 * 1024 * 1024;
 
 function InventoryFileUpload({
   title,

@@ -203,6 +203,7 @@ const en = {
 
     invalidExcelFile:
       'Only .xlsx Excel files are allowed.',
+    fileTooLarge: 'Excel file size cannot exceed 20 MB.',
 
     removeFile: 'Remove file',
 

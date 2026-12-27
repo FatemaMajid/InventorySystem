@@ -203,6 +203,7 @@ const ar = {
 
     invalidExcelFile:
       'يسمح فقط بملفات Excel بصيغة .xlsx.',
+    fileTooLarge: 'لا يمكن أن يتجاوز حجم ملف Excel 20 ميغابايت.',
 
     removeFile: 'إزالة الملف',
 
