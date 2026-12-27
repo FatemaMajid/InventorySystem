@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useLanguage } from "../../../../context/useLanguage";
 import { useInventorySession } from "../../../../context/useInventorySession";
@@ -30,6 +30,8 @@ function NewInventorySession() {
   const [afterPreview, setAfterPreview] = useState(null);
   const [previewingBefore, setPreviewingBefore] = useState(false);
   const [previewingAfter, setPreviewingAfter] = useState(false);
+  const beforeRequest = useRef(0);
+  const afterRequest = useRef(0);
   const [loadingMasterData, setLoadingMasterData] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -124,44 +126,56 @@ function NewInventorySession() {
   };
 
   const handleBeforeFileChange = async (file) => {
+    const requestId = ++beforeRequest.current;
     setBeforeFile(file);
     setBeforePreview(null);
     setError("");
 
-    if (!file) return;
+    if (!file) {
+      setPreviewingBefore(false);
+      return;
+    }
 
     setPreviewingBefore(true);
 
     try {
       const response = await previewInventoryFile(file);
-      setBeforePreview(response?.data ?? response);
+      if (requestId === beforeRequest.current) setBeforePreview(response?.data ?? response);
     } catch (err) {
-      console.error("Before file preview failed:", err);
-      setBeforeFile(null);
-      setError(`${t.beforeInventory}: ${err?.message || t.previewError}`);
+      if (requestId === beforeRequest.current) {
+        console.error("Before file preview failed:", err);
+        setBeforeFile(null);
+        setError(`${t.beforeInventory}: ${err?.message || t.previewError}`);
+      }
     } finally {
-      setPreviewingBefore(false);
+      if (requestId === beforeRequest.current) setPreviewingBefore(false);
     }
   };
 
   const handleAfterFileChange = async (file) => {
+    const requestId = ++afterRequest.current;
     setAfterFile(file);
     setAfterPreview(null);
     setError("");
 
-    if (!file) return;
+    if (!file) {
+      setPreviewingAfter(false);
+      return;
+    }
 
     setPreviewingAfter(true);
 
     try {
       const response = await previewInventoryFile(file);
-      setAfterPreview(response?.data ?? response);
+      if (requestId === afterRequest.current) setAfterPreview(response?.data ?? response);
     } catch (err) {
-      console.error("After file preview failed:", err);
-      setAfterFile(null);
-      setError(`${t.afterInventory}: ${err?.message || t.previewError}`);
+      if (requestId === afterRequest.current) {
+        console.error("After file preview failed:", err);
+        setAfterFile(null);
+        setError(`${t.afterInventory}: ${err?.message || t.previewError}`);
+      }
     } finally {
-      setPreviewingAfter(false);
+      if (requestId === afterRequest.current) setPreviewingAfter(false);
     }
   };
 
