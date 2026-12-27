@@ -1,0 +1,52 @@
+# InventorySystem cleanup progress
+
+Last reviewed: 2026-12-27. Working branch: `feature/inventory-enhancements`.
+Production and `main` are outside this workflow. Do not alter the shared SQL schema or current UI without a justified, reviewed requirement. `feature/financial-analysis` is a quality reference, not an automatic source of code.
+
+## Engineering contract
+
+Apply Clean Code, SOLID, DRY, KISS and YAGNI; feature-based modular structure; separation of responsibilities; OWASP-aware validation and authorization; strong typing; explicit error handling; maintainable naming; meaningful tests. Preserve existing behavior, API contracts, exports and SQL schema unless a change is justified. Prioritize security, correctness, maintainability, readability, performance, then scalability. Never report tests as passed unless they were run.
+
+For each batch: inspect the current code and tracked/untracked state; write down the problem and smallest safe change; review security and regressions; run applicable checks; record actual results; commit only reviewed paths; push without force; verify local HEAD equals origin. Keep local backup/report files untouched until explicitly reviewed.
+
+## Roadmap
+
+| Stage | Scope | Status |
+| --- | --- | --- |
+| 01 Baseline | Verify branch, commits, local changes and backup files | Current checkpoint verified; full history of the three copies still needs reconciliation |
+| 02 Architecture audit | Map backend, frontend, contracts, duplicated files, authorization and dependencies | In progress; no claim of complete audit |
+| 03 Item status | Review item classification, analysis, exports and financial calculations against accepted behavior | Existing work present; final cross-branch regression pending |
+| 04 Cleanup | Code, files, localization, duplicate logic and focused security fixes | In progress; current execution track is Stage 03H below |
+| 05 Integration | Compare feature branches and resolve conflicts with reviewed changes | Not started |
+| 06 Regression and merge readiness | Run checks, test critical workflows and review merge result | Not started; no merge approved |
+
+Stage counts are fixed at six for this roadmap. Batch counts within an open stage are not fixed until its audit is complete; do not present an invented percentage.
+
+## Stage 03H checkpoint
+
+The following commits are reported as pushed and verified against `origin/feature/inventory-enhancements`. These checks describe only the cited batch, not an end-to-end acceptance of the entire application.
+
+| Batch | Commit | Change | Verified evidence / limit |
+| --- | --- | --- | --- |
+| 01 | `8c7713a` | Legacy preview accepts `.xlsx` only | .NET build passed with three nullable warnings; no endpoint runtime test |
+| 02 | `508bd67` | Correct AR/EN upload extension labels | Frontend lint and build passed |
+| 03 | `829d571` | Remove unused duplicate session service | Reference search and frontend lint/build passed; backup retained |
+| 04 | `d5ee68a` | Align client 20 MiB upload limit and translations | Frontend lint/build passed; Arabic oversized-file UI observed |
+| 05 | `7a5eacf` | Clear previous upload on invalid replacement | Frontend lint/build and manual UI observation |
+| 06 | `88be1fd` | Ignore stale preview responses | Frontend lint/build passed; network race not browser-tested |
+| 07 | `24ebf0e` | Preview race regression script | Three Node tests passed; frontend lint/build passed |
+| 08 | `446c382` | Localize current API Excel upload errors | .NET build passed; no direct AR/EN endpoint test |
+| 09 | `b5fb76e` | Localize legacy import responses | .NET build passed with three pre-existing nullable warnings; no direct endpoint test |
+| 10 | `f4bab87` | Handle nullable export labels and missing chart content root | .NET build passed without warnings; no runtime export test |
+
+Current verified local/remote HEAD: `f4bab87642138bb406275627f0ea8069ea0ce773`. Tracked worktree clean at this checkpoint. Untracked local backups and reports remain and are not part of these commits.
+
+## Next audit gates
+
+1. Run authenticated AR/EN API checks for preview validation and the legacy response shape; confirm `.xlsx` and the 20 MiB boundary in a safe test environment.
+2. Exercise a real comparison/dashboard Excel export after Batch 10; verify empty names and chart package integrity.
+3. Audit authorization and input validation on legacy JSON confirm and replacement endpoints before considering their removal or behavior changes. Preserve existing clients until usage is established.
+4. Inventory remaining duplicated services, translation keys and file layout with reference searches before deleting or moving anything.
+5. Reconcile the three branches, then run representative backend/frontend and workflow regression checks. Do not merge or deploy as part of the cleanup audit.
+
+Update this file in the same reviewed commit as each future completed batch. Record failure and pending verification honestly.
