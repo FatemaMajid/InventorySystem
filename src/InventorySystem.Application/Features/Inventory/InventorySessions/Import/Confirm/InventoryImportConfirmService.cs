@@ -255,29 +255,6 @@ public class InventoryImportConfirmService
         return headerRow;
     }
 
-    private static void ValidateExcelRows(
-        IReadOnlyList<InventoryExcelRow> rows,
-        int headerRow)
-    {
-        var validation =
-            ExcelValidator.Validate(
-                rows,
-                headerRow);
-
-        if (!validation.IsValid)
-            throw new InvalidOperationException(
-                LocalizationKeys.Excel.InvalidHeaders);
-
-        var locationValidation =
-            InventoryLocationValidator.Validate(
-                rows,
-                headerRow);
-
-        if (!locationValidation.IsValid)
-            throw new InvalidOperationException(
-                LocalizationKeys.Excel.InvalidFile);
-    }
-
     private static void ValidateSelectedLocation(IReadOnlyList<InventoryExcelRow> rows, Branch branch, Store store, string fileRole)
     {
         var branches = rows.Where(x => !string.IsNullOrWhiteSpace(x.Branch)).Select(x => x.Branch!.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
