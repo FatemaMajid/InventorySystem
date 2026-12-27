@@ -40,6 +40,4 @@ public sealed partial class DashboardExportService
         });
     }
 
-    private static void PdfHeader(TableDescriptor table,string text) => table.Cell().Background("#" + Pale)
-        .Padding(6).AlignCenter().Text(text).Bold().FontColor(Colors.Black).FontSize(14);
 }

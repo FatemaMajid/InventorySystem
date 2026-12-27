@@ -157,10 +157,8 @@ public sealed partial class DashboardExportService : IDashboardExportService
     }
     private static string P(decimal value) => InventoryPdfLayout.Number(value) + "%";
     private static string Date(DateTime value) => value.ToString("dd/MM/yyyy",CultureInfo.InvariantCulture);
-    private static string PdfColor(decimal value) => value < 0 ? Red : value > 0 ? Green : Navy;
 
     private static readonly string[] TotalKeys = {"count","quantityBefore","quantityAfter","quantityIncrease","quantityDecrease","priceSumBefore","priceSumAfter","valueBefore","valueAfter","valueIncrease","valueDecrease","valueDifference"};
-    private static string CategoryTitle(bool ar) => ar ? "إجماليات التصنيفات" : "Category totals";
     private static string CategoryLabel(string key,bool ar) => key switch {
         "increase" => T("Increase",ar), "decrease" => T("Decrease",ar), "match" => T("Match",ar),
         "newlyCounted" => T("NewlyCounted",ar), "fullyDepleted" => ar ? "أصناف ذات رصيد صفر بعد الجرد" : "Items with zero balance after inventory",
@@ -168,7 +166,6 @@ public sealed partial class DashboardExportService : IDashboardExportService
     };
     private static string[] TotalHeaders(bool ar) => new[]{ar?"التصنيف / الموقع":"Category / Location",ar?"عدد الأصناف":"Items",T("QuantityBefore",ar),T("QuantityAfter",ar),T("QuantityIncrease",ar),T("QuantityDecrease",ar),ar?"مجموع أسعار المستهلك قبل":"Sum of consumer prices before",ar?"مجموع أسعار المستهلك بعد":"Sum of consumer prices after",T("ValueBefore",ar),T("ValueAfter",ar),ar?"قيمة الزيادة":"Value increase",ar?"قيمة النقص":"Value decrease",T("Difference",ar)};
     private static object?[] TotalCells(string name,JsonElement data) => new object?[]{name}.Concat(TotalKeys.Select(k => data.TryGetProperty(k,out var v) && v.ValueKind == JsonValueKind.Number ? (object?)v.GetDecimal() : null)).ToArray();
-    private static IEnumerable<object?[]> CategoryRows(JsonElement categories,bool ar) => categories.EnumerateObject().Select(x => TotalCells(CategoryLabel(x.Name,ar),x.Value));
     private static JsonElement Json(object value) => JsonSerializer.SerializeToElement(value,new JsonSerializerOptions(JsonSerializerDefaults.Web));
     private static string CombinedTypeLabel(bool ar) => ar?"سنوي ونصف سنوي":"Annual and semiannual";
     private static string ScopeType(GetConsolidatedDashboardQuery query,bool ar) => query.CombineTypes?CombinedTypeLabel(ar):Label(query.InventoryType.ToString(),ar);
@@ -1225,25 +1222,6 @@ public sealed partial class DashboardExportService : IDashboardExportService
     private static object?[] DetailCells(Detail x,bool ar) => new object?[]{x.Code,x.Name,x.Name2,x.Before,x.After,x.QtyDelta,x.BeforeValue,x.AfterValue,x.ValueDelta,x.BeforePrice,x.AfterPrice,string.Join(" / ",new[]{!x.Before.HasValue && x.After.HasValue ? T("NewlyCounted",ar):null,x.Before.HasValue && (!x.After.HasValue || (x.Before != 0m && x.After == 0m)) ? T("FullyDepleted",ar):null,x.PriceChanged ? T("PriceChanged",ar):null,x.NoUnit ? T("UnitNotDefined",ar):null,InventoryIndicators.IsDoubled(x.Before,x.After) ? T("Doubled",ar):null}.Where(v => v!=null))};
     private static string[] PairHeaders(bool ar) => new[]{T("Surplus",ar)+" - "+T("ItemCode",ar),T("Surplus",ar)+" - "+T("ItemName",ar),T("ItemName2",ar),T("QuantityIncrease",ar),T("Deficit",ar)+" - "+T("ItemCode",ar),T("Deficit",ar)+" - "+T("ItemName",ar),T("ItemName2",ar),T("QuantityDecrease",ar),T("Gap",ar),T("Percentage",ar),T("Unit",ar)};
     private static object?[] PairCells(PotentialMatchPair x,bool ar) => new object?[]{x.SurplusItemCode,x.SurplusItemName,x.SurplusItemName2,x.SurplusQuantity,x.DeficitItemCode,x.DeficitItemName,x.DeficitItemName2,x.DeficitQuantity,x.QuantityGap,P(x.DifferencePercent),ar ? x.UnitNameArabic : x.UnitNameEnglish ?? x.UnitNameArabic};
-    private static void ExcelData(XLWorkbook book,string title,bool ar,string[] headers,IEnumerable<object?[]> rows,string? note=null){
-        var ws=book.Worksheets.Add(title.Length>31 ? title.Substring(0,31):title);
-        ws.RightToLeft=ar; ws.ShowGridLines=false; ws.Style.Font.FontName="Arial"; ws.Style.Font.FontSize=14; ws.Style.Font.Bold=true;
-        ws.Range(1,1,1,headers.Length).Merge(); ws.Cell(1,1).Value=title; ws.Row(1).Height=30;
-        var row=2;
-        if(note!=null){ws.Range(row,1,row,headers.Length).Merge(); ws.Cell(row++,1).Value=note;}
-        for(var i=0;i<headers.Length;i++){ws.Cell(row,i+1).Value=headers[i]; ws.Column(i+1).Width=24;}
-        ws.Range(row,1,row,headers.Length).Style.Fill.BackgroundColor=XLColor.FromHtml("#"+Navy);
-        ws.Range(row,1,row,headers.Length).Style.Font.FontColor=XLColor.White;
-        ws.Range(row,1,row,headers.Length).Style.Alignment.WrapText=true; ws.Row(row).Height=42;
-        var headerRow=row++;
-        foreach(var values in rows){
-            for(var i=0;i<values.Length;i++){var cell=ws.Cell(row,i+1);cell.Value=XLCellValue.FromObject(values[i] ?? "—");cell.Style.Alignment.WrapText=true;if(values[i] is decimal) cell.Style.NumberFormat.Format="#,##0.00;(#,##0.00)";}
-            if(row%2==0) ws.Range(row,1,row,headers.Length).Style.Fill.BackgroundColor=XLColor.FromHtml("#"+Light);
-            ws.Row(row++).Height=42;
-        }
-        if(row==headerRow+1) ws.Cell(row++,1).Value=T("NoData",ar);
-        ws.Range(headerRow,1,row-1,headers.Length).SetAutoFilter();
-    }
     private static void PdfConsolidatedIndicators(ColumnDescriptor c,JsonElement categoriesJson,bool ar){
         // Four bounded rows. Keep this compact section together rather than leaving
         // one indicator alone on a continuation page. Details for doubled stay hidden.
