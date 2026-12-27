@@ -32,11 +32,13 @@ function InventoryFileUpload({
 
     if (!validExtension) {
       setError(t.invalidExcelFile);
+      onFileChange(null);
       return;
     }
 
     if (selectedFile.size > MAX_FILE_SIZE) {
       setError(t.fileTooLarge);
+      onFileChange(null);
       return;
     }
 
