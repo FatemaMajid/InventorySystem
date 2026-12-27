@@ -51,23 +51,14 @@ public class InventoryImportConfirmService
         var afterHeaderRow =
             DetectHeader(request.AfterFileStream);
 
-        // ValidateExcelRows(
-        //     beforeRows,
-        //     beforeHeaderRow);
-
-        // ValidateExcelRows(
-        //     afterRows,
-        //     afterHeaderRow);
         var beforeValidation = ExcelValidator.Validate(
-    beforeRows,
-    beforeHeaderRow);
+            beforeRows,
+            beforeHeaderRow);
 
         if (!beforeValidation.IsValid)
         {
-            var error = beforeValidation.Errors.First();
-
             throw new InvalidOperationException(
-                $"Before Excel: Row {error.RowNumber}, ItemCode '{error.ItemCode}', {error.MessageKey}");
+                LocalizationKeys.Excel.InvalidFile);
         }
 
         var afterValidation = ExcelValidator.Validate(
@@ -76,10 +67,8 @@ public class InventoryImportConfirmService
 
         if (!afterValidation.IsValid)
         {
-            var error = afterValidation.Errors.First();
-
             throw new InvalidOperationException(
-                $"After Excel: Row {error.RowNumber}, ItemCode '{error.ItemCode}', {error.MessageKey}");
+                LocalizationKeys.Excel.InvalidFile);
         }
 
         var branch = await _context.Branches.FirstOrDefaultAsync(x => x.Id == request.BranchId, cancellationToken);
