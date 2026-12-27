@@ -98,7 +98,7 @@ test("detail exports retain every reason and use the same review labels", () => 
     title: "test", subtitle: "scope", rows });
   // Grouped export must retain all distinct review causes, even across records.
   assert.equal(matrix.length, 4);
-  const exportedReasons = matrix.slice(3).map(row => String(row.at(-1))).join(" • ");
+  const exportedReasons = matrix.slice(3).map(row => String(row[6])).join(" • ");
   for (const row of rows) {
     for (const note of row.notes?.length ? row.notes : [row.reason]) {
       assert.ok(exportedReasons.includes(note), `Missing review cause: ${note}`);
