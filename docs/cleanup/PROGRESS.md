@@ -44,11 +44,17 @@ The following commits are reported as pushed and verified against `origin/featur
 | 14 | `f583bc4` | Remove an unreferenced private Excel validation method | Reference search found only the definition; .NET build passed without warnings |
 | 15 | `87fe2d7` | Remove unreferenced store-name helper and role-permission seeder helper | Reference search found only their definitions; .NET build passed without warnings |
 | 16 | `e1cd5f9` | Remove 14 empty, unreferenced frontend and API placeholders | Snapshot reference search found no usage; 6/6 frontend tests, lint, frontend build and .NET build passed; no browser workflow test |
-| 17 | This commit | Remove five private, unreferenced legacy report export helpers | Reference search found only declarations; .NET build passed without warnings; PDF export runtime and visual checks pending |
+| 17 | `bdfde5f` | Remove five private, unreferenced legacy report export helpers | Reference search found only declarations; .NET build passed without warnings; isolated PDF smoke recorded below |
 
-Verified local/remote HEAD before Batch 17: `e1cd5f9c20a6df5bc8f463ba3127745007aaa0c1`. Confirm the new commit against origin after pushing. Untracked local backups and reports remain outside these commits.
+Verified local/remote HEAD after Batch 17: `bdfde5f8713a6c7f6e9fb121b4391362c21a19d7`, matching origin. Untracked local backups and reports remain outside these commits.
 
 Business guardrail: keep the current import validation and calculation behavior unchanged during cleanup. Blank quantity/price values are meaningful to the user, while the current Excel validator rejects them; this mismatch needs a separately scoped, tested behavior decision. The previously proposed required-value patch was withdrawn and never applied.
+
+## Batch 17 PDF verification
+
+The isolated ExecutivePdfSmoke tool uses synthetic data and does not connect to the API or database. Its captured run reported 89 PASS lines and zero FAIL lines. Six selected AR/EN PDFs opened successfully, each with two A4 pages and nonempty text. Visual review of all twelve pages found no blank page or obvious clipping. Long synthetic Arabic branch names wrap and shrink in the executive table; review real branch names before production acceptance. A live authenticated export remains untested.
+
+Production reports must derive values from actual data. New user-facing AR/EN text belongs in localization resources, not inline report code. Existing inline report labels require a separate behavior-preserving localization audit; this verification did not change them.
 
 ## Next audit gates
 
