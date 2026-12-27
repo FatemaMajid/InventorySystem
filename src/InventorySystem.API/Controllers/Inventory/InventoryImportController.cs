@@ -47,7 +47,7 @@ public class InventoryImportController : ControllerBase
             Path.GetExtension(file.FileName);
 
         var allowedExtensions =
-            new[] { ".xlsx", ".xlsm" };
+            new[] { ".xlsx" };
 
         if (!allowedExtensions.Contains(
                 extension,
@@ -57,7 +57,7 @@ public class InventoryImportController : ControllerBase
             {
                 message =
                     "صيغة الملف غير مدعومة. " +
-                    "يرجى رفع ملف Excel بصيغة .xlsx أو .xlsm."
+                    "يرجى رفع ملف Excel بصيغة .xlsx."
             });
         }
 
