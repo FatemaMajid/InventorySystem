@@ -4,6 +4,7 @@ using InventorySystem.Application.Features.InventorySessions.Commands.DeleteInve
 using InventorySystem.API.Authorization;
 using InventorySystem.Application.Common.Authorization;
 using InventorySystem.Application.Common.Interfaces;
+using InventorySystem.Application.Common.Localization;
 using InventorySystem.Application.Features.InventorySessions.Import.Confirm;
 using InventorySystem.Application.Features.InventorySessions.Import.Preview;
 using InventorySystem.Application.Features.InventorySessions.Queries.GetInventoryComparison;
@@ -14,6 +15,7 @@ using InventorySystem.Application.Features.InventorySessions.Queries.GetAttentio
 using InventorySystem.Domain.Enums;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using System.Globalization;
 
 namespace InventorySystem.API.Controllers;
 
@@ -22,6 +24,9 @@ namespace InventorySystem.API.Controllers;
 public class InventorySessionsController : ControllerBase
 {
     private const long MaxExcelFileSize = 20 * 1024 * 1024;
+
+    private static string ExcelMessage(string key) =>
+        LocalizationService.Get(key, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
 
     private readonly IMediator _mediator;
     private readonly InventoryImportPreviewService _previewService;
@@ -124,16 +129,16 @@ public class InventorySessionsController : ControllerBase
     public async Task<IActionResult> Preview(IFormFile file)
     {
         if (file == null || file.Length == 0)
-            return BadRequest("Excel file is required.");
+            return BadRequest(ExcelMessage(LocalizationKeys.Excel.PreviewFileRequired));
 
         if (file.Length > MaxExcelFileSize)
-            return BadRequest("Excel file size cannot exceed 20 MB.");
+            return BadRequest(ExcelMessage(LocalizationKeys.Excel.PreviewFileTooLarge));
 
         if (!string.Equals(
                 Path.GetExtension(file.FileName),
                 ".xlsx",
                 StringComparison.OrdinalIgnoreCase))
-            return BadRequest("Only .xlsx Excel files are allowed.");
+            return BadRequest(ExcelMessage(LocalizationKeys.Excel.PreviewFileMustBeXlsx));
 
         await using var stream = file.OpenReadStream();
 
@@ -158,28 +163,28 @@ public class InventorySessionsController : ControllerBase
         [FromForm] int storeId)
     {
         if (beforeFile == null || beforeFile.Length == 0)
-            return BadRequest("Before inventory Excel file is required.");
+            return BadRequest(ExcelMessage(LocalizationKeys.Excel.BeforeFileRequired));
 
         if (afterFile == null || afterFile.Length == 0)
-            return BadRequest("After inventory Excel file is required.");
+            return BadRequest(ExcelMessage(LocalizationKeys.Excel.AfterFileRequired));
 
         if (beforeFile.Length > MaxExcelFileSize)
-            return BadRequest("Before inventory Excel file size cannot exceed 20 MB.");
+            return BadRequest(ExcelMessage(LocalizationKeys.Excel.BeforeFileTooLarge));
 
         if (afterFile.Length > MaxExcelFileSize)
-            return BadRequest("After inventory Excel file size cannot exceed 20 MB.");
+            return BadRequest(ExcelMessage(LocalizationKeys.Excel.AfterFileTooLarge));
 
         if (!string.Equals(
                 Path.GetExtension(beforeFile.FileName),
                 ".xlsx",
                 StringComparison.OrdinalIgnoreCase))
-            return BadRequest("Before inventory file must be an .xlsx Excel file.");
+            return BadRequest(ExcelMessage(LocalizationKeys.Excel.BeforeFileMustBeXlsx));
 
         if (!string.Equals(
                 Path.GetExtension(afterFile.FileName),
                 ".xlsx",
                 StringComparison.OrdinalIgnoreCase))
-            return BadRequest("After inventory file must be an .xlsx Excel file.");
+            return BadRequest(ExcelMessage(LocalizationKeys.Excel.AfterFileMustBeXlsx));
 
         await using var beforeStream = beforeFile.OpenReadStream();
         await using var afterStream = afterFile.OpenReadStream();

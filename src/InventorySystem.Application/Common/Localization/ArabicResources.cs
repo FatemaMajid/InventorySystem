@@ -132,6 +132,15 @@ public static class ArabicResources
         [LocalizationKeys.Inventory.ItemExistsAfterOnly] = "موجود بعد الجرد غير موجود قبل الجرد",
 
         // Excel
+        [LocalizationKeys.Excel.PreviewFileRequired] = "ملف Excel مطلوب.",
+        [LocalizationKeys.Excel.PreviewFileTooLarge] = "لا يمكن أن يتجاوز حجم ملف Excel 20 ميغابايت.",
+        [LocalizationKeys.Excel.PreviewFileMustBeXlsx] = "يسمح فقط بملفات Excel بصيغة .xlsx.",
+        [LocalizationKeys.Excel.BeforeFileRequired] = "ملف Excel قبل الجرد مطلوب.",
+        [LocalizationKeys.Excel.AfterFileRequired] = "ملف Excel بعد الجرد مطلوب.",
+        [LocalizationKeys.Excel.BeforeFileTooLarge] = "لا يمكن أن يتجاوز حجم ملف Excel قبل الجرد 20 ميغابايت.",
+        [LocalizationKeys.Excel.AfterFileTooLarge] = "لا يمكن أن يتجاوز حجم ملف Excel بعد الجرد 20 ميغابايت.",
+        [LocalizationKeys.Excel.BeforeFileMustBeXlsx] = "يجب أن يكون ملف قبل الجرد بصيغة Excel .xlsx.",
+        [LocalizationKeys.Excel.AfterFileMustBeXlsx] = "يجب أن يكون ملف بعد الجرد بصيغة Excel .xlsx.",
         [LocalizationKeys.Excel.MissingColumns] = "الأعمدة المطلوبة المفقودة: {0}",
         [LocalizationKeys.Excel.BeforeFile] = "ملف قبل الجرد",
         [LocalizationKeys.Excel.AfterFile] = "ملف بعد الجرد",

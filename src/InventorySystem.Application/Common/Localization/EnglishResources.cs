@@ -133,6 +133,15 @@ public static class EnglishResources
         [LocalizationKeys.Inventory.ItemExistsAfterOnly] = "Exists after inventory and does not exist before inventory",
 
         // Excel
+        [LocalizationKeys.Excel.PreviewFileRequired] = "Excel file is required.",
+        [LocalizationKeys.Excel.PreviewFileTooLarge] = "Excel file size cannot exceed 20 MB.",
+        [LocalizationKeys.Excel.PreviewFileMustBeXlsx] = "Only .xlsx Excel files are allowed.",
+        [LocalizationKeys.Excel.BeforeFileRequired] = "Before inventory Excel file is required.",
+        [LocalizationKeys.Excel.AfterFileRequired] = "After inventory Excel file is required.",
+        [LocalizationKeys.Excel.BeforeFileTooLarge] = "Before inventory Excel file size cannot exceed 20 MB.",
+        [LocalizationKeys.Excel.AfterFileTooLarge] = "After inventory Excel file size cannot exceed 20 MB.",
+        [LocalizationKeys.Excel.BeforeFileMustBeXlsx] = "Before inventory file must be an .xlsx Excel file.",
+        [LocalizationKeys.Excel.AfterFileMustBeXlsx] = "After inventory file must be an .xlsx Excel file.",
         [LocalizationKeys.Excel.MissingColumns] = "Missing required columns: {0}",
         [LocalizationKeys.Excel.BeforeFile] = "Before inventory file",
         [LocalizationKeys.Excel.AfterFile] = "After inventory file",

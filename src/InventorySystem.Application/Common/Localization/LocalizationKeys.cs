@@ -160,6 +160,15 @@ public static class LocalizationKeys
     // Excel
     public static class Excel
     {
+        public const string PreviewFileRequired = "Excel.PreviewFileRequired";
+        public const string PreviewFileTooLarge = "Excel.PreviewFileTooLarge";
+        public const string PreviewFileMustBeXlsx = "Excel.PreviewFileMustBeXlsx";
+        public const string BeforeFileRequired = "Excel.BeforeFileRequired";
+        public const string AfterFileRequired = "Excel.AfterFileRequired";
+        public const string BeforeFileTooLarge = "Excel.BeforeFileTooLarge";
+        public const string AfterFileTooLarge = "Excel.AfterFileTooLarge";
+        public const string BeforeFileMustBeXlsx = "Excel.BeforeFileMustBeXlsx";
+        public const string AfterFileMustBeXlsx = "Excel.AfterFileMustBeXlsx";
         public const string MissingColumns = "Excel.MissingColumns";
         public const string BeforeFile = "Excel.BeforeFile";
         public const string AfterFile = "Excel.AfterFile";
