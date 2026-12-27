@@ -163,6 +163,12 @@ public static class ArabicResources
         [LocalizationKeys.Report.NoData] = "لا توجد بيانات لعرض التقرير.",
         [LocalizationKeys.Report.GenerationFailed] = "فشل إنشاء التقرير.",
         [LocalizationKeys.Report.Generated] = "تم إنشاء التقرير بنجاح.",
+        [LocalizationKeys.DashboardExport.CategoryLocation] = "التصنيف / الموقع",
+        [LocalizationKeys.DashboardExport.ItemCount] = "عدد الأصناف",
+        [LocalizationKeys.DashboardExport.ConsumerPriceSumBefore] = "مجموع أسعار المستهلك قبل",
+        [LocalizationKeys.DashboardExport.ConsumerPriceSumAfter] = "مجموع أسعار المستهلك بعد",
+        [LocalizationKeys.DashboardExport.ValueIncrease] = "قيمة الزيادة",
+        [LocalizationKeys.DashboardExport.ValueDecrease] = "قيمة النقص",
 
 
         // Roles

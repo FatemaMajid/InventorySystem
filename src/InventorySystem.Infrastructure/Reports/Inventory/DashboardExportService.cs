@@ -164,7 +164,7 @@ public sealed partial class DashboardExportService : IDashboardExportService
         "newlyCounted" => T("NewlyCounted",ar), "fullyDepleted" => ar ? "أصناف ذات رصيد صفر بعد الجرد" : "Items with zero balance after inventory",
         "priceChanged" => T("PriceChanged",ar), "unitNotDefined" => T("UnitNotDefined",ar), "offsetting" => T("PotentialMatches",ar), "doubled" => T("Doubled",ar), _ => T("Total",ar)
     };
-    private static string[] TotalHeaders(bool ar) => new[]{ar?"التصنيف / الموقع":"Category / Location",ar?"عدد الأصناف":"Items",T("QuantityBefore",ar),T("QuantityAfter",ar),T("QuantityIncrease",ar),T("QuantityDecrease",ar),ar?"مجموع أسعار المستهلك قبل":"Sum of consumer prices before",ar?"مجموع أسعار المستهلك بعد":"Sum of consumer prices after",T("ValueBefore",ar),T("ValueAfter",ar),ar?"قيمة الزيادة":"Value increase",ar?"قيمة النقص":"Value decrease",T("Difference",ar)};
+    private static string[] TotalHeaders(bool ar) => new[]{T("CategoryLocation",ar),T("ItemCount",ar),T("QuantityBefore",ar),T("QuantityAfter",ar),T("QuantityIncrease",ar),T("QuantityDecrease",ar),T("ConsumerPriceSumBefore",ar),T("ConsumerPriceSumAfter",ar),T("ValueBefore",ar),T("ValueAfter",ar),T("ValueIncrease",ar),T("ValueDecrease",ar),T("Difference",ar)};
     private static object?[] TotalCells(string name,JsonElement data) => new object?[]{name}.Concat(TotalKeys.Select(k => data.TryGetProperty(k,out var v) && v.ValueKind == JsonValueKind.Number ? (object?)v.GetDecimal() : null)).ToArray();
     private static JsonElement Json(object value) => JsonSerializer.SerializeToElement(value,new JsonSerializerOptions(JsonSerializerDefaults.Web));
     private static string CombinedTypeLabel(bool ar) => ar?"سنوي ونصف سنوي":"Annual and semiannual";

@@ -201,6 +201,16 @@ public static class LocalizationKeys
         public const string Generated = "Report.Generated";
     }
 
+    public static class DashboardExport
+    {
+        public const string CategoryLocation = "DashboardExport.CategoryLocation";
+        public const string ItemCount = "DashboardExport.ItemCount";
+        public const string ConsumerPriceSumBefore = "DashboardExport.ConsumerPriceSumBefore";
+        public const string ConsumerPriceSumAfter = "DashboardExport.ConsumerPriceSumAfter";
+        public const string ValueIncrease = "DashboardExport.ValueIncrease";
+        public const string ValueDecrease = "DashboardExport.ValueDecrease";
+    }
+
     // Roles
     public static class Role
     {

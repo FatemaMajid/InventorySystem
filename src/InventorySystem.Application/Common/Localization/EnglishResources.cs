@@ -164,6 +164,12 @@ public static class EnglishResources
         [LocalizationKeys.Report.NoData] = "No data is available for the report.",
         [LocalizationKeys.Report.GenerationFailed] = "Failed to generate the report.",
         [LocalizationKeys.Report.Generated] = "Report generated successfully.",
+        [LocalizationKeys.DashboardExport.CategoryLocation] = "Category / Location",
+        [LocalizationKeys.DashboardExport.ItemCount] = "Items",
+        [LocalizationKeys.DashboardExport.ConsumerPriceSumBefore] = "Sum of consumer prices before",
+        [LocalizationKeys.DashboardExport.ConsumerPriceSumAfter] = "Sum of consumer prices after",
+        [LocalizationKeys.DashboardExport.ValueIncrease] = "Value increase",
+        [LocalizationKeys.DashboardExport.ValueDecrease] = "Value decrease",
 
         // Roles
         [LocalizationKeys.Role.Required] = "Role is required.",
