@@ -108,11 +108,11 @@ public class GetInventoryComparisonExportQueryHandler
                 ReviewCategoryArabic = x.Item.Category != null ? x.Item.Category.CategoryNameArabic : null,
                 ReviewCategoryEnglish = x.Item.Category != null ? x.Item.Category.CategoryNameEnglish : null,
                 CategoryName = x.Item.Category != null
-                    ? (request.Language == "en" ? x.Item.Category.CategoryNameEnglish : x.Item.Category.CategoryNameArabic)
+                    ? (request.Language == "en" ? x.Item.Category.CategoryNameEnglish : x.Item.Category.CategoryNameArabic) ?? string.Empty
                     : string.Empty,
                 UnitId = x.Item.UnitId,
                 UnitName = x.Item.Unit != null
-                    ? (request.Language == "en" ? x.Item.Unit.UnitNameEnglish : x.Item.Unit.UnitNameArabic)
+                    ? (request.Language == "en" ? x.Item.Unit.UnitNameEnglish : x.Item.Unit.UnitNameArabic) ?? string.Empty
                     : string.Empty,
                 QuantityBefore = x.QuantityBefore,
                 QuantityAfter = x.QuantityAfter,

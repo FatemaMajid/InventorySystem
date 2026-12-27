@@ -890,6 +890,7 @@ public sealed partial class DashboardExportService : IDashboardExportService
         var sheetRels=sheetPath[..(sheetPath.LastIndexOf('/')+1)]+"_rels/"+sheetPath[(sheetPath.LastIndexOf('/')+1)..]+".rels";
         var sr=zip.GetEntry(sheetRels)==null ? new XDocument(new XElement(pr+"Relationships")) : Read(sheetRels);
         var types=Read("[Content_Types].xml");
+        var contentTypes=types.Root ?? throw new InvalidDataException("Excel content types are missing.");
         var drawingElement=sheet.Root!.Element(m+"drawing");
         string drawingPath;
         XElement drawing,dr;
@@ -947,7 +948,7 @@ public sealed partial class DashboardExportService : IDashboardExportService
             if(donut||paired) chart.Add(new XElement(c+"legend",V(c,"legendPos","b"),V(c,"overlay",0)));
             chart.Add(V(c,"plotVisOnly",1));
             Write(chartPath,new XDocument(new XElement(c+"chartSpace",new XAttribute(XNamespace.Xmlns+"a",a),chart,PrintText())));
-            types.Root.Add(new XElement(ct+"Override",new XAttribute("PartName","/"+chartPath),new XAttribute("ContentType","application/vnd.openxmlformats-officedocument.drawingml.chart+xml")));
+            contentTypes.Add(new XElement(ct+"Override",new XAttribute("PartName","/"+chartPath),new XAttribute("ContentType","application/vnd.openxmlformats-officedocument.drawingml.chart+xml")));
             dr.Add(new XElement(pr+"Relationship",new XAttribute("Id",chartId),new XAttribute("Type",rel.NamespaceName+"/chart"),new XAttribute("Target",$"../charts/dashboardChart{n}.xml")));
             XElement Marker(string name,int col,int row)=>new(xdr+name,new XElement(xdr+"col",col),new XElement(xdr+"colOff",0),new XElement(xdr+"row",row),new XElement(xdr+"rowOff",0));
             drawing.Add(new XElement(xdr+"twoCellAnchor",Marker("from",paired?3:2,range.Start-2),Marker("to",paired?10:8,Math.Max(range.Start+14,range.End+1)),new XElement(xdr+"graphicFrame",new XAttribute("macro",""),new XElement(xdr+"nvGraphicFramePr",new XElement(xdr+"cNvPr",new XAttribute("id",maxDrawingId+n),new XAttribute("name",$"Dashboard Chart {n}")),new XElement(xdr+"cNvGraphicFramePr")),new XElement(xdr+"xfrm",new XElement(a+"off",new XAttribute("x",0),new XAttribute("y",0)),new XElement(a+"ext",new XAttribute("cx",0),new XAttribute("cy",0))),new XElement(a+"graphic",new XElement(a+"graphicData",new XAttribute("uri",c.NamespaceName),new XElement(c+"chart",new XAttribute(rel+"id",chartId))))),new XElement(xdr+"clientData")));
