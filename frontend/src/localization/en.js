@@ -202,7 +202,7 @@ const en = {
       'Upload the Excel file after completing the inventory.',
 
     invalidExcelFile:
-      'Only Excel files are allowed (.xlsx or .xls).',
+      'Only .xlsx Excel files are allowed.',
 
     removeFile: 'Remove file',
 

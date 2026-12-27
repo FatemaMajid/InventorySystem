@@ -202,7 +202,7 @@ const ar = {
       'ارفع ملف الإكسل بعد إتمام الجرد.',
 
     invalidExcelFile:
-      'يسمح فقط بملفات Excel بصيغة .xlsx أو .xls.',
+      'يسمح فقط بملفات Excel بصيغة .xlsx.',
 
     removeFile: 'إزالة الملف',
 
