@@ -1,4 +1,6 @@
 using System.Globalization;
+using System.Net;
+using Microsoft.AspNetCore.HttpOverrides;
 using System.Text;
 using System.Threading.RateLimiting;
 using Microsoft.OpenApi;
@@ -286,7 +288,20 @@ builder.Services.AddCors(options =>
 // Build
 // =====================================================
 
+// Trust only the local Nginx reverse proxy. Never trust arbitrary forwarded IP headers.
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.ForwardLimit = 1;
+    options.KnownIPNetworks.Clear();
+    options.KnownProxies.Clear();
+    options.KnownProxies.Add(IPAddress.Loopback);
+    options.KnownProxies.Add(IPAddress.IPv6Loopback);
+});
 var app = builder.Build();
+
+// Normalize client IP and scheme before HTTPS redirect and rate limiting.
+app.UseForwardedHeaders();
 
 // =====================================================
 // Security Headers
