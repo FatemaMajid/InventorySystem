@@ -48,8 +48,6 @@ public sealed partial class DashboardExportService : IDashboardExportService
 
     private static string T(string key,bool ar)
     {
-        var aligned = DashboardExportLabels.Get(key,ar);
-        if(aligned != null) return aligned;
         var localized = LocalizationService.Get("DashboardExport." + key,ar ? "ar" : "en");
         if(localized != "DashboardExport." + key) return localized;
         return key switch

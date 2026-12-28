@@ -46,9 +46,10 @@ The following commits are reported as pushed and verified against `origin/featur
 | 16 | `e1cd5f9` | Remove 14 empty, unreferenced frontend and API placeholders | Snapshot reference search found no usage; 6/6 frontend tests, lint, frontend build and .NET build passed; no browser workflow test |
 | 17 | `bdfde5f` | Remove five private, unreferenced legacy report export helpers | Reference search found only declarations; .NET build passed without warnings; isolated PDF smoke recorded below |
 | 18 | `02085d7` | Move six total-report headings to centralized AR/EN resources without changing their text | .NET build passed; isolated PDF smoke 89 PASS and 0 FAIL; representative AR/EN PDF text and rendered pages identical to pre-change output |
-| 19 | This commit | Centralize six indicator/status heading keys and reuse item-count label | .NET build passed; PDF smoke 89 PASS and 0 FAIL; four AR/EN PDFs retained identical text, page counts and all 35 rendered pages |
+| 19 | `aeaacf5` | Centralize six indicator/status heading keys and reuse item-count label | .NET build passed; PDF smoke 89 PASS and 0 FAIL; four AR/EN PDFs retained identical text, page counts and all 35 rendered pages |
+| 20 | This commit | Move 57 dashboard export label pairs to AR/EN resources and remove the old label file | 57/57 pairs checked against backup; .NET build and PDF smoke 89 PASS/0 FAIL; six PDF samples retain non-date text and page counts; render differences limited to report-date footer |
 
-Verified local/remote HEAD before Batch 19: `02085d7a87caf115c98d960948d43ef3f02991a3`, matching origin. Confirm the new commit against origin after pushing. Untracked local backups and reports remain outside these commits.
+Verified local/remote HEAD before Batch 20: `aeaacf5265a67f1f5260789c747e5957d95d97f0`, matching origin. Confirm the new commit against origin after pushing. Untracked local backups and reports remain outside these commits.
 
 Business guardrail: keep the current import validation and calculation behavior unchanged during cleanup. Blank quantity/price values are meaningful to the user, while the current Excel validator rejects them; this mismatch needs a separately scoped, tested behavior decision. The previously proposed required-value patch was withdrawn and never applied.
 
