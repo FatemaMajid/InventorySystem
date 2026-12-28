@@ -827,7 +827,7 @@ public sealed partial class DashboardExportService : IDashboardExportService
             t.Span(full[(index+target.Length)..]).Bold();
         });
     }
-    private static string[] IndicatorHeaders(bool ar) => new[]{ar?"المؤشر":"Indicator",ar?"عدد الأصناف":"Item count",ar?"عدد أصناف الزيادة":"Increased items",ar?"عدد أصناف النقص":"Decreased items"}.Concat(TotalHeaders(ar).Skip(2).Take(2)).Concat(TotalHeaders(ar).Skip(6)).ToArray();
+    private static string[] IndicatorHeaders(bool ar) => new[]{T("Indicator",ar),T("IndicatorItemCount",ar),T("IncreasedItems",ar),T("DecreasedItems",ar)}.Concat(TotalHeaders(ar).Skip(2).Take(2)).Concat(TotalHeaders(ar).Skip(6)).ToArray();
     private static object?[] IndicatorCells(string key,bool ar,JsonElement data){
         var old=TotalCells(CategoryLabel(key,ar),data);
         var price=key=="priceChanged";
@@ -1368,7 +1368,7 @@ PdfTableLayout.Draw(cell, numericBlock, height, highlight: highlight);
     private static readonly string[] StatusNumberKeys = {"count","quantityBefore","quantityAfter","priceSumBefore","priceSumAfter","valueBefore","valueAfter"};
     private static decimal[] StatusNumbers(JsonElement totals) => StatusNumberKeys.Select(key=>totals.GetProperty(key).GetDecimal()).ToArray();
 
-    private static string[] StatusHeaders(bool ar) => new[]{T("Status",ar),ar?"عدد الأصناف":"Item count",T("BeforeQty",ar),T("AfterQty",ar),ar?"مجموع أسعار المستهلك قبل":"Consumer prices before (sum)",ar?"مجموع أسعار المستهلك بعد":"Consumer prices after (sum)",T("ValueBefore",ar),T("ValueAfter",ar),T("Percentage",ar)};
+    private static string[] StatusHeaders(bool ar) => new[]{T("Status",ar),T("IndicatorItemCount",ar),T("BeforeQty",ar),T("AfterQty",ar),T("ConsumerPricesBeforeSum",ar),T("ConsumerPricesAfterSum",ar),T("ValueBefore",ar),T("ValueAfter",ar),T("Percentage",ar)};
     private static string CountOnlyNote(bool ar) => ar?"تعرض أعداد الأصناف المتطابقة والمضاعفة فقط؛ الإجماليات العامة تشمل جميع الأصناف.":"Matched and doubled items are shown by count only; overall totals include all items.";
     private static object?[] ConsolidatedIndicatorRow(string key,object?[] cells){
         if(key=="doubled") for(var i=2;i<cells.Length;i++) cells[i]=null;

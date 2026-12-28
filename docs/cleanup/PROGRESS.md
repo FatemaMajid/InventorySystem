@@ -45,9 +45,10 @@ The following commits are reported as pushed and verified against `origin/featur
 | 15 | `87fe2d7` | Remove unreferenced store-name helper and role-permission seeder helper | Reference search found only their definitions; .NET build passed without warnings |
 | 16 | `e1cd5f9` | Remove 14 empty, unreferenced frontend and API placeholders | Snapshot reference search found no usage; 6/6 frontend tests, lint, frontend build and .NET build passed; no browser workflow test |
 | 17 | `bdfde5f` | Remove five private, unreferenced legacy report export helpers | Reference search found only declarations; .NET build passed without warnings; isolated PDF smoke recorded below |
-| 18 | This commit | Move six total-report headings to centralized AR/EN resources without changing their text | .NET build passed; isolated PDF smoke 89 PASS and 0 FAIL; representative AR/EN PDF text and rendered pages identical to pre-change output |
+| 18 | `02085d7` | Move six total-report headings to centralized AR/EN resources without changing their text | .NET build passed; isolated PDF smoke 89 PASS and 0 FAIL; representative AR/EN PDF text and rendered pages identical to pre-change output |
+| 19 | This commit | Centralize six indicator/status heading keys and reuse item-count label | .NET build passed; PDF smoke 89 PASS and 0 FAIL; four AR/EN PDFs retained identical text, page counts and all 35 rendered pages |
 
-Verified local/remote HEAD before Batch 18: `eaf0e80031d1ae3395ffbf9d6809bb5094752902`, matching origin. Confirm the new commit against origin after pushing. Untracked local backups and reports remain outside these commits.
+Verified local/remote HEAD before Batch 19: `02085d7a87caf115c98d960948d43ef3f02991a3`, matching origin. Confirm the new commit against origin after pushing. Untracked local backups and reports remain outside these commits.
 
 Business guardrail: keep the current import validation and calculation behavior unchanged during cleanup. Blank quantity/price values are meaningful to the user, while the current Excel validator rejects them; this mismatch needs a separately scoped, tested behavior decision. The previously proposed required-value patch was withdrawn and never applied.
 

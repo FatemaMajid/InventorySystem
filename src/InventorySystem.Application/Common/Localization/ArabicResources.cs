@@ -169,6 +169,12 @@ public static class ArabicResources
         [LocalizationKeys.DashboardExport.ConsumerPriceSumAfter] = "مجموع أسعار المستهلك بعد",
         [LocalizationKeys.DashboardExport.ValueIncrease] = "قيمة الزيادة",
         [LocalizationKeys.DashboardExport.ValueDecrease] = "قيمة النقص",
+        [LocalizationKeys.DashboardExport.Indicator] = "المؤشر",
+        [LocalizationKeys.DashboardExport.IndicatorItemCount] = "عدد الأصناف",
+        [LocalizationKeys.DashboardExport.IncreasedItems] = "عدد أصناف الزيادة",
+        [LocalizationKeys.DashboardExport.DecreasedItems] = "عدد أصناف النقص",
+        [LocalizationKeys.DashboardExport.ConsumerPricesBeforeSum] = "مجموع أسعار المستهلك قبل",
+        [LocalizationKeys.DashboardExport.ConsumerPricesAfterSum] = "مجموع أسعار المستهلك بعد",
 
 
         // Roles

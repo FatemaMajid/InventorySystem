@@ -209,6 +209,12 @@ public static class LocalizationKeys
         public const string ConsumerPriceSumAfter = "DashboardExport.ConsumerPriceSumAfter";
         public const string ValueIncrease = "DashboardExport.ValueIncrease";
         public const string ValueDecrease = "DashboardExport.ValueDecrease";
+        public const string Indicator = "DashboardExport.Indicator";
+        public const string IndicatorItemCount = "DashboardExport.IndicatorItemCount";
+        public const string IncreasedItems = "DashboardExport.IncreasedItems";
+        public const string DecreasedItems = "DashboardExport.DecreasedItems";
+        public const string ConsumerPricesBeforeSum = "DashboardExport.ConsumerPricesBeforeSum";
+        public const string ConsumerPricesAfterSum = "DashboardExport.ConsumerPricesAfterSum";
     }
 
     // Roles

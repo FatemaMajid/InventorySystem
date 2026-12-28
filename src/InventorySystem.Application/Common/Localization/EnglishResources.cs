@@ -170,6 +170,12 @@ public static class EnglishResources
         [LocalizationKeys.DashboardExport.ConsumerPriceSumAfter] = "Sum of consumer prices after",
         [LocalizationKeys.DashboardExport.ValueIncrease] = "Value increase",
         [LocalizationKeys.DashboardExport.ValueDecrease] = "Value decrease",
+        [LocalizationKeys.DashboardExport.Indicator] = "Indicator",
+        [LocalizationKeys.DashboardExport.IndicatorItemCount] = "Item count",
+        [LocalizationKeys.DashboardExport.IncreasedItems] = "Increased items",
+        [LocalizationKeys.DashboardExport.DecreasedItems] = "Decreased items",
+        [LocalizationKeys.DashboardExport.ConsumerPricesBeforeSum] = "Consumer prices before (sum)",
+        [LocalizationKeys.DashboardExport.ConsumerPricesAfterSum] = "Consumer prices after (sum)",
 
         // Roles
         [LocalizationKeys.Role.Required] = "Role is required.",
