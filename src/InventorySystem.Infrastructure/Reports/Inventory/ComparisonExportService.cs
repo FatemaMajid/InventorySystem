@@ -1,5 +1,6 @@
 
 using ClosedXML.Excel;
+using InventorySystem.Application.Common.Localization;
 using InventorySystem.Application.Features.InventorySessions.Queries;
 using InventorySystem.Application.Features.Inventory.ItemAnalysis.Catalog;
 using InventorySystem.Application.Common.Interfaces;
@@ -111,101 +112,12 @@ public sealed class ComparisonExportService : IComparisonExportService
 
     private static string T(string key,string language)
     {
-        var ar = new Dictionary<string,string>
-        {
-            ["Branch"]="الفرع",
-            ["Store"]="المستودع",
-            ["Date"]="تاريخ الجرد",
-            ["Generated"]="تاريخ إصدار التقرير",
-            ["Type"]="نوع الجرد",
-            ["SemiAnnual"]="الجرد نصف السنوي",
-            ["Annual"]="الجرد السنوي",
-            ["Increase"]="زيادة",
-            ["Decrease"]="نقص",
-            ["NoDifference"]="الأصناف المتطابقة",
-            ["AfterOnly"]="صنف جديد بعد الجرد",
-            ["BeforeOnly"]="أصناف ذات رصيد صفر بعد الجرد",
-            ["PriceChanged"]="تغيير في سعر المستهلك",
-            ["Offsetting"]="الأصناف المتقابلة",
-            ["Doubled"]="الأصناف المضاعفة",
-            ["All"]="الكل",
-            ["WithoutUnit"]="بدون وحدة",
-            ["Total"]="الإجمالي",
-            ["Session"]="الجلسة",
-            ["Search"]="بحث",
-            ["Count"]="عدد الأصناف",
-            ["Page"]="صفحة",
-            ["Match"]="الأصناف المتطابقة",
-            ["NewlyCounted"]="صنف جديد بعد الجرد",
-            ["FullyDepleted"]="أصناف ذات رصيد صفر بعد الجرد",
-            ["Title"]="تقرير نتائج مقارنة الجرد",
-            ["No"]="#",
-            ["Code"]="رقم الصنف",
-            ["Name1"]="اسم الصنف",
-            ["Name2"]="اسم الصنف الثاني",
-            ["Category"]="التصنيف",
-            ["Unit"]="الوحدة",
-            ["BeforeQty"]="الكمية قبل الجرد",
-            ["AfterQty"]="الكمية بعد الجرد",
-            ["QtyDiff"]="فرق الكمية",
-            ["QtyPercent"]="نسبة الفرق",
-            ["BeforePrice"]="السعر قبل الجرد",
-            ["AfterPrice"]="السعر بعد الجرد",
-            ["BeforeValue"]="القيمة قبل الجرد",
-            ["AfterValue"]="القيمة بعد الجرد",
-            ["ValueDiff"]="فرق القيمة",
-            ["Status"]="الحالة",
-            ["Description"]="الوصف"
-        };
+        var resourceKey = "ComparisonExport." + key;
+        var translated = LocalizationService.Get(
+            resourceKey,
+            Ar(language) ? "ar" : "en");
 
-        var en = new Dictionary<string,string>
-        {
-            ["Branch"]="Branch",
-            ["Store"]="Warehouse",
-            ["Date"]="Inventory Date",
-            ["Generated"]="Generated At",
-            ["Type"]="Inventory Type",
-            ["SemiAnnual"]="Semi-Annual Inventory",
-            ["Annual"]="Annual Inventory",
-            ["Increase"]="Increase",
-            ["Decrease"]="Decrease",
-            ["NoDifference"]="Matching Items",
-            ["AfterOnly"]="New Item After Inventory",
-            ["BeforeOnly"]="Items with zero balance after inventory",
-            ["PriceChanged"]="Consumer Price Changed",
-            ["Offsetting"]="Offsetting Items",
-            ["Doubled"]="Doubled Items",
-            ["All"]="All",
-            ["WithoutUnit"]="Without Unit",
-            ["Total"]="Total",
-            ["Session"]="Session",
-            ["Search"]="Search",
-            ["Count"]="Items",
-            ["Page"]="Page",
-            ["Match"]="Matching Items",
-            ["NewlyCounted"]="New Item After Inventory",
-            ["FullyDepleted"]="Items with zero balance after inventory",
-            ["Title"]="Inventory Comparison Report",
-            ["No"]="#",
-            ["Code"]="Item Code",
-            ["Name1"]="Item Name",
-            ["Name2"]="Item Name 2",
-            ["Category"]="Category",
-            ["Unit"]="Unit",
-            ["BeforeQty"]="Quantity Before",
-            ["AfterQty"]="Quantity After",
-            ["QtyDiff"]="Quantity Difference",
-            ["QtyPercent"]="Difference %",
-            ["BeforePrice"]="Price Before",
-            ["AfterPrice"]="Price After",
-            ["BeforeValue"]="Value Before",
-            ["AfterValue"]="Value After",
-            ["ValueDiff"]="Value Difference",
-            ["Status"]="Status",
-            ["Description"]="Description"
-        };
-
-        return (Ar(language) ? ar : en).GetValueOrDefault(key,key);
+        return translated == resourceKey ? key : translated;
     }
 
     private async Task<IReadOnlyList<InventoryComparisonExportItem>> GetData(

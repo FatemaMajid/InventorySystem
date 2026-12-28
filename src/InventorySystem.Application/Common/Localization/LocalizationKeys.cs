@@ -274,6 +274,53 @@ public static class LocalizationKeys
         public const string ExecutiveText = "DashboardExport.ExecutiveText";
     }
 
+    public static class ComparisonExport
+    {
+        public const string Branch = "ComparisonExport.Branch";
+        public const string Store = "ComparisonExport.Store";
+        public const string Date = "ComparisonExport.Date";
+        public const string Generated = "ComparisonExport.Generated";
+        public const string Type = "ComparisonExport.Type";
+        public const string SemiAnnual = "ComparisonExport.SemiAnnual";
+        public const string Annual = "ComparisonExport.Annual";
+        public const string Increase = "ComparisonExport.Increase";
+        public const string Decrease = "ComparisonExport.Decrease";
+        public const string NoDifference = "ComparisonExport.NoDifference";
+        public const string AfterOnly = "ComparisonExport.AfterOnly";
+        public const string BeforeOnly = "ComparisonExport.BeforeOnly";
+        public const string PriceChanged = "ComparisonExport.PriceChanged";
+        public const string Offsetting = "ComparisonExport.Offsetting";
+        public const string Doubled = "ComparisonExport.Doubled";
+        public const string All = "ComparisonExport.All";
+        public const string WithoutUnit = "ComparisonExport.WithoutUnit";
+        public const string Total = "ComparisonExport.Total";
+        public const string Session = "ComparisonExport.Session";
+        public const string Search = "ComparisonExport.Search";
+        public const string Count = "ComparisonExport.Count";
+        public const string Page = "ComparisonExport.Page";
+        public const string Match = "ComparisonExport.Match";
+        public const string NewlyCounted = "ComparisonExport.NewlyCounted";
+        public const string FullyDepleted = "ComparisonExport.FullyDepleted";
+        public const string Title = "ComparisonExport.Title";
+        public const string No = "ComparisonExport.No";
+        public const string Code = "ComparisonExport.Code";
+        public const string Name1 = "ComparisonExport.Name1";
+        public const string Name2 = "ComparisonExport.Name2";
+        public const string Category = "ComparisonExport.Category";
+        public const string Unit = "ComparisonExport.Unit";
+        public const string BeforeQty = "ComparisonExport.BeforeQty";
+        public const string AfterQty = "ComparisonExport.AfterQty";
+        public const string QtyDiff = "ComparisonExport.QtyDiff";
+        public const string QtyPercent = "ComparisonExport.QtyPercent";
+        public const string BeforePrice = "ComparisonExport.BeforePrice";
+        public const string AfterPrice = "ComparisonExport.AfterPrice";
+        public const string BeforeValue = "ComparisonExport.BeforeValue";
+        public const string AfterValue = "ComparisonExport.AfterValue";
+        public const string ValueDiff = "ComparisonExport.ValueDiff";
+        public const string Status = "ComparisonExport.Status";
+        public const string Description = "ComparisonExport.Description";
+    }
+
     // Roles
     public static class Role
     {
